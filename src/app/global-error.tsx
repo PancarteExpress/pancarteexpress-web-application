@@ -19,6 +19,7 @@ export default function GlobalError({ error }: { error: Error & { digest?: strin
   return (
     <html lang={locale}>
       <body className={styles.document}>
+        <title>{`${t.errorTitle} | Pancarte Express`}</title>
         <StatusPage title={t.errorTitle} message={t.errorMessage}>
           {/* Rechargement complet : le layout racine est en échec, reset() ne redemanderait rien au serveur */}
           <button type="button" onClick={() => window.location.reload()} className={styles.primaryAction}>{t.retry}</button>

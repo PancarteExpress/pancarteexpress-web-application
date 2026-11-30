@@ -29,7 +29,10 @@
   },
   "servicesSection": {
     "title": "Service requests",
-    "subtitle": "List of all service requests"
+    "subtitle": "List of all service requests",
+    "listTitle": "Request list",
+    "searchPlaceholder": "Search by PE, order number, name or email…",
+    "noResults": "No request matches this search."
   },
   "roles": {
     "user": "Broker",
@@ -83,19 +86,21 @@
     "delete": "Delete team"
   },
   "servicesTable": {
-    "addressNumber": "Request no.",
     "empty": "No service requests.",
-    "serviceCount": "{count, plural, one {# service} other {# services}}",
-    "orderNumber": "Order #",
-    "type": "Type",
-    "address": "Address",
-    "requestedOn": "Requested on",
+    
+    "residence": "Residence",
+    "terrain": "Lot",
+    "products": "Products",
+    "services": "Services",
+    "productsSummary": "Products: {list}",
+    "billedTo": "Billed to",
+
     "delay": "Turnaround",
     "attachments": "Files",
     "companyName": "Company",
     "billingAddress": "Billing",
     "additionalInfo": "Additional info",
-    "status": "Status",
+    
     "details": "Details",
     "hideDetails": "Hide"
   },

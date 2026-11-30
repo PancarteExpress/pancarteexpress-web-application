@@ -16,16 +16,17 @@ import { ADMIN_LIST_ROLES, GROUP_STATUSES, type AdminListRole } from "../../cons
 import type { AdminGroupRow } from "@/lib/groups/server/groups.service";
 import { GroupsTable } from "../groupsTable/GroupsTable";
 import { normalize } from "@/shared/utils/normalize";
-import type { AdminClientServices } from "@/lib/services/server/services.service";
+import type { AdminOrder  } from "@/lib/services/server/services.service";
 import { ServicesTable } from "../servicesTable/ServicesTable";
+import { formatAddressNumber } from "@/lib/services/addressNumber";
 
-interface AdminDashboardProps {
+interface SuperAdminDashboardProps {
   users: AdminUserRow[];
   groups: AdminGroupRow[];
-  services: AdminClientServices[];
+  services: AdminOrder [];
 }
 
-export function AdminDashboard({ users, groups, services }: AdminDashboardProps) {
+export function SuperAdminDashboard({ users, groups, services }: SuperAdminDashboardProps) {
     const t = useTranslations("superAdmin");
     const [activeSection, setActiveSection] = useState<'users' | 'teams' | 'services'>('users');
     const roleLabels: Record<AdminListRole, string> = { user: t("roles.user"), groupAdmin: t("roles.groupAdmin") };
@@ -53,6 +54,24 @@ export function AdminDashboard({ users, groups, services }: AdminDashboardProps)
             return normalize(`${u.firstName ?? ""} ${u.lastName ?? ""} ${u.email}`).includes(query);
         });
     }, [users, search, groupStatus, role]);
+
+    const [serviceSearch, setServiceSearch] = useState("");
+
+    const filteredServices = useMemo(() => {
+        const query = normalize(serviceSearch.trim());
+        if (!query) return services;
+
+        return services.filter((o) =>
+            normalize(
+                [
+                    `#${o.orderNumber}`,
+                    o.name,
+                    o.email,
+                    ...o.addresses.map((a) => formatAddressNumber(a.addressNumber)),
+                ].join(" "),
+            ).includes(query),
+        );
+    }, [services, serviceSearch]);
 
   return (
     <>
@@ -121,14 +140,13 @@ export function AdminDashboard({ users, groups, services }: AdminDashboardProps)
             <div className={styles.tableHead}>
                 <span className={styles.tableTitle}>{t("users.listTitle")}</span>
                 <div className={styles.tableActions}>
-                        <FilterSelect
+                    <FilterSelect
                         value={role}
                         options={ADMIN_LIST_ROLES}
                         labels={roleLabels}
                         allLabel={t("users.allRoles")}
                         ariaLabel={t("users.filterByRole")}
                         onChange={setRole}
-                        className={styles.filterSelect}
                     />
                     <FilterSelect
                         value={groupStatus}
@@ -137,7 +155,6 @@ export function AdminDashboard({ users, groups, services }: AdminDashboardProps)
                         allLabel={t("users.allStatuses")}
                         ariaLabel={t("users.filterByGroupStatus")}
                         onChange={setGroupStatus}
-                        className={styles.filterSelect}
                     />
                 <input
                     className={styles.searchInput}
@@ -183,14 +200,34 @@ export function AdminDashboard({ users, groups, services }: AdminDashboardProps)
         </>
         )}
         
-        {/* ─── Teams ─── */}
+        {/* ─── Services ─── */}
         {activeSection === 'services' && (
         <>
-            <div className={styles.topbar}>
+        <div className={styles.topbar}>
             <p className={styles.pageTitle}>{t("servicesSection.title")}</p>
             <p className={styles.pageSub}>{t("servicesSection.subtitle")}</p>
+        </div>
+
+        <div className={styles.tableCard}>
+            <div className={styles.tableHead}>
+                <span className={styles.tableTitle}>{t("servicesSection.listTitle")}</span>
+                <input
+                    className={styles.searchInput}
+                    type="search"
+                    placeholder={t("servicesSection.searchPlaceholder")}
+                    value={serviceSearch}
+                    onChange={(e) => setServiceSearch(e.target.value)}
+                />
             </div>
-            <ServicesTable clients={services} />
+
+            {filteredServices.length === 0 ? (
+                <div className={styles.noResults}>
+                    {services.length === 0 ? t("servicesTable.empty") : t("servicesSection.noResults")}
+                </div>
+            ) : (
+                <ServicesTable orders={filteredServices} />
+            )}
+        </div>
         </>
         )}
       </div>

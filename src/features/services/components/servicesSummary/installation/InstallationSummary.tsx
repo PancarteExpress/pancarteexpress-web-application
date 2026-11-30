@@ -36,7 +36,7 @@ export function InstallationSummary({ details }: { details: InstallationDetails 
       )}
 
       {frames && (
-        <SubSection title={t('summary.frames', { count: frames.units.length })} note={t('summary.kitIncluded')}>
+        <SubSection title={t('summary.frames', { count: frames.units.length })} >
           <UnitGrid>
             {frames.units.map((unit, i) => (
               <UnitCard key={unit.uid} title={t('summary.frame', { number: i + 1 })}>

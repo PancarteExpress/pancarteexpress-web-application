@@ -62,6 +62,35 @@ describe('courriel par numéro PE', () => {
     expect(text).toContain('  Pancarte 1 : Au sol');
   });
 
+  it('HTML : service et sections soulignés, éléments et libellés en gras ; texte brut sans repères', () => {
+    const { sections, htmlSections } = buildServiceAddressEmail(address(11111));
+    const html = htmlSections.flat();
+
+    expect(html).toContainEqual({ kind: 'heading', level: 1, text: 'INSTALLATION' });
+    expect(html).toContainEqual(expect.objectContaining({ kind: 'heading', level: 2, text: 'Pancartes (2)', indent: 0 }));
+    expect(html).toContainEqual({ kind: 'heading', level: 3, text: 'Pancarte 1', indent: 1 });
+    expect(html).toContainEqual({ kind: 'pair', label: 'Nom affiché : ', value: 'Ana Roy', indent: 2 });
+    // Texte brut : aucun caractère invisible
+    expect(sections.flat().join('\n')).not.toMatch(/[\uE000\uE001]/);
+  });
+
+  it('pièces jointes : titre souligné, puce + nom en gras, lien cliquable, ligne vide entre les fichiers', () => {
+    const a = { ...address(11111), attachments: [{ id: 'f1', fileName: 'DSC01752.JPG' }, { id: 'f2', fileName: 'plan.pdf' }] };
+    const { sections, htmlSections } = buildServiceAddressEmail(a);
+
+    const html = htmlSections[htmlSections.length - 1];
+    expect(html[0]).toEqual({ kind: 'heading', level: 1, text: 'PIÈCES JOINTES :' });
+    expect(html[1]).toBe('');
+    expect(html[2]).toEqual({ kind: 'bullet', text: 'DSC01752.JPG :' });
+    expect(html[3]).toEqual({ kind: 'link', href: expect.stringContaining('/api/attachments/f1') });
+    expect(html[4]).toBe('');
+    expect(html[5]).toEqual({ kind: 'bullet', text: 'plan.pdf :' });
+    expect(html).toHaveLength(7); // pas de ligne vide à la fin
+
+    const text = sections[sections.length - 1];
+    expect(text.slice(0, 3)).toEqual(['PIÈCES JOINTES :', '', '• DSC01752.JPG :']);
+  });
+
   it('signale des détails illisibles au lieu de les masquer', () => {
     const a = { ...address(11111), services: [{ type: 'correction' as const, details: asJson({ kind: 'inconnu' }) }] };
     const text = buildServiceAddressEmail(a).sections.flat().join('\n');

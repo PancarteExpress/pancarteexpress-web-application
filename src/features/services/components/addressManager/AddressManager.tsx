@@ -19,7 +19,7 @@ export default function AddressManager({ onEditingChange }: AddressManagerProps)
   const t = useTranslations('services.addressManager');
 
   const { addresses, selectedAddressId, setSelectedAddressId, addAddress, removeAddress, updateAddress } = useAddresses();
-  
+  const [resolvingAddress, setResolvingAddress] = useState(false);
 
   const [typeAddress, setTypeAddress] = useState<"streetAddress" | "terrainAddress" | null>(null);
 
@@ -94,6 +94,8 @@ export default function AddressManager({ onEditingChange }: AddressManagerProps)
   };
 
   const handleSave = () => {
+    // Adresse encore en chargement (code postal, ville…) : on attend
+    if (resolvingAddress) return;
 
     let addressData: StreetAddress | TerrainAddress | null = null;
 
@@ -212,6 +214,7 @@ export default function AddressManager({ onEditingChange }: AddressManagerProps)
                 value={address}
                 onChange={setAddress}
                 onSelect={setParsedAddress}
+                onResolvingChange={setResolvingAddress}
               />
           </div>
           
@@ -254,14 +257,22 @@ export default function AddressManager({ onEditingChange }: AddressManagerProps)
               <label htmlFor="terrainAddress">
                 {t('fullAddress')} <span className={styles.info}>{t('nearbyAddressHint')}</span>
               </label>
-              <AddressAutocomplete id="terrainAddress" value={terrainAddress} onChange={setTerrainAddress}/>
+              <AddressAutocomplete 
+                id="terrainAddress" 
+                value={terrainAddress} 
+                onChange={setTerrainAddress}
+                onResolvingChange={setResolvingAddress}
+              />
           </div>
         </div>
       </div>
       </>}
             
       <div className={styles.actions}>
-        {typeAddress && <button type="button" className={styles.btnSave} onClick={handleSave}>{t('save')}</button>}
+        {typeAddress &&
+        <button type="button" className={styles.btnSave} onClick={handleSave} disabled={resolvingAddress}>
+          {resolvingAddress ? t('loadingAddress') : t('save')}
+        </button>}
         <button type="button" className={styles.btnCancel} onClick={handleCancel}>{t('cancel')}</button>
       </div>
     </fieldset>

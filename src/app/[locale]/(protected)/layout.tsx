@@ -14,6 +14,7 @@ export const metadata: Metadata = {
 };
 
 export default async function ProtectedLayout({ children, params }: ProtectedLayoutProps) {
+  
   const { locale } = await params;
 
   // Redirige vers la connexion si l'utilisateur n'est pas connecté

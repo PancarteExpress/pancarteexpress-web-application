@@ -13,7 +13,7 @@ interface Props {
   onChange: (value: string) => void;
   onSelect?: (address: ParsedAddress | null) => void;
   onBlur?: () => void;
-  /** Compatible avec le `field.ref` de React Hook Form (focus sur erreur) */
+  onResolvingChange?: (resolving: boolean) => void;
   inputRef?: (element: HTMLInputElement | null) => void;
   placeholder?: string;
   disabled?: boolean;
@@ -71,6 +71,7 @@ export default function AddressAutocomplete({
   onChange,
   onSelect,
   onBlur,
+  onResolvingChange,
   inputRef,
   placeholder,
   disabled,
@@ -92,17 +93,19 @@ export default function AddressAutocomplete({
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
   const [activeIndex, setActiveIndex] = useState(-1);
 
-  // Toujours les dernières callbacks, sans relancer les effets ni recréer les handlers async
   const onChangeRef = useRef(onChange);
   const onSelectRef = useRef(onSelect);
+  const onResolvingChangeRef = useRef(onResolvingChange);
   useEffect(() => {
     onChangeRef.current = onChange;
     onSelectRef.current = onSelect;
+    onResolvingChangeRef.current = onResolvingChange;
   });
 
   useEffect(() => {
     let cancelled = false;
     const requestIds = requestIdRef;
+    const resolvingRef = onResolvingChangeRef;
 
     loadGoogleMaps()
       .then(() => {
@@ -116,6 +119,7 @@ export default function AddressAutocomplete({
       cancelled = true;
       requestIds.current++;
       if (debounceRef.current) clearTimeout(debounceRef.current);
+      resolvingRef.current?.(false);
     };
   }, []);
 
@@ -164,53 +168,61 @@ export default function AddressAutocomplete({
     if (debounceRef.current) clearTimeout(debounceRef.current);
 
     const requestId = ++requestIdRef.current;
+    onResolvingChangeRef.current?.(true);
 
-    closeSuggestions();
-    onChangeRef.current(suggestion.label);
-
-    const place = suggestion.prediction.toPlace();
     try {
-      // Limite les champs facturés par Google au strict nécessaire
-      await place.fetchFields({ fields: ['addressComponents', 'formattedAddress'] });
-    } catch {
+      closeSuggestions();
+      onChangeRef.current(suggestion.label);
+
+      const place = suggestion.prediction.toPlace();
+      try {
+        // Limite les champs facturés par Google au strict nécessaire
+        await place.fetchFields({ fields: ['addressComponents', 'formattedAddress'] });
+      } catch {
+        if (requestId !== requestIdRef.current) return;
+        hasSelectionRef.current = false;
+        onSelectRef.current?.(null);
+        return;
+      } finally {
+        // fetchFields clôt la session : la prochaine saisie en démarre une nouvelle
+        sessionTokenRef.current = null;
+      }
+
+      // Démonté ou nouvelle saisie entre-temps : résultat obsolète
       if (requestId !== requestIdRef.current) return;
-      hasSelectionRef.current = false;
-      onSelectRef.current?.(null);
-      return;
+
+      // Places incomplet (ex. premise sans street_number) : repli sur le Geocoder
+      const result = hasRequiredComponents(place)
+        ? toPlaceResult(place)
+        : place.formattedAddress
+          ? await geocodeFallback(place.formattedAddress)
+          : null;
+
+      // Nouvel await : revérifier l'obsolescence
+      if (requestId !== requestIdRef.current) return;
+
+      if (!result) {
+        hasSelectionRef.current = false;
+        onSelectRef.current?.(null);
+        setSelectionError('incomplete');
+        return;
+      }
+      setSelectionError(null);
+
+      const parsed = parsePlace(result);
+      if (result.formatted_address) onChangeRef.current(result.formatted_address);
+      hasSelectionRef.current = parsed !== null;
+      onSelectRef.current?.(parsed);
     } finally {
-      // fetchFields clôt la session : la prochaine saisie en démarre une nouvelle
-      sessionTokenRef.current = null;
+      // Débloque seulement après onSelect (code postal transmis), et seulement pour la dernière demande
+      if (requestId === requestIdRef.current) onResolvingChangeRef.current?.(false);
     }
-
-    // Démonté ou nouvelle saisie entre-temps : résultat obsolète
-    if (requestId !== requestIdRef.current) return;
-
-    // Places incomplet (ex. premise sans street_number) : repli sur le Geocoder
-    const result = hasRequiredComponents(place)
-      ? toPlaceResult(place)
-      : place.formattedAddress
-        ? await geocodeFallback(place.formattedAddress)
-        : null;
-
-    // Nouvel await : revérifier l'obsolescence
-    if (requestId !== requestIdRef.current) return;
-
-    if (!result) {
-      hasSelectionRef.current = false;
-      onSelectRef.current?.(null);
-      setSelectionError('incomplete');
-      return;
-    }
-    setSelectionError(null);
-
-    const parsed = parsePlace(result);
-    if (result.formatted_address) onChangeRef.current(result.formatted_address);
-    hasSelectionRef.current = parsed !== null;
-    onSelectRef.current?.(parsed);
   };
 
   const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     setSelectionError(null);
+    requestIdRef.current++;
+    onResolvingChangeRef.current?.(false);
     const next = e.target.value;
     onChangeRef.current(next);
 

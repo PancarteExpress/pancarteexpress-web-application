@@ -9,7 +9,7 @@ import { buildClientReceipt } from './clientReceipt';
 import { sendServiceAddressEmails } from './serviceAddress.email';
 import { formatAddressNumber } from '@/lib/services/addressNumber';
 import { servicesTranslator } from '@/lib/i18n/looseTranslator';
-import { attachmentLink } from '@/lib/attachments/server/signedLink';
+import { attachmentEmailLines } from '@/lib/attachments/server/attachmentEmailLines';
 
 /* ── Données de la commande ───────────────────────────────────── */
 
@@ -115,18 +115,17 @@ function serviceLines(order: Receipt): string[] {
 }
 
 /** Pièces jointes de toute la commande, regroupées par numéro PE (liens signés, 30 jours) */
-function attachmentLines(order: Receipt): string[] {
+/** Pièces jointes regroupées par numéro PE (texte brut et HTML) ; null s'il n'y en a pas */
+function attachmentLines(order: Receipt) {
   const addresses = order.serviceRequests
     .flatMap((request) => request.addresses)
     .filter((address) => (address.attachments?.length ?? 0) > 0);
-  if (addresses.length === 0) return [];
-  return [
-    'Pièces jointes :',
-    ...addresses.flatMap((address) => [
-      `${formatAddressNumber(address.addressNumber)} :`,
-      ...address.attachments.map((f) => `- ${f.fileName} : ${attachmentLink(f.id)}`),
-    ]),
-  ];
+  if (addresses.length === 0) return null;
+  return attachmentEmailLines(
+    'Pièces jointes',
+    2,
+    addresses.map((address) => ({ heading: formatAddressNumber(address.addressNumber), files: address.attachments })),
+  );
 }
 
 /** Rappel à l'équipe que les services ne sont jamais payés en ligne : leur prix suit sur soumission */
@@ -166,6 +165,7 @@ export async function sendReceipts(orderId: string): Promise<void> {
 
   // Courriel interne : toujours en français, pour l'équipe
   const t = servicesTranslator('fr');
+  const attachments = attachmentLines(order);
   const internalSections = [
     [
       // Le numéro est déjà dans le titre : on indique plutôt le type de client
@@ -184,9 +184,11 @@ export async function sendReceipts(orderId: string): Promise<void> {
     deliveryLines(order),
     productLines(order),
     serviceLines(order),
-    attachmentLines(order),
+    attachments?.text ?? [],
     servicePricingNote(order),
   ].filter((section) => section.length > 0);
+  // HTML : même contenu, pièces jointes mises en forme (titre souligné, puces, liens cliquables)
+  const internalHtmlSections = internalSections.map((section) => (section === attachments?.text ? attachments.html : section));
 
   // Courriel interne : détail complet pour traiter la commande
   if (!order.internalReceiptSentAt) {
@@ -196,7 +198,7 @@ export async function sendReceipts(orderId: string): Promise<void> {
         replyTo: order.email, // répondre écrit directement au client
         subject: `[Commande ${order.orderNumber}] ${order.firstName} ${order.lastName}`,
         text: joinSections(...internalSections),
-        html: await renderTextEmail({ title: `Commande n° ${order.orderNumber}`, sections: internalSections, locale: 'fr' }),
+        html: await renderTextEmail({ title: `Commande n° ${order.orderNumber}`, sections: internalHtmlSections, locale: 'fr' }),
       });
       await markSent(orderId, 'internal');
     } catch (err) {

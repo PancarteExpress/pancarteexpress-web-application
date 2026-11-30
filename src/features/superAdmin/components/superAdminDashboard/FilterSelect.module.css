@@ -1,0 +1,27 @@
+.filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+}
+
+.filter span {
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+.select {
+  cursor: pointer;
+  padding: 5px 10px;
+  text-align: center;
+  background-color: #D8E8F8;
+  color: #0E4D9A;
+  font-weight: 700;
+  border: 1px solid #0E4D9A;
+  border-radius: 10px;
+}
+
+.select:focus-visible {
+  outline: 2px solid #0E4D9A;
+  outline-offset: 2px;
+}

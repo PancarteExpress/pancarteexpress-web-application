@@ -10,6 +10,7 @@ import { getTranslations } from 'next-intl/server';
 const NO_ACCOUNT: ServiceAccess = { status: 'ok' };
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
+  
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'services' });
 

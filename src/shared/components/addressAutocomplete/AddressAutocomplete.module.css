@@ -7,7 +7,7 @@
     font-size: 1.2rem;
     color: #0E4D9A;
     border-radius: 10px;
-    border: 2px solid #0E4D9A;
+    border: 1px solid #0E4D9A;
     background-color: transparent;
     width: 100%;
 }
@@ -18,11 +18,11 @@
   left: 0; 
   right: 0; 
   z-index: 20;
-  margin: 4px 0 0; padding: 4px 0; list-style: none;
+  padding: 0px 0; 
+  list-style: none;
   background: #F8FAFD; 
   border: 1px solid #d6dde8; 
   border-radius: 8px;
-  box-shadow: 0px 0px 17px #0E4D9A;
   max-height: 260px; overflow-y: auto;
 }
 
@@ -38,7 +38,7 @@
 }
 
 .wrapper .suggestions .suggestion:hover { 
-    background: #0E3A8C; 
+    background: #92A0B1; 
     color: white;
 }
 

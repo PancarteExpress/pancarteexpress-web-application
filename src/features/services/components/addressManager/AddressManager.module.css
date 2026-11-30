@@ -264,6 +264,11 @@
     background: #092E5B;
 }
 
+.btnSave:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 /* Annuler : bouton secondaire, moins voyant que l'action principale */
 .btnCancel {
     background: #fff;

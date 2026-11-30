@@ -23,6 +23,13 @@ import { parseIso } from './holidays';
 
 const INDENT = '  ';
 
+/**
+ * Repères invisibles pour la mise en forme du courriel HTML : titre de bloc et fin de libellé.
+ * Présents seulement avec `{ marked: true }` ; le texte brut n'en contient jamais.
+ */
+export const LINE_MARKS = { heading: '\uE000', label: '\uE001' } as const;
+export const stripMarks = (line: string) => line.replace(/[\uE000\uE001]/g, '');
+
 interface TextContext {
   t: ServicesTranslator;
   locale: Locale;
@@ -36,7 +43,7 @@ interface TextContext {
 const indent = (lines: string[], depth = 1) => lines.map((line) => `${INDENT.repeat(depth)}${line}`);
 
 /** Titre de sous-section, suivi de ses lignes indentées */
-const block = (title: string, lines: string[]) => [title, ...indent(lines)];
+const block = (title: string, lines: string[]) => [`${LINE_MARKS.heading}${title}`, ...indent(lines)];
 
 function installationText({ pickupAddress, frames, kits, addons, openHouse, keybox, flags, directionals, otherNeeds }: InstallationDetails, c: TextContext): string[] {
   const { t, pair, orEmpty } = c;
@@ -366,6 +373,8 @@ export function describeServiceDetailsText(
   details: unknown,
   t: ServicesTranslator,
   locale: Locale,
+  /** true : garde les repères LINE_MARKS (courriel HTML mis en forme) */
+  { marked = false }: { marked?: boolean } = {},
 ): string[] | null {
   const parsed = parseServiceDetails(type, details);
   if (!parsed) return null;
@@ -375,23 +384,26 @@ export function describeServiceDetailsText(
   const c: TextContext = {
     t,
     locale,
-    pair: (label, value) => `${label}${colon}${value}`,
+    pair: (label, value) => `${label}${LINE_MARKS.label}${colon}${value}`,
     orEmpty: (value) => value || notSpecified,
     yesNo: (value) => t(value ? 'common.yes' : 'common.no'),
   };
 
-  switch (parsed.kind) {
-    case 'installation':
-      return installationText(parsed.details, c);
-    case 'removal':
-      return removalText(parsed.details, c);
-    case 'correction':
-      return correctionText(parsed.details, c);
-    case 'pickup':
-      return pickupText(parsed.details, c);
-    case 'delivery':
-      return deliveryText(parsed.details, c);
-    case 'largeFormat':
-      return describeLargeFormatServiceTranslated(parsed.details, t);
-  }
+  const lines = (() => {
+    switch (parsed.kind) {
+      case 'installation':
+        return installationText(parsed.details, c);
+      case 'removal':
+        return removalText(parsed.details, c);
+      case 'correction':
+        return correctionText(parsed.details, c);
+      case 'pickup':
+        return pickupText(parsed.details, c);
+      case 'delivery':
+        return deliveryText(parsed.details, c);
+      case 'largeFormat':
+        return describeLargeFormatServiceTranslated(parsed.details, t);
+    }
+  })();
+  return marked ? lines : lines.map(stripMarks);
 }

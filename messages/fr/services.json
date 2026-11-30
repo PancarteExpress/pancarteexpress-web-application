@@ -48,6 +48,7 @@
     "membersOnly": "La livraison et le ramassage de matériel sont réservés aux membres. <register>Créez votre compte</register> ou <login>connectez-vous</login> pour y accéder."
   },
   "addressManager": {
+    "loadingAddress": "Chargement de l'adresse…",
     "terrainPlaceholder": "Veuillez nous indiquer un point de repère ou le numéro de lot",
     "selectFromList": "Veuillez sélectionner une adresse dans la liste",
     "incompleteAddress": "Adresse incomplète : numéro civique ou code postal manquant",

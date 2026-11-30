@@ -1,143 +1,129 @@
 import "server-only";
-import type { Prisma, RequestType, ServiceStatus, ServiceType } from "@prisma/client";
-import { CONFIRMED_ORDER_WHERE } from '@/lib/orders/constants';
+import type { Prisma, RequestType } from "@prisma/client";
+import { CONFIRMED_ORDER_WHERE } from "@/lib/orders/constants";
 import { prisma } from "@/lib/prisma";
 import { formatServiceDelay } from "@/lib/orders/serviceDelay";
 import { getDisplayName } from "@/shared/utils/displayName";
 
-const adminServiceSelect = {
+const adminAddressSelect = {
   id: true,
-  type: true,
-  status: true,
-  price: true,
-  scheduledFor: true,
-  details: true,
-  serviceAddress: {
+  addressNumber: true,
+  kind: true,
+  streetNumber: true,
+  streetName: true,
+  apartment: true,
+  description: true,
+  nearbyAddress: true,
+  city: true,
+  postalCode: true,
+  delay: true,
+  requestedDate: true,
+  attachments: { select: { id: true, fileName: true }, orderBy: { createdAt: "asc" } },
+  services: { select: { id: true, type: true, status: true, details: true } },
+} satisfies Prisma.ServiceAddressSelect;
+
+const adminOrderSelect = {
+  id: true,
+  orderNumber: true,
+  createdAt: true,
+  firstName: true,
+  lastName: true,
+  email: true,
+  companyName: true,
+  billingAddress: true,
+  billedToEmail: true,
+  additionalInfo: true,
+  user: { select: { firstName: true, lastName: true, email: true } },
+  products: { select: { id: true, productName: true, quantity: true } },
+  serviceRequests: {
     select: {
-      addressNumber: true,
-      kind: true,
-      streetNumber: true,
-      streetName: true,
-      apartment: true,
-      description: true,
-      nearbyAddress: true,
-      city: true,
-      delay: true,
-      requestedDate: true,
-      attachments: { select: { id: true, fileName: true }, orderBy: { createdAt: 'asc' } },
-      serviceRequest: {
-        select: {
-          requestType: true,
-          order: {
-            select: {
-              id: true,
-              orderNumber: true,
-              createdAt: true,
-              userId: true,
-              firstName: true,
-              lastName: true,
-              email: true,
-              companyName: true,
-              billingAddress: true,
-              additionalInfo: true,
-              user: { select: { firstName: true, lastName: true, email: true } },
-            },
-          },
-        },
-      },
+      requestType: true,
+      addresses: { select: adminAddressSelect, orderBy: { addressNumber: "asc" } },
     },
   },
-} satisfies Prisma.ServiceSelect;
+} satisfies Prisma.OrderSelect;
 
-type ServiceWithRelations = Prisma.ServiceGetPayload<{ select: typeof adminServiceSelect }>;
+type AddressRow = Prisma.ServiceAddressGetPayload<{ select: typeof adminAddressSelect }>;
 
-export interface AdminServiceRow {
+export type AdminOrderService = AddressRow["services"][number];
+
+export interface AdminOrderAddress {
   id: string;
-  /** Pièces jointes de l'adresse du service, ouvertes par /api/attachments/[id] */
-  attachments: { id: string; fileName: string }[];
-  type: ServiceType;
-  details: Prisma.JsonValue;
-  status: ServiceStatus;
-  price: number | null;
-  orderId: string;
-  scheduledFor: Date | null;
-  address: string;
-  /** Délai demandé, déjà mis en forme (ex. « Urgence 12 h », « Le mardi 13 octobre 2026 ») */
-  delay: string;
-  requestedDate: Date | null;
-  requestType: RequestType;
-  orderNumber: number;
   addressNumber: number;
-  orderedAt: Date;
-  /** Invités : informations de facturation de la commande */
-  companyName: string | null;
-  billingAddress: string | null;
-  additionalInfo: string | null;
+  kind: AddressRow["kind"];
+  requestType: RequestType;
+  /** Adresse déjà mise en forme */
+  address: string;
+  /** Terrain : description saisie par le client */
+  description: string | null;
+  /** Délai demandé, déjà mis en forme (ex. « Urgence 12 h ») */
+  delay: string;
+  /** Pièces jointes, ouvertes par /api/attachments/[id] */
+  attachments: { id: string; fileName: string }[];
+  services: AdminOrderService[];
 }
 
-export interface AdminClientServices {
-  key: string;
+export interface AdminOrder {
+  id: string;
+  orderNumber: number;
+  orderedAt: Date;
+  /** Compte (s'il existe encore) sinon le nom et le courriel saisis à la commande */
   name: string;
   email: string;
-  services: AdminServiceRow[];
+  companyName: string | null;
+  billingAddress: string | null;
+  billedToEmail: string | null;
+  additionalInfo: string | null;
+  products: { id: string; productName: string; quantity: number }[];
+  addresses: AdminOrderAddress[];
 }
 
-function formatAddress(a: ServiceWithRelations["serviceAddress"]): string {
+function formatAddress(a: AddressRow): string {
   if (a.kind === "civicAddress") {
     const street = [a.streetNumber, a.streetName].filter(Boolean).join(" ");
     const apt = a.apartment ? `, app. ${a.apartment}` : "";
-    return `${street}${apt}, ${a.city}`;
+    const postal = a.postalCode ? ` ${a.postalCode}` : "";
+    return `${street}${apt}, ${a.city}${postal}`;
   }
-  const place = a.nearbyAddress ?? a.description ?? "Terrain";
-  return `${place}, ${a.city}`;
+  const place = a.nearbyAddress ? `près de ${a.nearbyAddress}` : "Terrain";
+  return `${a.city}, ${place}`;
 }
 
-export async function listServicesForAdmin(): Promise<AdminClientServices[]> {
-  const services = await prisma.service.findMany({
-    where: { serviceAddress: { serviceRequest: { order: CONFIRMED_ORDER_WHERE } } },
-    orderBy: { serviceAddress: { serviceRequest: { order: { createdAt: "desc" } } } },
-    select: adminServiceSelect,
+/** Commandes confirmées qui contiennent au moins une demande de service, de la plus récente à la plus ancienne */
+export async function listServicesForAdmin(): Promise<AdminOrder[]> {
+  const orders = await prisma.order.findMany({
+    where: { ...CONFIRMED_ORDER_WHERE, serviceRequests: { some: {} } },
+    orderBy: { createdAt: "desc" },
+    select: adminOrderSelect,
   });
 
-  // Map conserve l'ordre d'insertion : clients triés par commande la plus récente
-  const clients = new Map<string, AdminClientServices>();
-
-  for (const s of services) {
-    const { requestType, order } = s.serviceAddress.serviceRequest;
-    const { delay, requestedDate } = s.serviceAddress;
+  return orders.map((order) => {
+    // Compte supprimé : nom et courriel de la commande
     const person = order.user ?? order;
-    const key = order.userId ?? `guest:${order.email.toLowerCase()}`;
-
-    const client = clients.get(key) ?? {
-      key,
+    return {
+      id: order.id,
+      orderNumber: order.orderNumber,
+      orderedAt: order.createdAt,
       name: getDisplayName(person),
       email: person.email,
-      services: [],
-    };
-
-    client.services.push({
-      id: s.id,
-      type: s.type,
-      details: s.details,
-      status: s.status,
-      price: s.price,
-      orderId: order.id,
-      scheduledFor: s.scheduledFor,
-      address: formatAddress(s.serviceAddress),
-      attachments: s.serviceAddress.attachments,
-      delay: formatServiceDelay(delay, requestedDate),
-      requestedDate,
-      requestType,
-      orderNumber: order.orderNumber,
-      addressNumber: s.serviceAddress.addressNumber,
-      orderedAt: order.createdAt,
       companyName: order.companyName,
       billingAddress: order.billingAddress,
+      billedToEmail: order.billedToEmail,
       additionalInfo: order.additionalInfo,
-    });
-
-    clients.set(key, client);
-  }
-
-  return [...clients.values()];
+      products: order.products,
+      addresses: order.serviceRequests.flatMap((request) =>
+        request.addresses.map((a) => ({
+          id: a.id,
+          addressNumber: a.addressNumber,
+          kind: a.kind,
+          requestType: request.requestType,
+          address: formatAddress(a),
+          description: a.kind === "terrain" ? a.description : null,
+          delay: formatServiceDelay(a.delay, a.requestedDate),
+          attachments: a.attachments,
+          services: a.services,
+        })),
+      ),
+    };
+  });
 }

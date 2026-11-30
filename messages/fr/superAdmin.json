@@ -29,7 +29,10 @@
   },
   "servicesSection": {
     "title": "Demandes de service",
-    "subtitle": "Liste de toutes les demandes de services"
+    "subtitle": "Liste de toutes les demandes de services",
+    "listTitle": "Liste des demandes",
+    "searchPlaceholder": "Rechercher par PE, n° de commande, nom ou courriel…",
+    "noResults": "Aucune demande ne correspond à cette recherche."
   },
   "roles": {
     "user": "Courtier",
@@ -83,19 +86,21 @@
     "delete": "Supprimer l'équipe"
   },
   "servicesTable": {
-    "addressNumber": "N° de demande",
     "empty": "Aucune demande de service.",
-    "serviceCount": "{count, plural, one {# service} other {# services}}",
-    "orderNumber": "# Commande",
-    "type": "Type",
-    "address": "Adresse",
-    "requestedOn": "Demandé le",
+    
+    "residence": "Résidence",
+    "terrain": "Terrain",
+    "products": "Produits",
+    "services": "Services",
+    "productsSummary": "Produits : {list}",
+    "billedTo": "Facturé à",
+
     "delay": "Délai",
     "attachments": "Fichiers",
     "companyName": "Entreprise",
     "billingAddress": "Facturation",
     "additionalInfo": "Infos supplémentaires",
-    "status": "Statut",
+    
     "details": "Détails",
     "hideDetails": "Masquer"
   },

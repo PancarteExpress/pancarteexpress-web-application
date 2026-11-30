@@ -1,5 +1,7 @@
 "use client";
 
+import styles from "./FilterSelect.module.css";
+
 interface FilterSelectProps<T extends string> {
   value: T | null;
   options: readonly T[];
@@ -8,16 +10,17 @@ interface FilterSelectProps<T extends string> {
   allLabel: string;
   ariaLabel: string;
   onChange: (value: T | null) => void;
-  className?: string;
+  /** Texte visible à côté du menu (ex. « Rôle : ») ; sinon seul ariaLabel est lu */
+  label?: string;
 }
 
 export function FilterSelect<T extends string>({
-  value, options, labels, allLabel, ariaLabel, onChange, className,
+  value, options, labels, allLabel, ariaLabel, onChange, label,
 }: FilterSelectProps<T>) {
-  return (
+  const select = (
     <select
-      className={className}
-      aria-label={ariaLabel}
+      className={styles.select}
+      aria-label={label ? undefined : ariaLabel}
       value={value ?? ""}
       // find() convertit la string en T typé, sans cast
       onChange={(e) => onChange(options.find((o) => o === e.target.value) ?? null)}
@@ -29,5 +32,15 @@ export function FilterSelect<T extends string>({
         </option>
       ))}
     </select>
+  );
+
+  // Avec un texte visible : le <label> enveloppe le menu, comme MemberFilter
+  return label ? (
+    <label className={styles.filter}>
+      <span>{label}</span>
+      {select}
+    </label>
+  ) : (
+    select
   );
 }

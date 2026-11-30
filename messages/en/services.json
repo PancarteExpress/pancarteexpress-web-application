@@ -48,6 +48,7 @@
     "membersOnly": "Material delivery and pickup are reserved for members. <register>Create your account</register> or <login>log in</login> to access them."
   },
   "addressManager": {
+    "loadingAddress": "Loading address…",
     "terrainPlaceholder": "Please give us a landmark or the lot number",
     "selectFromList": "Please select an address from the list",
     "incompleteAddress": "Incomplete address: civic number or postal code missing",

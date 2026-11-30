@@ -1,152 +1,177 @@
 "use client";
 
-import { Fragment, useState } from "react";
+import { useState } from "react";
 import { useTranslations } from "next-intl";
-import type { AdminClientServices } from "@/lib/services/server/services.service";
-import styles from "./ServicesTable.module.css";
+import type { ServiceStatus } from "@prisma/client";
+import type { AdminOrder, AdminOrderAddress } from "@/lib/services/server/services.service";
+import { SERVICE_STATUSES } from "@/lib/services/serviceStatus";
 import { formatDate } from "@/shared/utils/date";
 import { useAppLocale } from "@/shared/hooks/useAppLocale";
 import { formatAddressNumber } from "@/lib/services/addressNumber";
 import { ServiceStatusSelect } from "./ServiceStatusSelect";
 import { ServiceDetailsSummary } from "@/features/services/components/servicesSummary/ServiceDetailsSummary";
+import styles from "./ServicesTable.module.css";
 
 interface ServicesTableProps {
-  clients: AdminClientServices[];
+  orders: AdminOrder[];
 }
 
-/** Colonnes de la ligne principale : la ligne des détails les couvre toutes */
-const COLUMN_COUNT = 7;
+/** Nombre de services par statut, dans l'ordre des statuts */
+function countStatuses(address: AdminOrderAddress): [ServiceStatus, number][] {
+  return SERVICE_STATUSES.map((s): [ServiceStatus, number] => [
+    s,
+    address.services.filter((service) => service.status === s).length,
+  ]).filter(([, count]) => count > 0);
+}
 
-export function ServicesTable({ clients }: ServicesTableProps) {
+export function ServicesTable({ orders }: ServicesTableProps) {
   const t = useTranslations("superAdmin");
   const locale = useAppLocale();
-  const [openServiceId, setOpenServiceId] = useState<string | null>(null);
+  const [openOrderId, setOpenOrderId] = useState<string | null>(null);
 
-  const toggle = (id: string) => setOpenServiceId((current) => (current === id ? null : id));
+  const toggle = (id: string) => setOpenOrderId((current) => (current === id ? null : id));
 
-  if (clients.length === 0) {
+  if (orders.length === 0) {
     return <p className={styles.empty}>{t("servicesTable.empty")}</p>;
   }
 
+  const addressLine = (address: AdminOrderAddress) => (
+    <p className={styles.addressLine}>
+      <span className={styles.addressNumber}>{formatAddressNumber(address.addressNumber)}</span>
+      <span className={styles.addressKind}>
+        {address.kind === "civicAddress" ? t("servicesTable.residence") : t("servicesTable.terrain")}
+      </span>
+      <span>{address.address}</span>
+    </p>
+  );
+
   return (
-    <div className={styles.clients}>
-      {clients.map((client) => (
-        <section key={client.key} className={styles.client} aria-label={client.name}>
-          <header className={styles.clientHead}>
-            <p className={styles.clientName}>{client.name}</p>
-            <a href={`mailto:${client.email}`} className={styles.clientEmail}>{client.email}</a>
-            <span className={styles.clientCount}>
-              {t("servicesTable.serviceCount", { count: client.services.length })}
-            </span>
-          </header>
+    <div className={styles.orders}>
+      {orders.map((order) => {
+        const isOpen = openOrderId === order.id;
+        const panelId = `order-details-${order.id}`;
 
-          {/* Invités : facturation de leur commande la plus récente qui en a */}
-          {(() => {
-            const billing = client.services.find((s) => s.billingAddress || s.companyName || s.additionalInfo);
-            if (!billing) return null;
-            return (
-              <dl className={styles.guestInfo}>
-                {billing.companyName && (<><dt>{t("servicesTable.companyName")}</dt><dd>{billing.companyName}</dd></>)}
-                {billing.billingAddress && (<><dt>{t("servicesTable.billingAddress")}</dt><dd>{billing.billingAddress}</dd></>)}
-                {billing.additionalInfo && (<><dt>{t("servicesTable.additionalInfo")}</dt><dd>{billing.additionalInfo}</dd></>)}
-              </dl>
-            );
-          })()}
+        return (
+          <article key={order.id} className={styles.order} aria-label={`#${order.orderNumber}`}>
+            {/* ─── En-tête : numéro, date, client ─── */}
+            <header className={styles.head}>
+              <div className={styles.headInfo}>
+                <span className={styles.orderNumber}>#{order.orderNumber}</span>
+                <span className={styles.pill}>{formatDate(order.orderedAt, "medium", locale)}</span>
+                <span className={styles.clientName}>{order.name}</span>
+                <a href={`mailto:${order.email}`} className={styles.clientEmail}>{order.email}</a>
+              </div>
+              <button
+                type="button"
+                className={styles.btnDetails}
+                onClick={() => toggle(order.id)}
+                aria-expanded={isOpen}
+                aria-controls={panelId}
+              >
+                {isOpen ? t("servicesTable.hideDetails") : t("servicesTable.details")}
+              </button>
+            </header>
 
-          <div className={styles.wrapper}>
-            <table className={styles.table}>
-              <colgroup>
-                <col className={styles.colOrder} />
-                <col className={styles.colAddressNo} />
-                <col className={styles.colType} />
-                <col className={styles.colAddress} />
-                <col className={styles.colDate} />
-                <col className={styles.colStatus} />
-                <col className={styles.colDetails} />
-              </colgroup>
-              <thead>
-                <tr>
-                  <th scope="col">{t("servicesTable.orderNumber")}</th>
-                  <th scope="col">{t("servicesTable.addressNumber")}</th>
-                  <th scope="col">{t("servicesTable.type")}</th>
-                  <th scope="col">{t("servicesTable.address")}</th>
-                  <th scope="col">{t("servicesTable.requestedOn")}</th>
-                  <th scope="col">{t("servicesTable.status")}</th>
-                  <th scope="col"><span className={styles.visuallyHidden}>{t("servicesTable.details")}</span></th>
-                </tr>
-              </thead>
-              <tbody>
-                {client.services.map((s) => {
-                  const isOpen = openServiceId === s.id;
-                  const panelId = `service-details-${s.id}`;
-                  const label = `${formatAddressNumber(s.addressNumber)} · ${t(`serviceTypes.${s.type}`)}`;
+            {/* ─── Résumé : une ligne par PE, et les produits ─── */}
+            {!isOpen && (
+              <ul className={styles.summary}>
+                {order.addresses.map((address) => (
+                  <li key={address.id} className={styles.summaryRow}>
+                    {addressLine(address)}
+                    <span className={styles.statusCounts}>
+                      {countStatuses(address).map(([status, count]) => (
+                        <span key={status} className={`${styles.statusChip} ${styles[`status_${status}`] ?? ""}`}>
+                          {count} {t(`serviceStatuses.${status}`)}
+                        </span>
+                      ))}
+                    </span>
+                  </li>
+                ))}
+                {order.products.length > 0 && (
+                  <li className={styles.productSummary}>
+                    {t("servicesTable.productsSummary", {
+                      list: order.products.map((p) => `${p.productName} ×${p.quantity}`).join(", "),
+                    })}
+                  </li>
+                )}
+              </ul>
+            )}
 
-                  return (
-                    <Fragment key={s.id}>
-                      <tr className={isOpen ? styles.rowOpen : undefined}>
-                        <td className={styles.mono}>#{s.orderNumber}</td>
-                        <td>{formatAddressNumber(s.addressNumber)}</td>
-                        <td>{t(`serviceTypes.${s.type}`)}</td>
-                        <td title={s.address}>{s.address}</td>
-                        <td>{formatDate(s.orderedAt, "medium", locale)}</td>
-                        <td>
-                          <ServiceStatusSelect
-                            serviceId={s.id}
-                            label={label}
-                            status={s.status}
-                            className={styles.statusSelect}
-                          />
-                        </td>
-                        <td>
-                          <button
-                            type="button"
-                            className={styles.btnDetails}
-                            onClick={() => toggle(s.id)}
-                            aria-expanded={isOpen}
-                            aria-controls={panelId}
-                          >
-                            {isOpen ? t("servicesTable.hideDetails") : t("servicesTable.details")}
-                          </button>
-                        </td>
-                      </tr>
+            {/* ─── Détails ─── */}
+            {isOpen && (
+              <div id={panelId} className={styles.details}>
+                {/* Facturation figée à la commande */}
+                <dl className={styles.billing}>
+                  {order.billedToEmail && (<><dt>{t("servicesTable.billedTo")}</dt><dd>{order.billedToEmail}</dd></>)}
+                  {order.companyName && (<><dt>{t("servicesTable.companyName")}</dt><dd>{order.companyName}</dd></>)}
+                  {order.billingAddress && (<><dt>{t("servicesTable.billingAddress")}</dt><dd>{order.billingAddress}</dd></>)}
+                  {order.additionalInfo && (<><dt>{t("servicesTable.additionalInfo")}</dt><dd>{order.additionalInfo}</dd></>)}
+                </dl>
 
-                      {isOpen && (
-                        <tr id={panelId} className={styles.detailsRow}>
-                          <td colSpan={COLUMN_COUNT} className={styles.detailsCell}>
-                            <p className={styles.detailsDelay}>
-                              <strong>{t("servicesTable.delay")} :</strong> {s.delay}
-                            </p>
+                {order.products.length > 0 && (
+                  <section className={styles.block}>
+                    <h4>{t("servicesTable.products")}</h4>
+                    <ul className={styles.products}>
+                      {order.products.map((p) => (
+                        <li key={p.id}>{p.productName} ×{p.quantity}</li>
+                      ))}
+                    </ul>
+                  </section>
+                )}
 
-                            <ServiceDetailsSummary type={s.type} details={s.details} />
+                <section className={styles.block}>
+                  <h4>{t("servicesTable.services")}</h4>
+                  {order.addresses.map((address) => (
+                    <div key={address.id} className={styles.address}>
+                      {addressLine(address)}
+                      <p className={styles.delay}>
+                        <strong>{t("servicesTable.delay")} :</strong> {address.delay}
+                      </p>
+                      {address.description && <p className={styles.terrainDescription}>{address.description}</p>}
 
-                            {/* Fichiers en dernier : ouverts par /api/attachments/[id] (superAdmin) */}
-                            <div className={styles.detailsFiles}>
-                              <strong>{t("servicesTable.attachments")} :</strong>{" "}
-                              {s.attachments.length === 0 ? (
-                                "—"
-                              ) : (
-                                <ul className={styles.attachments}>
-                                  {s.attachments.map((a) => (
-                                    <li key={a.id}>
-                                      <a href={`/api/attachments/${a.id}`} target="_blank" rel="noopener noreferrer">
-                                        {a.fileName}
-                                      </a>
-                                    </li>
-                                  ))}
-                                </ul>
-                              )}
+                      {address.services.map((service) => {
+                        const label = `${formatAddressNumber(address.addressNumber)} · ${t(`serviceTypes.${service.type}`)}`;
+                        return (
+                          <div key={service.id} className={styles.service}>
+                            <div className={styles.serviceHead}>
+                              <strong>{t(`serviceTypes.${service.type}`)}</strong>
+                              <ServiceStatusSelect
+                                serviceId={service.id}
+                                label={label}
+                                status={service.status}
+                                className={styles.statusSelect}
+                              />
                             </div>
-                          </td>
-                        </tr>
-                      )}
-                    </Fragment>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        </section>
-      ))}
+                            <ServiceDetailsSummary type={service.type} details={service.details} />
+                          </div>
+                        );
+                      })}
+
+                      {/* Fichiers en dernier : ouverts par /api/attachments/[id] (superAdmin) */}
+                      <div className={styles.files}>
+                        <strong>{t("servicesTable.attachments")} :</strong>{" "}
+                        {address.attachments.length === 0 ? (
+                          "—"
+                        ) : (
+                          <ul className={styles.attachments}>
+                            {address.attachments.map((a) => (
+                              <li key={a.id}>
+                                <a href={`/api/attachments/${a.id}`} target="_blank" rel="noopener noreferrer">
+                                  {a.fileName}
+                                </a>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </section>
+              </div>
+            )}
+          </article>
+        );
+      })}
     </div>
   );
 }
