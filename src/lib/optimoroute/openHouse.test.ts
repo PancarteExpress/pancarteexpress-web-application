@@ -1,7 +1,11 @@
 
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { openHouseRemovalDate } from './openHouse';
 import { buildOpenHouseRemovalPayload } from './payload';
+
+// Les attentes ci-dessous sont celles de la prod ; le marquage hors prod est testé à part
+beforeEach(() => vi.stubEnv('VERCEL_ENV', 'production'));
+afterEach(() => vi.unstubAllEnvs());
  
 const details = (dates: string[], removeNextMonday: boolean) => ({ frames: null, openHouse: { dates, removeNextMonday, flagCount: 0 } });
  

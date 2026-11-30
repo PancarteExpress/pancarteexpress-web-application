@@ -29,6 +29,7 @@ function toNoteService(type: ServiceType, details: Prisma.JsonValue): NoteServic
   * orderNo = "PE-<addressNumber>" (retrait : "PE-<addressNumber>-R") : unique et stable,
   * donc SYNC rend les réessais idempotents.
   * Le préfixe évite toute collision avec les numéros de l'ancien site (50 000+).
+  * Hors prod, buildTask ajoute « TEST- » : la base de dev numérote les adresses comme la prod.
  */
 async function syncAddresses(addressIds?: string[], orderId?: string): Promise<void> {
   const orders = await prisma.order.findMany({

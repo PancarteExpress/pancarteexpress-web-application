@@ -1,5 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildOptimoPayload, formatOptimoAddress, type OptimoAddressInput } from './payload';
+
+// Les attentes ci-dessous sont celles de la prod ; le marquage hors prod est testé à part
+beforeEach(() => vi.stubEnv('VERCEL_ENV', 'production'));
+afterEach(() => vi.unstubAllEnvs());
 
 const civic: OptimoAddressInput = {
   kind: 'civicAddress',
@@ -81,5 +85,12 @@ describe('buildOptimoPayload', () => {
       services: [{ type: 'installation' }],
     });
     expect(p.date).toBe('2026-12-28');
+  });
+
+  it('hors prod : numéro TEST- et avertissement en tête des notes', () => {
+    vi.stubEnv('VERCEL_ENV', 'preview');
+    const p = buildOptimoPayload({ ...base, address: civic, services: [{ type: 'installation' }] });
+    expect(p.orderNo).toBe('TEST-42-1');
+    expect(p.notes).toBe('⚠️ TEST — NE PAS EFFECTUER\nINSTALLATION');
   });
 });

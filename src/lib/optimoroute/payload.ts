@@ -4,6 +4,7 @@ import type { IsoDate } from './calendar';
 import { computeSchedule, type OptimoPriority } from './scheduling';
 import type { OptimoOrderPayload } from './server/client';
 import { buildAddressNotes, type NoteService } from './notes';
+import { taskNotes, taskOrderNo } from './environment';
  
 export type OptimoAddressInput = {
   kind: AddressKind;
@@ -71,11 +72,11 @@ function buildTask(
  
   return {
     operation: 'SYNC',
-    orderNo,
+    orderNo: taskOrderNo(orderNo),
     type: 'T',
     date,
     location: { address, locationName: address, acceptPartialMatch: true },
-    notes,
+    notes: taskNotes(notes),
     priority,
     email,
     ...(phone ? { phone } : {}),
