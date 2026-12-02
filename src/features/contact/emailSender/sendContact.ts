@@ -1,7 +1,7 @@
 'use server';
 
 import { getLocale, getTranslations } from 'next-intl/server';
-import { sendEmail, INTERNAL_EMAIL } from '@/lib/email/sendEmail';
+import { sendEmail, INTERNAL_EMAIL, CUSTOMER_REPLY_TO } from '@/lib/email/sendEmail';
 import { renderTextEmail } from '@/lib/email/renderTextEmail';
 import { CONTACT } from '@/shared/constants/contact';
 import { contactSchema, type ContactFormData } from '../schemas/contact.schema';
@@ -76,7 +76,7 @@ async function sendConfirmation(to: string): Promise<void> {
 
     await sendEmail({
       to,
-      replyTo: INTERNAL_EMAIL,
+      replyTo: CUSTOMER_REPLY_TO,
       subject: t('subject'),
       text: [...sections, ['Pancarte Express', `${CONTACT.mainPhone} · ${CONTACT.infoEmail}`]]
         .map((lines) => lines.join('\n'))

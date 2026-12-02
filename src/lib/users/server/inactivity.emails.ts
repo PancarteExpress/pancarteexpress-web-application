@@ -1,6 +1,6 @@
 import 'server-only';
 import type { Locale } from '@prisma/client';
-import { sendEmail, INTERNAL_EMAIL } from '@/lib/email/sendEmail';
+import { sendEmail, INTERNAL_EMAIL, CUSTOMER_REPLY_TO } from '@/lib/email/sendEmail';
 import { renderTextEmail } from '@/lib/email/renderTextEmail';
 import { CONTACT } from '@/shared/constants/contact';
 import { SITE_URL } from '@/lib/siteUrl';
@@ -53,7 +53,7 @@ export async function sendInactivityWarningEmail(warning: InactivityWarning): Pr
   ];
   await sendEmail({
     to: warning.email,
-    replyTo: INTERNAL_EMAIL,
+    replyTo: CUSTOMER_REPLY_TO,
     subject: `${t.title} | Pancarte Express`,
     text: [...sections, ['Pancarte Express']].map((l) => l.join('\n')).join('\n\n'),
     html: await renderTextEmail({ title: t.title, sections, locale: warning.locale }),

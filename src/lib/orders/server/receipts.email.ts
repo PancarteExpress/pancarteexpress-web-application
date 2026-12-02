@@ -2,7 +2,7 @@ import 'server-only';
 import type { OrderStatus, Prisma, ServiceType } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { formatCents } from '@/lib/pricing/money';
-import { sendEmail, INTERNAL_EMAIL } from '@/lib/email/sendEmail';
+import { sendEmail, INTERNAL_EMAIL, CUSTOMER_REPLY_TO } from '@/lib/email/sendEmail';
 import { renderTextEmail } from '@/lib/email/renderTextEmail';
 import { CONTACT } from '@/shared/constants/contact';
 import { buildClientReceipt } from './clientReceipt';
@@ -216,7 +216,7 @@ export async function sendReceipts(orderId: string): Promise<void> {
       const receipt = buildClientReceipt(order);
       await sendEmail({
         to: order.email,
-        replyTo: INTERNAL_EMAIL, // si le client répond, ça arrive à l'interne
+        replyTo: CUSTOMER_REPLY_TO, // si le client répond, ça arrive à l'interne
         subject: receipt.subject,
         // Le pied de page du gabarit HTML contient déjà les coordonnées
         text: joinSections(...receipt.sections, ['Pancarte Express', `${CONTACT.mainPhone} · ${CONTACT.infoEmail}`]),

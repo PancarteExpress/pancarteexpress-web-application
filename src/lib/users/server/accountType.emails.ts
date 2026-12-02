@@ -1,6 +1,6 @@
 import 'server-only';
 import type { BillingMode } from '@prisma/client';
-import { sendEmail, INTERNAL_EMAIL } from '@/lib/email/sendEmail';
+import { sendEmail, CUSTOMER_REPLY_TO } from '@/lib/email/sendEmail';
 import { renderTextEmail } from '@/lib/email/renderTextEmail';
 import { CONTACT } from '@/shared/constants/contact';
 import type { CurrentAccountType } from '@/lib/users/accountType';
@@ -104,7 +104,7 @@ async function sendAccountTypeChangedEmail(change: AccountTypeChange): Promise<v
   const sections = [[t.greeting(change.firstName)], lines, [t.contact]];
   await sendEmail({
     to: change.email,
-    replyTo: INTERNAL_EMAIL,
+    replyTo: CUSTOMER_REPLY_TO,
     subject: `${title} | Pancarte Express`,
     text: [...sections, ['Pancarte Express']].map((l) => l.join('\n')).join('\n\n'),
     html: await renderTextEmail({ title, sections, locale: change.locale }),

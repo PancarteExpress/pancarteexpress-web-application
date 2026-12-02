@@ -6,7 +6,11 @@ const sendServiceAddressEmails = vi.hoisted(() => vi.fn());
 
 vi.mock('server-only', () => ({}));
 vi.mock('@/lib/prisma', () => ({ prisma: prismaMock }));
-vi.mock('@/lib/email/sendEmail', () => ({ sendEmail, INTERNAL_EMAIL: 'equipe@pancarte.test' }));
+vi.mock('@/lib/email/sendEmail', () => ({
+  sendEmail,
+  INTERNAL_EMAIL: 'equipe@pancarte.test',
+  CUSTOMER_REPLY_TO: 'info@pancarte.test',
+}));
 // Courriels par numéro PE : testés dans serviceAddress.email.test.ts
 vi.mock('./serviceAddress.email', () => ({ sendServiceAddressEmails }));
 
@@ -54,7 +58,7 @@ describe('sendReceipts', () => {
 
     expect(sendEmail).toHaveBeenCalledTimes(2);
     expect(sendEmail).toHaveBeenNthCalledWith(1, expect.objectContaining({ to: 'equipe@pancarte.test', replyTo: 'ana@example.com' }));
-    expect(sendEmail).toHaveBeenNthCalledWith(2, expect.objectContaining({ to: 'ana@example.com', replyTo: 'equipe@pancarte.test' }));
+    expect(sendEmail).toHaveBeenNthCalledWith(2, expect.objectContaining({ to: 'ana@example.com', replyTo: 'info@pancarte.test' }));
   });
 
   it("ne choisit jamais l'expéditeur (imposé par sendEmail)", async () => {

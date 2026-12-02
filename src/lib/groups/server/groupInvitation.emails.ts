@@ -1,5 +1,5 @@
 import 'server-only';
-import { sendEmail, INTERNAL_EMAIL } from '@/lib/email/sendEmail';
+import { sendEmail, CUSTOMER_REPLY_TO } from '@/lib/email/sendEmail';
 import { renderTextEmail } from '@/lib/email/renderTextEmail';
 import { CONTACT } from '@/shared/constants/contact';
 import { SITE_URL } from '@/lib/siteUrl';
@@ -56,7 +56,7 @@ async function send(to: InvitationRecipient, title: string, lines: string[]): Pr
   const sections = [[t.greeting(to.firstName)], lines, [t.contact]];
   await sendEmail({
     to: to.email,
-    replyTo: INTERNAL_EMAIL,
+    replyTo: CUSTOMER_REPLY_TO,
     subject: `${title} | Pancarte Express`,
     text: [...sections, ['Pancarte Express']].map((l) => l.join('\n')).join('\n\n'),
     html: await renderTextEmail({ title, sections, locale: to.locale }),

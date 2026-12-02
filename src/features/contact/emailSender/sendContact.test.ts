@@ -5,7 +5,11 @@ const sendMail = vi.hoisted(() => vi.fn());
 const rateLimitMock = vi.hoisted(() => ({ isRateLimited: vi.fn() }));
 
 vi.mock('server-only', () => ({}));
-vi.mock('@/lib/email/sendEmail', () => ({ sendEmail: sendMail, INTERNAL_EMAIL: 'equipe@pancarte.test' }));
+vi.mock('@/lib/email/sendEmail', () => ({
+  sendEmail: sendMail,
+  INTERNAL_EMAIL: 'equipe@pancarte.test',
+  CUSTOMER_REPLY_TO: 'info@pancarte.test',
+}));
 vi.mock('next-intl/server', () => ({
   getLocale: async () => 'fr',
   getTranslations: async () => (key: string) => key,
@@ -48,7 +52,7 @@ describe('sendContact', () => {
     );
     expect(sendMail).toHaveBeenNthCalledWith(
       2,
-      expect.objectContaining({ to: 'ana@example.com', replyTo: 'equipe@pancarte.test' }),
+      expect.objectContaining({ to: 'ana@example.com', replyTo: 'info@pancarte.test' }),
     );
   });
 

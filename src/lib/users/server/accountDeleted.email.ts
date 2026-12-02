@@ -1,5 +1,5 @@
 import 'server-only';
-import { sendEmail, INTERNAL_EMAIL } from '@/lib/email/sendEmail';
+import { sendEmail, CUSTOMER_REPLY_TO } from '@/lib/email/sendEmail';
 import { renderTextEmail } from '@/lib/email/renderTextEmail';
 import { CONTACT } from '@/shared/constants/contact';
 
@@ -30,13 +30,13 @@ const TEMPLATES = {
   },
 } satisfies Record<EmailLocale, unknown>;
 
-/** Au revoir après la suppression du compte par le superAdmin. Lève en cas d'échec. */
+/** Au revoir après la suppression du compte (par le superAdmin ou pour inactivité). Lève en cas d'échec. */
 export async function sendAccountDeletedEmail(email: string, firstName: string | null, locale: EmailLocale = 'fr') {
   const t = TEMPLATES[locale];
   const sections = [[t.greeting(firstName)], t.lines, [t.contact]];
   await sendEmail({
     to: email,
-    replyTo: INTERNAL_EMAIL,
+    replyTo: CUSTOMER_REPLY_TO,
     subject: t.subject,
     text: [...sections, ['Pancarte Express']].map((lines) => lines.join('\n')).join('\n\n'),
     html: await renderTextEmail({ title: t.title, sections, locale }),

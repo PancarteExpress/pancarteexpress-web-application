@@ -1,7 +1,7 @@
 //import nodemailer from "nodemailer";
 export type EmailLocale = "fr" | "en";
 
-import { sendEmail, INTERNAL_EMAIL } from '@/lib/email/sendEmail';
+import { sendEmail, INTERNAL_EMAIL, CUSTOMER_REPLY_TO } from '@/lib/email/sendEmail';
 import { CONTACT } from '@/shared/constants/contact';
 import type { PickupCreateData } from '@/lib/auth/server/pickup';
 import { createElement } from 'react';
@@ -137,6 +137,7 @@ async function sendCodeEmail(to: string, code: string, t: CodeEmailTemplate, loc
   const element = createElement(CodeEmail, { code, heading: t.heading, intro: t.intro, expiry: t.expiry, locale });
   await sendEmail({
     to,
+    replyTo: CUSTOMER_REPLY_TO,
     subject: t.subject,
     // Version texte : améliore la délivrabilité et sert de repli aux clients sans HTML
     text: `${t.intro} ${code}\n\n${t.expiry}`,
@@ -174,7 +175,7 @@ async function sendWelcomeEmail(
   try {
     await sendEmail({
       to: email,
-      replyTo: INTERNAL_EMAIL,
+      replyTo: CUSTOMER_REPLY_TO,
       subject: t.subject,
       text: `${t.greeting(name)}\n\n${t.body}\n\n${pickupText}${t.cta} : ${dashboardUrl}\n\nPancarte Express\n${CONTACT.mainPhone} · ${CONTACT.infoEmail}`,
       // React échappe les données insérées (un nom Google peut contenir n'importe quoi)

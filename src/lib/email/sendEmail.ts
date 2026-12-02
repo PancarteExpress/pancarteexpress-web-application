@@ -4,11 +4,15 @@ import path from 'node:path';
 import nodemailer, { type SendMailOptions } from 'nodemailer';
 import { transporter } from './transporter';
 import { LOGO_CID, LOGO_FILE } from './constants';
+import { CONTACT } from '@/shared/constants/contact';
 
 const FROM = process.env.SMTP_FROM ?? 'Pancarte Express <noreply@pancarteexpress.com>';
 
-// Adresse interne qui reçoit les notifications (demandes de contact, nouveaux comptes, etc.)
+// Adresse interne qui reçoit les notifications (demandes de contact, nouveaux comptes, commandes, etc.).
+// En prod : la boîte Gmail de l'équipe, en direct (comme le WordPress), pour éviter la redirection de info@
 export const INTERNAL_EMAIL = process.env.CONTACT_TO ?? 'pancarteexpress@gmail.com';
+/** Adresse de réponse des courriels envoyés aux clients : leur réponse part par leur propre fournisseur */
+export const CUSTOMER_REPLY_TO = CONTACT.infoEmail;
 
 // Le `from` est imposé ici : aucun appelant ne peut envoyer depuis un autre domaine (protège la délivrabilité)
 export type EmailOptions = Omit<SendMailOptions, 'from'>;
