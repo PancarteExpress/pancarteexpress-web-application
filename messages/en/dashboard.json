@@ -1,7 +1,7 @@
 {
   "metaTitle": "My dashboard",
   "groupAdminBanner": "You are a team administrator",
-  "pendingBanner": "The person in charge of your group must approve your membership",
+  "pendingBanner": "The person in charge of your group must invite you to join",
   "invitations": {
     "title": "{count, plural, one {Invitation to join a team} other {Invitations to join a team}}",
     "text": "The team “{team}” has invited you to join.",

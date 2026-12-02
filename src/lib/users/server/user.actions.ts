@@ -9,9 +9,8 @@ import {
   isAccountType,
   type AccountType,
 } from "@/lib/users/accountType";
-import { sendAccountDeletedEmail } from "@/lib/users/server/accountDeleted.email";
 import { notifyAccountTypeChanges, type AccountTypeChange } from "@/lib/users/server/accountType.emails";
-import { CONFIRMED_ORDER_WHERE } from "@/lib/orders/constants";
+import { deleteUserAccount, notifyDeletedAccount } from "./deleteUserAccount";
 
 export async function deleteUserAction(
   userId: string,
@@ -23,76 +22,10 @@ export async function deleteUserAction(
       throw new ActionError("Vous ne pouvez pas supprimer votre propre compte.");
     }
 
-    const deleted = await prisma.$transaction(async (tx) => {
-      const target = await tx.user.findUnique({
-        where: { id: userId },
-        select: { role: true, groupId: true, email: true, firstName: true, locale: true, group: { select: { name: true } } },
-      });
-      if (!target) throw new ActionError("Utilisateur introuvable.");
-      if (target.role === "superAdmin") throw new ActionError("Impossible de supprimer un superAdmin.");
-      
-      // Services encore en cours dont il est le client ou le payeur : on attend qu'ils soient terminés
-      const openServices = await tx.service.count({
-        where: {
-          status: { notIn: ["COMPLETED", "CANCELLED"] },
-          serviceAddress: {
-            serviceRequest: {
-              order: { ...CONFIRMED_ORDER_WHERE, OR: [{ userId }, { billedToId: userId }] },
-            },
-          },
-        },
-      });
-      if (openServices > 0) {
-        throw new ActionError(
-          `Ce compte a ${openServices} service(s) en cours (à planifier ou planifiés). Attendez qu'ils soient terminés ou annulés avant de le supprimer.`,
-        );
-      }
-
-      let emptyGroupId: string | null = null;
-      let promotedAdmin: AccountTypeChange | null = null;
-
-      if (target.role === "groupAdmin" && target.groupId) {
-        const otherMembers = await tx.user.count({
-          where: { groupId: target.groupId, id: { not: userId } },
-        });
-
-        if (otherMembers > 0) {
-          if (!newAdminId) {
-            throw new ActionError("Sélectionnez un nouvel administrateur pour ce groupe.");
-          }
-          // Le filtre valide en une requête que le successeur est bien membre de ce groupe
-          const promoted = await tx.user.updateMany({
-            where: { id: newAdminId, groupId: target.groupId, role: "user" },
-            data: { role: "groupAdmin", groupStatus: "JOINED" },
-          });
-          if (promoted.count === 0) {
-            throw new ActionError("Le nouvel administrateur doit être membre de ce groupe.");
-          }
-          const successor = await tx.user.findUnique({
-            where: { id: newAdminId },
-            select: { email: true, firstName: true, locale: true }
-          });
-          if (successor) promotedAdmin = { ...successor, to: "groupAdmin", groupName: target.group?.name ?? null };
-        } else {
-          emptyGroupId = target.groupId;
-        }
-      }
-
-      await tx.user.delete({ where: { id: userId } });
-      if (emptyGroupId) await tx.group.delete({ where: { id: emptyGroupId } });
-      return { email: target.email, firstName: target.firstName, locale: target.locale, promotedAdmin };
-    });
+    const deleted = await deleteUserAccount(userId, { newAdminId });
 
     // Seulement une fois la suppression validée ; après la réponse, un échec est journalisé
-    after(async () => {
-      try {
-        await sendAccountDeletedEmail(deleted.email, deleted.firstName, deleted.locale);
-      } catch (err) {
-        console.error("[delete-user] Échec du courriel d'au revoir :", userId, err);
-      }
-      // Le membre promu à la place de l'admin supprimé
-      if (deleted.promotedAdmin) await notifyAccountTypeChanges([deleted.promotedAdmin]);
-    });
+    after(() => notifyDeletedAccount(deleted));
 
     return { ok: true };
   } catch (e) {

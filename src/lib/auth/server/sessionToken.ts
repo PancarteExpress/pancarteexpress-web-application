@@ -2,6 +2,8 @@ import "server-only";
 import type { JWT } from "next-auth/jwt";
 import { prisma } from "@/lib/prisma";
 
+const ACTIVITY_REFRESH_MS = 24 * 60 * 60 * 1000;
+
 /**
  * Remet le jeton à jour depuis la BD. Une panne passagère ne doit pas déconnecter
  * l'utilisateur : Auth.js effacerait le cookie si cette fonction levait une erreur.
@@ -26,6 +28,7 @@ export async function refreshSessionToken(token: JWT, signedInUserId?: string): 
         groupStatus: true,
         groupId: true,
         needsPickupInfo: true,
+        lastActiveAt: true,
         group: { select: { name: true } },
       },
     });
@@ -33,7 +36,19 @@ export async function refreshSessionToken(token: JWT, signedInUserId?: string): 
     // Compte supprimé : la session est invalidée
     if (!dbUser) return null;
 
-    const { group, ...profile } = dbUser;
+    const { group, lastActiveAt, ...profile } = dbUser;
+
+    // Visite : repousse la suppression pour inactivité et annule un avertissement déjà envoyé.
+    // Un échec ici ne doit jamais bloquer la session.
+    if (Date.now() - lastActiveAt.getTime() > ACTIVITY_REFRESH_MS) {
+      await prisma.user
+        .update({
+          where: { id: token.id },
+          data: { lastActiveAt: new Date(), inactivityWarningSentAt: null },
+        })
+        .catch((error: unknown) => console.error("[auth:jwt] Mise à jour de l'activité impossible", error));
+    }
+
     return { ...token, ...profile, groupName: group?.name ?? null };
   } catch (error) {
     // Connexion en cours ou jeton sans rôle : rien de fiable à conserver

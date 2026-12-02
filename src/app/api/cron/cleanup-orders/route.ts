@@ -5,6 +5,7 @@ import { retryFailedOptimoSyncs } from '@/lib/optimoroute/server/syncOrder';
 import { retryUnsentReceipts } from '@/lib/orders/server/receipts.email';
 import { notifyEffectiveServiceBlocks } from '@/lib/users/server/serviceBlock.emails';
 import { cleanupRateLimitAttempts } from '@/lib/rateLimit/server/rateLimit';
+import { processInactiveAccounts } from '@/lib/users/server/inactiveAccounts';
 
 function isAuthorized(request: Request): boolean {
   const secret = process.env.CRON_SECRET;
@@ -44,7 +45,11 @@ export async function GET(request: Request) {
       console.error('[cron] Nettoyage des tentatives limitées en échec', error);
       return 0;
     });
-    const summary = { ...result, optimoRetried, receiptsRetried, blockNoticesSent, rateLimitAttemptsDeleted };
+    const inactiveAccounts = await processInactiveAccounts().catch((error: unknown) => {
+      console.error('[cron] Comptes inactifs en échec', error);
+      return { inactiveFailed: true };
+    });
+        const summary = { ...result, optimoRetried, receiptsRetried, blockNoticesSent, rateLimitAttemptsDeleted, ...inactiveAccounts };
     console.info('[cleanup] Terminé', summary);
     return NextResponse.json(summary);
   } catch (error) {

@@ -41,14 +41,13 @@ model User {
   groupStatus GroupStatus @default(SOLO)
   groupId     String?
   group       Group?      @relation("GroupUsers", fields: [groupId], references: [id], onDelete: SetNull)
-  // Entrée dans le groupe actuel : le groupAdmin ne voit que les commandes postérieures. null = sans groupe
   joinedAt    DateTime?
   groupInvitations     GroupInvitation[] @relation("InvitedUser")
 
-  // Blocage manuel des demandes de service par le superAdmin :
-  // date à partir de laquelle elles sont refusées (clic + 3 jours). null = aucun blocage.
+  lastActiveAt            DateTime  @default(now())
+  inactivityWarningSentAt DateTime?
+
   serviceBlockStartsAt DateTime?
-  // Courriel « blocage effectif » envoyé par le cron ; null = à envoyer dès que serviceBlockStartsAt est passé
   serviceBlockNoticeSentAt DateTime?
 
   sessions Session[]
@@ -61,6 +60,7 @@ model User {
   @@unique([provider, providerAccountId])
   @@index([groupId])
   @@index([groupStatus])
+  @@index([lastActiveAt])
 }
 
 model VerificationToken {

@@ -1,7 +1,7 @@
 {
   "metaTitle": "Mon tableau de bord",
   "groupAdminBanner": "Vous êtes un administrateur de groupe",
-  "pendingBanner": "La personne responsable de votre groupe doit approuver votre intégration",
+  "pendingBanner": "La personne responsable de votre groupe doit vous inviter",
   "invitations": {
     "title": "{count, plural, one {Invitation à rejoindre une équipe} other {Invitations à rejoindre une équipe}}",
     "text": "L'équipe « {team} » vous invite à la rejoindre.",
