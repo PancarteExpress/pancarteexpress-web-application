@@ -3,13 +3,9 @@
 import { get, useFormState, useWatch } from 'react-hook-form';
 import { useTranslations } from 'next-intl';
 import type { LOCATIONS } from '@/features/services/constants/installation';
-import { createEmptyPlacement, type PlacementFormValues } from '@/features/services/schemas/placement.schema';
-import { CheckboxGroup, Notice, toOptions } from '@/features/services/components/fields';
 import { PlacementPicker, toPlacementErrors } from '@/features/services/components/placement/PlacementPicker';
 import { useFormUpdater, useInstallationFormContext } from '../formContext';
-import styles from '../installationForm.module.css';
 
-type Location = (typeof LOCATIONS)[number];
 type PlacementFieldErrors = Parameters<typeof toPlacementErrors>[0];
 
 type UnitPlacementName = `frames.units.${number}.placement` | `kits.units.${number}.placement`;

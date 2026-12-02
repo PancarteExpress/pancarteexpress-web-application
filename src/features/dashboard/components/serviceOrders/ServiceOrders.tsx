@@ -3,7 +3,6 @@
 import { useState, type ReactNode } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
 import type { OrderOwner, UserOrder } from '@/lib/orders/server/orders.service';
-import { formatCents } from '@/lib/pricing/money';
 import { getDisplayName } from '@/shared/utils/displayName';
 import { formatServiceDate } from '@/lib/orders/serviceDelay';
 import { useAppLocale } from '@/shared/hooks/useAppLocale';
@@ -19,7 +18,6 @@ interface Props {
 }
 
 type ServiceAddressRow = UserOrder['serviceRequests'][number]['addresses'][number];
-type OrderService = ServiceAddressRow['services'][number];
 
 export default function ServiceOrders({ orders, title, toolbar }: Props) {
   const t = useTranslations('dashboard.serviceOrders');
@@ -34,9 +32,6 @@ export default function ServiceOrders({ orders, title, toolbar }: Props) {
     a.kind === 'civicAddress'
       ? `${a.streetNumber} ${a.streetName}${a.apartment ? t('apartment', { apartment: a.apartment }) : ''}, ${a.city}${a.postalCode ? ` ${a.postalCode}` : ''}`
       : `${a.city}${a.nearbyAddress ? t('near', { address: a.nearbyAddress }) : ''}`;
-
-  // null = le SuperAdmin n'a pas encore fixé le prix
-  const formatServicePrice = (price: OrderService['price']): string => price === null ? t('onQuote') : formatCents(price, locale);
 
   // null = grand format, sans délai
   const formatDelay = ({ delay, requestedDate }: ServiceAddressRow): string => {

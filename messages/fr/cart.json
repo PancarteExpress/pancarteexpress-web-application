@@ -50,10 +50,10 @@
   "shippingAtCheckout": "Livraison calculée au checkout.",
   "checkout": "Passer la commande",
   "delay": {
-    "standard24h": "Délai : standard 24 h",
-    "urgent12h": "Délai : urgence 12 h",
-    "sameDay": "Délai : urgence jour même",
-    "specificDate": "Date demandée : {date}",
+    "standard24h": "Délai sélectionné : standard 24 h",
+    "urgent12h": "Délai sélectionné : urgence 12 h",
+    "sameDay": "Délai sélectionné : urgence le jour même",
+    "specificDate": "Délai sélectionné : {date}",
     "none": "Délai : aucun (grand format, traité séparément)",
     "mixedNotice": "Les délais indiqués s’appliquent uniquement aux demandes résidentielles. Les demandes grand format sont traitées séparément par notre équipe, sans délai garanti.",
     "expired": "Cette date n'est plus disponible. Retirez cette demande et refaites-la avec une nouvelle date."

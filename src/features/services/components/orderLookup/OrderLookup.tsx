@@ -22,7 +22,6 @@ import { LocalLink } from '@/shared/components/LocalLink';
 export function OrderLookup() {
   const headingId = useId();
   const t = useTranslations('services');
-  const locale = useAppLocale();
 
   const [addressNumber, setAddressNumber] = useState('');
   const [email, setEmail] = useState('');

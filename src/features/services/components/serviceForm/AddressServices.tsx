@@ -3,7 +3,7 @@
 import styles from '../installationForm/installationForm.module.css';
 
 import { useRef, type ReactNode } from 'react';
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { useSession } from 'next-auth/react';
 
 import { IMPLEMENTED_SERVICES, SERVICE_CHOICES, type ServiceType } from '@/features/services/constants/installation';
@@ -50,7 +50,7 @@ export function AddressServices({ address, attachments }: {
   const saveService = useAddressStore((s) => s.saveService);
   const previewPendingFiles = useAddressStore((s) => s.pendingFiles[address.id]?.length ?? 0);
   const { data: session, status: sessionStatus } = useSession();
-  const locale = useLocale();
+  
   // Livraison et ramassage : réservés aux membres ; un invité voit un message à la place des questions
   const isGuest = sessionStatus === 'unauthenticated';
   const membersOnlyNotice = (

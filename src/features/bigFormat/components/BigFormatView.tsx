@@ -1,7 +1,5 @@
 import Image from 'next/image';
 import { useTranslations } from 'next-intl';
-import Link from 'next/link';
-import { useAppLocale } from '@/shared/hooks/useAppLocale';
 import styles from './BigFormatView.module.css';
 import { LocalLink } from '@/shared/components/LocalLink';
 
@@ -40,7 +38,6 @@ const CARDS: CardConfig[] = [
 
 export default function BigFormat() {
   const t = useTranslations('bigFormat');
-  const locale = useAppLocale();
 
   return (
     <div className={styles.mainContainer}>

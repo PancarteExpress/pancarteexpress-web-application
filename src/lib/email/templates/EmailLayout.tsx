@@ -1,7 +1,7 @@
 import { Html, Head, Body, Container, Img, Text, Hr } from '@react-email/components';
 import { CONTACT } from '@/shared/constants/contact';
 
-export function EmailLayout({ children, preview }: { children: React.ReactNode; preview: string }) {
+export function EmailLayout({ children }: { children: React.ReactNode }) {
   return (
     <Html>
       <Head />

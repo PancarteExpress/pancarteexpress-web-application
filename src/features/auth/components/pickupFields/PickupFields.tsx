@@ -12,7 +12,6 @@ import { TextField } from "@/features/services/components/fields";
 import { earliestReceptionDate, isBusinessDay } from "@/features/services/utils/holidays";
 
 import styles from "@/features/auth/components/registerForm/RegisterForm.module.css";
-import { color } from "framer-motion";
 
 const isNonBusinessDay = (date: Date) => !isBusinessDay(date);
 
