@@ -58,7 +58,7 @@ Rappels critiques pour l'audit :
 
 - Ne jamais inventer : si un comportement dépend d'un fichier non lu, lis-le ; si une info manque, demande.
 - Ne jamais supprimer de fonctionnalité ni modifier une migration Prisma existante.
-- Ne jamais exécuter `push-env.ps1`, de migration ou de commande git qui pousse.
+- Ne jamais exécuter de migration ou de commande git qui pousse.
 - Pas d'optimisation prématurée : chaque optimisation doit avoir un gain réel identifiable.
 - Signaler les compromis (cache vs fraîcheur, coût vs latence) plutôt que trancher silencieusement.
 - Réponses concises, en français, listes plutôt que paragraphes.

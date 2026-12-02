@@ -23,7 +23,7 @@ npx prisma migrate dev --name <nom>   # nouvelle migration (dev uniquement)
 ```
 
 - Toujours utiliser `npm run test:run`, jamais `npm test` (le mode watch bloque la session)
-- `push-env.ps1` envoie `.env.local` vers Vercel (`./push-env.ps1 -Target production|development`) — ne jamais l'exécuter sans demande explicite
+- Variables d'environnement : gérées à la main dans Vercel (Settings → Environment Variables), séparément pour Production et Preview. Ne jamais copier `.env.local` vers Vercel. En local, seul `.env.local` est utilisé (pas de `.env.development.local`).
 
 ## Architecture
 

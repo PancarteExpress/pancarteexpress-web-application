@@ -11,6 +11,7 @@ export default function LocaleNotFound() {
 
   return (
     <>
+      <title>{`${t('notFoundTitle')} | Pancarte Express`}</title>
       <StatusPage title={t('notFoundTitle')} message={t('notFoundMessage')}>
         <Link href={`/${locale}`} className={styles.primaryAction}>{t('home')}</Link>
       </StatusPage>
