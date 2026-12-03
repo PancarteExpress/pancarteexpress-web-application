@@ -9,16 +9,8 @@ interface Props {
   params: Promise<{ locale: string; slug: string }>;
 }
 
-// Un produit inconnu ou désactivé donne une 404, sans page générée à la demande
-export const dynamicParams = false;
-
 function getActiveProduct(slug: string) {
   return PRODUCTS.find((p) => p.slug === slug && p.isActive);
-}
-
-// Les langues viennent du generateStaticParams du layout [locale]
-export function generateStaticParams() {
-  return PRODUCTS.filter((p) => p.isActive).map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
