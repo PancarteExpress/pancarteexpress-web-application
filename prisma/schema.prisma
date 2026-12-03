@@ -243,7 +243,9 @@ model OrderProduct {
   order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
 
   productSlug String // slug du catalogue ; plus de clé étrangère
-  productName String // copie figée (fr)
+  /// Variante choisie (ex. tige-ancrage-framd-6) ; null pour un produit simple
+  variantId   String?
+  productName String // copie figée (fr), option comprise
   unitPrice   Int // cents, copie figée
   quantity    Int
 

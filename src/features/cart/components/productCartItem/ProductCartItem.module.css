@@ -71,3 +71,9 @@
 
 .unavailableRow { opacity: 0.6; }
 .unavailable { color: #C62828; font-size: 0.85rem; margin: 0; }
+
+.variant {
+  margin: 2px 0 0;
+  color: #5A6B7D;
+  font-size: 0.85rem;
+}

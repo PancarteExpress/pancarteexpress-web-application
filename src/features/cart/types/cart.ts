@@ -10,6 +10,11 @@ interface CartItemBase {
 export interface ProductCartItem extends CartItemBase {
   kind: 'product';
   productId: string;
+  /** Variante choisie (produit à options) ; absent pour un produit simple */
+  variantId?: string;
+  /** Options choisies, pour l'affichage (ex. « Paquet de 6 tiges ») */
+  variantLabelFr?: string;
+  variantLabelEn?: string;
   nameFr: string;
   nameEn: string;
   imageUrl: string | null;

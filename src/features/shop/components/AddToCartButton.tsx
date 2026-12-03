@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { FaCheck, FaShoppingCart } from 'react-icons/fa';
 import { useCartStore } from '@/features/cart/store/cartStore';
 import type { NewProductItem } from '@/features/cart/types/cart';
-import styles from './Shop.module.css';
+import styles from './AddToCartButton.module.css';
 
 const CONFIRMATION_MS = 1500;
 
@@ -40,8 +40,8 @@ export default function AddToCartButton({ item, addLabel, addedLabel }: Props) {
         aria-label={addLabel}
       >
         {added ? <FaCheck size={18} aria-hidden="true" /> : <FaShoppingCart size={18} aria-hidden="true" />}
+        
       </button>
-      {/* Annonce la confirmation aux lecteurs d'écran */}
       <span role="status" className={styles.srOnly}>
         {added ? addedLabel : ''}
       </span>

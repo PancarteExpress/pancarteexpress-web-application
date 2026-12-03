@@ -162,7 +162,7 @@ describe('sendReceipts', () => {
     expect(internal.text).toContain('- PE-11111 — Retrait');
     expect(internal.text).not.toContain('Boulevard Lebeau');
     expect(client.subject).toBe('Your order #1042 confirmation | Pancarte Express');
-    expect(client.text).toContain('Key boxes ×1');
+    expect(client.text).toContain('Key box ×1');
     expect(client.text).toContain('GST: ');
     expect(client.text).toContain('Turnaround: Urgent 12 h');
     expect(client.text).toContain('- PE-11111 [Residential request] 200 Boulevard Lebeau, Montréal: Removal');

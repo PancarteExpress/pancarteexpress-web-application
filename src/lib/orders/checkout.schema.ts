@@ -79,6 +79,7 @@ export const checkoutFormSchema = z.object({
 const productItemSchema = z.object({
   kind: z.literal('product'),
   productId: z.string().min(1).max(50),
+  variantId: z.string().min(1).max(80).optional(),
   quantity: z.number().int().min(1).max(MAX_QUANTITY),
 });
 
@@ -169,15 +170,17 @@ export const checkoutPayloadSchema = checkoutFormSchema
     locale: z.enum(['fr', 'en']).default('fr'),
   })
   .superRefine((data, ctx) => {
-    const productIds = data.items.flatMap((i) => (i.kind === 'product' ? [i.productId] : []));
+    const productKeys = data.items.flatMap((i) =>
+      i.kind === 'product' ? [`${i.productId}:${i.variantId ?? ''}`] : [],
+    );
 
-    if (productIds.length > 0 && !data.fulfillment) {
+    if (productKeys.length > 0 && !data.fulfillment) {
       ctx.addIssue({ code: 'custom', path: ['fulfillment'], message: 'fulfillmentRequired' });
     }
-    if (productIds.length === 0 && data.fulfillment) {
+    if (productKeys.length === 0 && data.fulfillment) {
       ctx.addIssue({ code: 'custom', path: ['fulfillment'], message: 'fulfillmentNotAllowed' });
     }
-    if (new Set(productIds).size !== productIds.length) {
+    if (new Set(productKeys).size !== productKeys.length) {
       ctx.addIssue({ code: 'custom', path: ['items'], message: 'duplicateProduct' });
     }
   });

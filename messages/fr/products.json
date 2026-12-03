@@ -1,34 +1,496 @@
 {
-  "boites-a-cles": { "name": "Boîtes à clés" },
-  "ancrage-metal-v": { "name": "Ancrage en métal en V" },
-  "ancrage-metal-poteau-colonial": { "name": "Ancrage en métal pour poteaux coloniaux" },
-  "ancrage-metal-standard": { "name": "Ancrage en métal standard" },
-  "ancrage-poteau-aluminium-engel-volkers": { "name": "Ancrage pour poteaux en aluminium et poteaux Engel & Völkers" },
-  "ensemble-poteau-plastique-35-ancrage": { "name": "Ensemble poteau blanc en plastique 35\" et ancrage" },
-  "ensemble-poteau-plastique-48-ancrage": { "name": "Ensemble poteau blanc en plastique 48\" et ancrage" },
-  "manchon-poteau-signalisation": { "name": "Manchon de poteau de signalisation" },
-  "tige-vissable-framd": { "name": "Tige vissable FRAMD" },
-  "tige-ancrage-framd": { "name": "Tige d'ancrage FRAMD" },
-  "poteau-plastique-36-vis-nylon": { "name": "Poteau blanc en plastique 36\" avec vis en nylon" },
-  "poteau-plastique-48-vis-nylon": { "name": "Poteau blanc en plastique 48\" avec vis en nylon" },
-  "poteau-potence-colonial-ancrage": { "name": "Poteau potence colonial avec ancrage" },
-  "poteau-potence-aluminium-ancrage": { "name": "Poteau potence en aluminium avec ancrage" },
-  "poteau-potence-aluminium-engel-volkers-ancrage": { "name": "Poteau potence en aluminium Engel & Völkers avec ancrage" },
-  "poteau-potence-plastique-ancrage": { "name": "Poteau potence en plastique blanc avec ancrage" },
-  "poteau-signaletique-u-8-pieds": { "name": "Poteau signalétique en U 8 pieds" },
-  "attache-metal-c-clip": { "name": "Attache en métal « C-Clip » (pour poteaux en aluminium)" },
-  "attache-plastique-potence-colonial": { "name": "Attache en plastique (pour poteaux potence colonial)" },
-  "sachet-papillons-nylon": { "name": "Sachet de papillons en nylon" },
-  "sachet-rondelles-nylon": { "name": "Sachet de rondelles en nylon" },
-  "sachet-vis-nylon": { "name": "Sachet de vis en nylon" },
-  "structure-large-framd": { "name": "Structure LARGE FRAMD (flex ou rigide)" },
-  "structure-mini-v-framd": { "name": "Structure MINI en V FRAMD" },
-  "structure-mini-framd": { "name": "Structure MINI FRAMD (rigide)" },
-  "structure-standard-framd": { "name": "Structure STANDARD FRAMD" },
-  "structure-standard-v-framd": { "name": "Structure STANDARD en V FRAMD" },
-  "location-structure-large-framd": { "name": "Location – Structure LARGE FRAMD (flex ou rigide)" },
-  "location-structure-mini-framd": { "name": "Location – Structure MINI FRAMD (flex ou rigide)" },
-  "location-structure-standard-framd": { "name": "Location – Structure STANDARD FRAMD (flex ou rigide)" },
-  "location-structure-mini-v-framd": { "name": "Location – Structure MINI en V FRAMD" },
-  "location-structure-standard-v-framd": { "name": "Location – Structure STANDARD en V FRAMD" }
+ "boites-a-cles": {
+    "name": "Boîte à clés",
+    "summary": "Boîte à clés à combinaison, idéale pour les visites.",
+    "specs": {
+      "brand": "Vault Locks",
+      "color": "Noir",
+      "material": "Métal avec dos en velours",
+      "weatherResistant": "Oui"
+    }
+  },
+
+  "ancrage-metal-v": {
+    "name": "Ancrage en métal en V",
+    "summary": "Ancrage résidentiel pour courtiers immobiliers.",    
+    "specs": {
+      "material": "Métal",
+      "color": "Noir",
+      "weatherResistant": "Oui, 4 saisons",
+      "compatibleWith": "Poteaux en plastique de 36\" et 48\", poteaux potences en plastique"
+    },
+    "description": "L'ancrage en métal est la base de l'installation. C'est sur lui que l'on monte le poteau, puis la pancarte ou l'enseigne immobilière que l'on souhaite afficher.\n\nSolide et durable, il est conçu pour avoir une bonne prise au sol et s'installe en toute saison. Il convient aux poteaux en plastique de 36\" et 48\", ainsi qu'aux poteaux potences en plastique.",
+    "additionalInfo": {
+      "quantity": "Lots de 200, 400 ou 500"
+    }
+  },
+
+  "ancrage-metal-poteau-colonial": {
+    "name": "Ancrage en métal pour poteau colonial",
+    "specs": {
+      "material": "Métal",
+      "color": "Noir",
+      "weatherResistant": "Oui, 4 saisons",
+      "compatibleWith": "Poteaux coloniaux en plastique"
+    },
+    "description": "L'ancrage en métal est la base de l'installation. C'est sur lui que l'on monte le poteau, puis la pancarte ou l'enseigne immobilière que l'on souhaite afficher.\n\nSolide et durable, il est conçu pour avoir une bonne prise au sol et s'installe en toute saison. Il convient aux poteaux coloniaux en plastique."
+  },
+
+  "ancrage-poteau-aluminium-engel-volkers": {
+    "name": "Ancrage pour poteaux en aluminium et poteaux Engel & Völkers",
+    "specs": {
+      "material": "Métal",
+      "color": "Gris ou noir",
+      "weatherResistant": "Oui, 4 saisons",
+      "compatibleWith": "Poteaux en aluminium, poteaux Engel & Völkers"
+    }
+  },
+
+  "ensemble-poteau-plastique-36-ancrage": {
+    "name": "Ensemble poteau blanc en plastique 36\" et ancrage",
+    "summary": "Ensemble comprenant 1 poteau blanc en plastique et 1 ancrage métallique.",
+    "specs": {
+      "material": "Poteau en PVC (plastique), ancrage en métal",
+      "color": "Blanc",
+      "height": "36\"",
+      "includes": "4 vis d'installation en nylon"
+    }
+  },
+
+  "ensemble-poteau-plastique-48-ancrage": {
+    "name": "Ensemble poteau blanc en plastique 48\" et ancrage",
+    "summary": "Ensemble comprenant 1 poteau blanc en plastique et 1 ancrage métallique.",
+    "specs": {
+      "material": "Poteau en PVC (plastique), ancrage en métal",
+      "color": "Blanc",
+      "height": "48\"",
+      "includes": "4 vis d'installation en nylon"
+    }
+  },
+
+  "manchon-poteau-signalisation": {
+    "name": "Manchon de poteau de signalisation",
+    "summary": "Manchon pour fixer un poteau de signalisation.",
+    "specs": {
+      "material": "Acier",
+      "color": "Argent",
+      "dimensions": "Hauteur 1 1/8\", longueur 36\", largeur 2 3/4\""
+    },
+    "description": "Ce manchon de 3 pieds se plante dans le sol. Le poteau de signalisation vient ensuite se visser dessus."
+  },
+
+  "tige-vissable-framd": {
+    "name": "Tige vissable FRAMD",
+    "summary": "Tige de métal torsadée vissable FRAMD, idéale pour fixer au sol les structures FRAMD Standard ou Large.",
+    "specs": {
+      "material": "Métal torsadé",
+      "compatibleWith": "Structures FRAMD Standard et Large"
+    },
+    "description": "Tige de métal torsadée vissable FRAMD, idéale pour fixer au sol les structures FRAMD Standard ou Large."
+  },
+
+  "tige-ancrage-framd": {
+    "name": "Tige d'ancrage FRAMD",
+    "summary": "Ancrage facile à enfoncer dans le sol avec une masse de 4 lb, idéal pour installer les structures d'affichage Mini FRAMD.",
+    "specs": {
+      "material": "Acier",
+      "color": "Gris métallique peint",
+      "length": "18\"",
+      "compatibleWith": "Structures Mini FRAMD et Mini FRAMD en V"
+    },
+    "optionValues": { 
+      "pack": { 
+        "1": "1 tige", 
+        "6": "Paquet de 6 tiges", 
+        "12": "Paquet de 12 tiges" 
+      }
+    },
+    "variantDescriptions": {
+      "tige-ancrage-framd-6": "Ensemble de 6 tiges FRAMD (qui s'enfoncent avec une masse).",
+      "tige-ancrage-framd-12": "Ensemble de 12 tiges FRAMD (qui s'enfoncent avec une masse)."
+    },
+    "description": "Tige en acier qui s'enfonce avec une masse. Elle permet d'installer les structures Mini FRAMD et Mini FRAMD en V.\n\nCe type de tige convient aussi à d'autres projets qui demandent une fixation au sol solide et facile à installer.",
+    "additionalInfo": {
+      "quantity": "1 tige, paquet de 6 ou paquet de 12"
+    }
+  },
+
+  "poteau-plastique-36-vis-nylon": {
+    "name": "Poteau blanc en plastique 36\" avec vis en nylon",
+    "summary": "Poteau pour l'installation d'une pancarte standard au sol.",
+    "specs": {
+      "material": "PVC (plastique)",
+      "color": "Blanc",
+      "height": "36\"",
+      "includes": "4 vis d'installation en nylon",
+      "notIncluded": "Ancrage"
+    },
+    "description": "Ce poteau d'affichage en PVC blanc est le modèle le plus répandu de sa catégorie. Composé de 2 morceaux (intérieur et extérieur) simples à assembler, il est idéal pour toute installation de pancarte résidentielle au sol. Il est livré avec un ensemble de quincaillerie en plastique (4 vis en nylon).\n\nDisponible en 2 tailles (36\" et 48\"), il s'adapte au terrain et à la visibilité souhaitée. Il doit être monté sur un ancrage adapté : métal standard, métal en V, nylon 3 saisons ou hybride."
+  },
+
+  "poteau-plastique-48-vis-nylon": {
+    "name": "Poteau blanc en plastique 48\" avec vis en nylon",
+    "summary": "Poteau pour l'installation d'une pancarte standard au sol.",
+    "specs": {
+      "material": "PVC (plastique)",
+      "color": "Blanc",
+      "height": "48\"",
+      "includes": "4 vis d'installation en nylon",
+      "notIncluded": "Ancrage"
+    },
+    "description": "Ce poteau d'affichage en PVC blanc est le modèle le plus répandu de sa catégorie. Composé de 2 morceaux (intérieur et extérieur) simples à assembler, il est idéal pour toute installation de pancarte résidentielle au sol. Il est livré avec un ensemble de quincaillerie en plastique (4 vis en nylon).\n\nDisponible en 2 tailles (36\" et 48\"), il s'adapte au terrain et à la visibilité souhaitée. Il doit être monté sur un ancrage adapté : métal standard, métal en V, nylon 3 saisons ou hybride."
+  },
+
+  "poteau-potence-colonial-ancrage": {
+    "name": "Poteau potence colonial avec ancrage",
+    "summary": "Poteau colonial avec ancrage et quincaillerie.",
+    "specs": {
+      "material": "Polymère",
+      "color": "Blanc ou noir",
+      "includes": "Ancrage en métal adapté, 3 attaches en plastique",
+      "notIncluded": "Pancarte"
+    },
+    "optionValues": { 
+      "color": { 
+        "white": "Blanc", 
+        "black": "Noir" 
+      } 
+    },
+    "description": "Convient aux pancartes verticales de 24\" de largeur et de 26\" à 32\" de hauteur."
+  },
+
+  "poteau-potence-aluminium-ancrage": {
+    "name": "Poteau potence en aluminium avec ancrage",
+    "summary": "Poteau pour l'installation d'une pancarte standard au sol.",
+    "specs": {
+      "material": "Aluminium",
+      "color": "Blanc ou noir",
+      "height": "66\"",
+      "rustResistant": "Oui",
+      "includes": "Ancrage en métal solide, 3 attaches en métal (C-clips) et vis d'assemblage",
+      "notIncluded": "Pancarte",
+      "compatibleWith": "Pancartes de 24\" à 30\" de largeur"
+    },
+    "optionValues": {
+      "anchorType": { "standard": "Ancrage standard", "reinforced": "Ancrage renforcé" },
+      "color": { "white": "Blanc", "black": "Noir" }
+    },
+    "description": "Ce poteau potence en aluminium est le cousin du poteau en plastique standard et de la potence en plastique. D'apparence plus chic, il est de loin le plus robuste. Il sert généralement à afficher les enseignes de collection.\n\nIl se sépare en 2 morceaux (poteau et bras) pour faciliter son transport. Il est vendu avec un ancrage adapté, la quincaillerie nécessaire pour le monter et 2 attaches en métal pour y accrocher une pancarte. Des encoches sur le dessus du bras permettent aussi d'afficher un ajout au-dessus de la pancarte."
+  },
+
+  "poteau-potence-aluminium-engel-volkers-ancrage": {
+    "name": "Poteau potence en aluminium Engel & Völkers avec ancrage",
+    "summary": "Poteau avec boule rouge destiné aux courtiers immobiliers de la bannière Engel & Völkers.",
+    "specs": {
+      "material": "Aluminium",
+      "color": "Blanc",
+      "height": "60\"",
+      "rustResistant": "Oui",
+      "includes": "Ancrage en métal, 3 attaches en métal (C-clips) et vis d'assemblage",
+      "notIncluded": "Pancarte",
+      "compatibleWith": "Pancartes verticales de 24\" de largeur et de 26\" à 32\" de hauteur"
+    },
+    "optionValues": { 
+      "anchorType": { 
+        "standard": "Ancrage standard", 
+        "reinforced": "Ancrage renforcé" 
+      } 
+    }
+  },
+
+  "poteau-signaletique-u-8-pieds": {
+    "name": "Poteau signalétique en U 8 pieds",
+    "summary": "Poteau de 8 pieds en U pour l'affichage signalétique extérieur.",
+    "specs": {
+      "material": "Acier",
+      "color": "Argent",
+      "dimensions": "Hauteur 1 1/8\", longueur 96\", largeur 2 3/4\""
+    },
+    "description": "Poteau de métal en U pour l'affichage signalétique extérieur.\n\nIl convient aux affiches individuelles (ex. : stationnement interdit) et aux affiches directionnelles (ex. : réception, livraison)."
+  },
+
+  "attache-metal-c-clip": {
+    "name": "Attache en métal « C-clip » (pour poteaux en aluminium)",
+    "summary": "Attache en métal pour poteaux en aluminium.",
+    "specs": {
+      "material": "Métal",
+      "color": "Argent",
+      "compatibleWith": "Poteaux en aluminium standards et Engel & Völkers"
+    },
+    "description": "Conçue pour accrocher une pancarte aux œillets des poteaux en aluminium standards et Engel & Völkers.\n\nIl faut 3 attaches pour fixer une pancarte sur un poteau."
+  },
+
+  "attache-plastique-potence-colonial": {
+    "name": "Attache en plastique (pour poteau potence colonial)",
+    "summary": "Attache en plastique pour poteau potence colonial.",
+    "specs": {
+      "material": "Plastique",
+      "color": "Blanc ou noir",
+      "compatibleWith": "Poteaux potences coloniaux en plastique"
+    },
+    "optionValues": { 
+      "color": { 
+        "white": "Blanc", 
+        "black": "Noir" 
+      }
+    },
+    "description": "Conçue pour accrocher une pancarte sur un poteau colonial en plastique.\n\nIl faut 3 attaches pour fixer une pancarte sur un poteau colonial."
+  },
+
+  "sachet-papillons-nylon": {
+    "name": "Sachet de papillons en nylon",
+    "summary": "Papillons (écrous à oreilles) en nylon.",
+    "specs": {
+      "material": "Nylon",
+      "quantity": "100 papillons",
+      "compatibleWith": "Poteaux blancs en plastique de 36\" et 48\""
+    }
+  },
+
+  "sachet-rondelles-nylon": {
+    "name": "Sachet de rondelles en nylon",
+    "summary": "Rondelles en nylon.",
+    "specs": {
+      "material": "Nylon",
+      "quantity": "100 rondelles",
+      "compatibleWith": "Poteaux blancs en plastique de 36\" et 48\""
+    }
+  },
+
+  "sachet-vis-nylon": {
+    "name": "Sachet de vis en nylon",
+    "summary": "Vis en nylon de 2,5\".",
+    "specs": {
+      "material": "Nylon",
+      "length": "2,5\"",
+      "quantity": "100 vis",
+      "compatibleWith": "Poteaux blancs en plastique de 36\" et 48\""
+    }
+  },
+
+  "structure-large-framd": {
+    "name": "Structure LARGE FRAMD (flexible ou rigide)",
+    "summary": "Structure d'affichage en aluminium ajustable pour panneaux de très grand format.",
+    "specs": {
+      "material": "Aluminium de grade supérieur",
+      "signSizes": "4 × 8 pi, 5 × 8 pi, 6 × 8 pi, 4 × 10 pi, 4 × 12 pi (4 × 12 pi : bannière flexible « mesh » seulement)",
+      "availability": "Achat ou location",
+      "includes": "Structure, 1 fond de clouage, 6 ancrages, quincaillerie (vis), 1 sac de transport, 1 plan d'assemblage"
+    },
+    "optionValues": {
+      "bannerType": { "rigid": "Rigide", "flexible": "Flexible (style « mesh »)" },
+      "dimensions": {
+        "4x8": "4 × 8 pi",
+        "5x8": "5 × 8 pi",
+        "6x8": "6 × 8 pi",
+        "4x10": "4 × 10 pi",
+        "4x12": "4 × 12 pi (bannière flexible « mesh » seulement)"
+      }
+    },
+    "description": "Cette structure d'affichage en aluminium ajustable est conçue pour accueillir des panneaux (enseignes, pancartes) de très grand format, jusqu'à 4 × 12 pieds (5 × 10 pieds pour les pancartes rigides). Sa confection en aluminium en fait une structure chic, légère, facile à transporter et à installer, parfaite pour l'affichage de moyenne ou de courte durée (événementiel et autres).\n\nSes pattes au sol rotatives s'ajustent aux pentes du terrain. 6 ancrages faits sur mesure sont ensuite vissés à travers les pattes, directement dans le sol, pour garantir la solidité et le maintien de la structure. Le fond de clouage aux dimensions personnalisées est accroché à la base en aluminium, et la pancarte est vissée dessus. La structure se replie facilement et est réutilisable.\n\nL'ensemble comprend la structure en aluminium démontée, un fond de clouage aux dimensions personnalisées, 6 ancrages adaptés et un sac de transport contenant la quincaillerie nécessaire, ainsi qu'un plan d'assemblage. Également offerte en location. Services d'installation et de récupération disponibles.",
+    "additionalInfo": {
+      "bannerType": "Rigide, flexible (style « mesh »)",
+      "dimensions": "4 × 8 pi, 5 × 8 pi, 6 × 8 pi, 4 × 10 pi, 4 × 12 pi (bannière flexible « mesh » seulement)"
+    }
+  },
+
+  "structure-mini-v-framd": {
+    "name": "Structure MINI en V FRAMD",
+    "summary": "Structure d'affichage en V pour panneaux rigides de moyen format, jusqu'à 6 × 6 pieds.",
+    "specs": {
+      "material": "Aluminium du Québec de grade supérieur : ne rouille pas, très solide, réutilisable pendant plusieurs années",
+      "recommendedSigns": "Panneaux Alupanel, pancartes coroplast",
+      "availability": "Achat ou location",
+      "assemblyTime": "Environ 15 minutes (selon l'emplacement)",
+      "includes": "Structure en aluminium rétractable, 9 ancrages FRAMD adaptés, quincaillerie, plan d'assemblage, sac de transport FRAMD, 2 cadrages de bois aux dimensions personnalisées",
+      "notIncluded": "Affiches, bannières ou panneaux, livraison, taxes"
+    },
+    "optionValues": { 
+      "woodFrameSize": { 
+        "3x5": "3 × 5 pi", 
+        "4x4": "4 × 4 pi", 
+        "4x6": "4 × 6 pi", 
+        "6x6": "6 × 6 pi" 
+      } 
+    },
+    "description": "Les structures FRAMD MINI en V offrent une solution d'affichage de moyen format, extérieur ou intérieur, pour un projet permanent ou temporaire. Idéale pour un affichage rigide d'au plus 6 × 6 pieds, c'est l'entrée de gamme des enseignes de petit et moyen format.\n\nCette structure est conçue pour accueillir 2 panneaux, enseignes, pancartes ou affiches rigides de moyen format, jusqu'à 6 × 6 pieds. Sa confection en aluminium en fait une structure chic, légère, facile à transporter et à installer. Ses pattes épousent la forme du terrain, puis 9 tiges FRAMD sont enfoncées à travers les patins, directement dans le sol, pour garantir la solidité et le maintien de la structure. Le cadrage de bois aux dimensions personnalisées est accroché au centre de la base en aluminium, et la pancarte est vissée sur le cadre.\n\nAvantages : une solution durable pour un affichage professionnel remarquable ; une structure ajustable et extensible en longueur et en hauteur ; réutilisable sur plusieurs projets pendant plusieurs années ; rétractable et transportable dans son sac FRAMD ; adaptée à tout type de sol (mou ou dur) grâce à nos différents ancrages.\n\nInconvénients : les ancrages en métal peuvent rouiller ; une seule couleur offerte pour l'instant ; affichage d'au plus 6 × 6 pieds (voir la structure LARGE FRAMD pour plus grand) ; le cadrage de bois se transporte hors du sac, avec le panneau rigide (voir nos produits flexibles).\n\nNous vous suggérons fortement nos services d'installation, de récupération et d'entreposage. Les produits d'affichage sont aussi offerts en location.",
+    "additionalInfo": {
+      "weight": "25 kg",
+      "dimensions": "177 × 20 × 20 cm",
+      "woodFrameSize": "3 × 5 pi, 4 × 4 pi, 4 × 6 pi, 6 × 6 pi"
+    }
+  },
+
+  "structure-mini-framd": {
+    "name": "Structure MINI FRAMD (rigide)",
+    "summary": "Structure d'affichage en aluminium ajustable pour pancartes rigides de grand format, jusqu'à 4 × 6 pieds.",
+    "specs": {
+      "material": "Aluminium de grade supérieur",
+      "availability": "Achat ou location",
+      "includes": "Structure, 1 fond de clouage, 4 ancrages, quincaillerie (vis)"
+    },
+    "optionValues": { 
+      "nailingBoardSize": { 
+        "2x4": "2 × 4 pi", 
+        "3x5": "3 × 5 pi", 
+        "4x4": "4 × 4 pi", 
+        "4x6": "4 × 6 pi" 
+      }
+    },
+    "description": "Cette structure d'affichage signalétique ajustable est conçue pour accueillir des panneaux (enseignes, pancartes) de grand format, jusqu'à 4 × 6 pieds. Elle est parfaite pour l'affichage de courte ou de moyenne durée (événementiel). Sa confection en aluminium en fait une structure chic, légère, facile à transporter et à installer.\n\nSes pattes au sol rotatives s'ajustent aux pentes du terrain. 4 ancrages faits sur mesure sont ensuite vissés à travers les pattes, directement dans le sol, pour garantir la solidité et le maintien de la structure. Le fond de clouage aux dimensions personnalisées est accroché à la base en aluminium, et la pancarte est vissée dessus. La structure est réutilisable.\n\nL'ensemble comprend la structure en aluminium démontée, un fond de clouage aux dimensions personnalisées et 4 ancrages adaptés. Services d'installation et de récupération disponibles.",
+    "additionalInfo": {
+      "nailingBoardSize": "2 × 4 pi, 3 × 5 pi, 4 × 4 pi, 4 × 6 pi"
+    }
+  },
+
+  "structure-standard-framd": {
+    "name": "Structure STANDARD FRAMD",
+    "summary": "Structure d'affichage en aluminium ajustable pour panneaux de grand format, jusqu'à 4 × 8 pieds.",
+    "specs": {
+      "material": "Aluminium de grade supérieur",
+      "availability": "Achat ou location",
+      "includes": "Structure, 1 fond de clouage, 6 ancrages, quincaillerie (vis), 1 sac de transport, 1 plan d'assemblage"
+    },
+    "optionValues": { 
+      "nailingBoardSize": { 
+        "4x4": "4 × 4 pi", 
+        "4x6": "4 × 6 pi", 
+        "4x8": "4 × 8 pi" 
+      } 
+    },
+    "description": "Cette structure d'affichage en aluminium ajustable est conçue pour accueillir des panneaux (enseignes, pancartes) de grand format, jusqu'à 4 × 8 pieds. Sa confection en aluminium en fait une structure chic, légère, facile à transporter et à installer, parfaite pour l'affichage de moyenne ou de courte durée (événementiel et autres).\n\nSes pattes au sol rotatives s'ajustent aux pentes du terrain. 6 ancrages faits sur mesure sont ensuite vissés à travers les pattes, directement dans le sol, pour garantir la solidité et le maintien de la structure. Le fond de clouage aux dimensions personnalisées est accroché à la base en aluminium, et la pancarte est vissée dessus. La structure se replie facilement, se transporte simplement et est réutilisable.\n\nL'ensemble comprend la structure en aluminium démontée, un fond de clouage aux dimensions personnalisées, 6 ancrages adaptés et un sac de transport contenant la quincaillerie nécessaire, ainsi qu'un plan d'assemblage. Également offerte en location. Services d'installation et de récupération disponibles.",
+    "additionalInfo": {
+      "nailingBoardSize": "4 × 4 pi, 4 × 6 pi, 4 × 8 pi"
+    }
+  },
+
+  "structure-standard-v-framd": {
+    "name": "Structure STANDARD en V FRAMD",
+    "summary": "Structure d'affichage en V pour panneaux rigides de grand format, jusqu'à 8 × 8 pieds.",
+    "specs": {
+      "material": "Aluminium du Québec de grade supérieur : ne rouille pas, très solide, réutilisable pendant plusieurs années",
+      "recommendedSigns": "Panneaux Alupanel, pancartes coroplast",
+      "availability": "Achat ou location",
+      "assemblyTime": "Environ 15 minutes (selon l'emplacement)",
+      "includes": "Structure en aluminium rétractable, 9 ancrages FRAMD adaptés, quincaillerie, plan d'assemblage, sac de transport FRAMD, 2 cadrages de bois aux dimensions personnalisées",
+      "notIncluded": "Affiches, bannières ou panneaux, livraison, taxes"
+    },
+    "optionValues": { 
+      "nailingBoardSize": { 
+        "4x6": "4 × 6 pi", 
+        "4x8": "4 × 8 pi", 
+        "8x8": "8 × 8 pi" 
+      } 
+    },
+    "description": "Les structures FRAMD STANDARD en V offrent une solution d'affichage de grand format extérieur, pour un projet permanent ou temporaire. Idéale pour un affichage rigide d'au plus 8 × 8 pieds, c'est l'entrée de gamme des enseignes publicitaires de moyen et grand format.\n\nCette structure ajustable est conçue pour accueillir 2 panneaux, enseignes, pancartes ou affiches rigides de grand format, jusqu'à 8 × 8 pieds. Sa confection en aluminium en fait une structure chic, légère, facile à transporter et à installer. Ses pattes épousent la forme du terrain, puis 9 tiges torsadées FRAMD sont enfoncées à travers les patins, directement dans le sol, pour garantir la solidité et le maintien de la structure. Le cadrage de bois aux dimensions personnalisées est accroché au centre de la base en aluminium, et la pancarte est vissée sur le cadre.\n\nAvantages : une solution durable pour un affichage professionnel remarquable ; une structure ajustable et extensible en longueur et en hauteur ; réutilisable sur plusieurs projets pendant plusieurs années ; rétractable et transportable dans son sac FRAMD ; adaptée à tout type de sol (mou ou dur) grâce à nos différents ancrages.\n\nInconvénients : les ancrages en métal peuvent rouiller ; une seule couleur offerte pour l'instant ; affichage d'au plus 8 × 8 pieds (voir la structure LARGE FRAMD pour plus grand) ; le cadrage de bois se transporte hors du sac, avec les panneaux rigides (voir nos produits flexibles).\n\nNous vous suggérons fortement nos services d'installation, de récupération et d'entreposage. Les produits d'affichage sont aussi offerts en location.",
+    "additionalInfo": {
+      "nailingBoardSize": "4 × 6 pi, 4 × 8 pi, 8 × 8 pi"
+    }
+  },
+
+  "location-structure-large-framd": {
+    "name": "Location : structure LARGE FRAMD (flexible ou rigide)",
+    "summary": "Structure de très grand format, extensible selon les dimensions de votre affichage rigide ou flexible.",
+    "specs": {
+      "displayType": "Rigide (pancarte coroplast, panneau Alupanel, enseigne rigide) ou flexible (bannière opaque en vinyle ou perforée « mesh »)",
+      "configurations": "1 façade ou 2 façades (recto verso)",
+      "suggestedSize": "Au plus 5 × 10 pi (affichage rigide), 7 × 12 pi (bannière flexible opaque ou « mesh »)",
+      "includes": "Structure LARGE FRAMD, installation et retrait à la fin du mandat, déplacement selon la zone choisie",
+      "notIncluded": "Confection et ramassage des panneaux ou bannières, taxes"
+    },
+    "optionValues": {
+      "rentalPlan": { "2d": "Location 2 jours", "7d": "Location 7 jours", "1m": "Location 1 mois", "3m": "Location 3 mois", "6m": "Location 6 mois", "12m": "Location 12 mois" },
+      "travelZone": { "lasalle25": "Rayon de 25 km de LaSalle", "montreal": "Région métropolitaine de Montréal", "quebec100": "Ailleurs au Québec (rayon de 100 km de LaSalle)" }
+    },
+    "description": "La location comprend l'installation, puis la récupération de la structure à la fin de la période choisie. Les forfaits du site sont donnés à titre indicatif : vous pouvez demander une location de n'importe quelle durée en nous contactant, et la prolonger au besoin. Des frais de déplacement s'appliquent selon la zone choisie.\n\nLes structures FRAMD LARGE offrent une solution d'affichage extérieur de très grand format, pour un projet permanent ou temporaire. Peu coûteuse, elle supporte un affichage d'au plus 7 × 12 pieds. Sa confection en aluminium du Québec en fait une structure chic, solide et durable.\n\nLa version LARGE RIGIDE accueille 1 ou 2 panneaux, enseignes, pancartes ou affiches rigides de très grand format, jusqu'à 5 × 10 pieds. La version LARGE FLEX accueille une bannière opaque ou perforée de très grand format, jusqu'à 7 × 12 pieds.\n\nParfaite pour les événements extérieurs temporaires : affiche publicitaire, kiosque promotionnel, vente ou promotion, constructeur, « Ouverture bientôt » et autres. Aussi pour les événements de longue durée : festival, promotion, ouverture de magasin, projet de condo et autres.",
+    "additionalInfo": {
+      "rentalPlan": "2 jours, 7 jours, 1 mois, 3 mois, 6 mois, 12 mois",
+      "travelZone": "Rayon de 25 km de LaSalle, région métropolitaine de Montréal, ailleurs au Québec (rayon de 100 km de LaSalle)"
+    }
+  },
+
+  "location-structure-mini-framd": {
+    "name": "Location : structure MINI FRAMD (flexible ou rigide)",
+    "summary": "Structure extensible selon les dimensions de votre affichage rigide ou flexible.",
+    "specs": {
+      "displayType": "Rigide (pancarte coroplast, panneau Alupanel, enseigne rigide) ou flexible (bannière opaque en vinyle ou perforée « mesh »)",
+      "configurations": "1 façade ou 2 façades (recto verso)",
+      "suggestedSize": "3 × 5 pi, 4 × 4 pi, 4 × 6 pi, au plus 6 × 6 pi",
+      "includes": "Structure MINI FRAMD, installation et retrait à la fin du mandat, déplacement",
+      "notIncluded": "Confection et ramassage des panneaux ou bannières, taxes"
+    },
+    "optionValues": {
+      "rentalPlan": { "2d": "Location 2 jours", "7d": "Location 7 jours", "1m": "Location 1 mois", "3m": "Location 3 mois", "6m": "Location 6 mois", "12m": "Location 12 mois" },
+      "travelZone": { "lasalle25": "Rayon de 25 km de LaSalle", "montreal": "Région métropolitaine de Montréal", "quebec100": "Ailleurs au Québec (rayon de 100 km de LaSalle)" }
+    },
+    "description": "La location comprend l'installation, puis la récupération de la structure à la fin de la période choisie. Les forfaits du site sont donnés à titre indicatif : vous pouvez demander une location de n'importe quelle durée en nous contactant, et la prolonger au besoin. Des frais de déplacement s'appliquent selon la zone choisie.\n\nLes structures FRAMD MINI offrent une solution d'affichage de moyen format, extérieur ou intérieur, pour un projet permanent ou temporaire. Elle supporte un affichage rigide ou flexible d'au plus 6 × 6 pieds, et convient aux affichages publicitaires de petit et moyen format. Sa confection en aluminium du Québec en fait une structure chic, solide et durable.\n\nLa version MINI RIGIDE accueille 1 ou 2 panneaux, enseignes, pancartes ou affiches rigides de moyen format, jusqu'à 6 × 6 pieds. La version MINI FLEX accueille une bannière opaque ou perforée de moyen format, jusqu'à 6 × 6 pieds.\n\nParfaite pour les événements extérieurs temporaires : affiche publicitaire, pancarte de courtier immobilier, vente ou promotion et autres. Aussi pour les événements de longue durée : signalisation extérieure, affiches « Nous embauchons » et autres.",
+    "additionalInfo": {
+      "rentalPlan": "2 jours, 7 jours, 1 mois, 3 mois, 6 mois, 12 mois",
+      "travelZone": "Rayon de 25 km de LaSalle, région métropolitaine de Montréal, ailleurs au Québec (rayon de 100 km de LaSalle)"
+    }
+  },
+
+  "location-structure-standard-framd": {
+    "name": "Location : structure STANDARD FRAMD (flexible ou rigide)",
+    "summary": "Structure de grand format, extensible selon les dimensions de votre affichage rigide ou flexible.",
+    "specs": {
+      "displayType": "Rigide (pancarte coroplast, panneau Alupanel, enseigne rigide) ou flexible (bannière opaque en vinyle ou perforée « mesh »)",
+      "configurations": "1 façade ou 2 façades (recto verso)",
+      "suggestedSize": "Au plus 8 × 8 pi (affichage rigide), 7 × 8 pi (bannière flexible opaque ou « mesh »)",
+      "includes": "Structure STANDARD FRAMD, installation et retrait à la fin du mandat, déplacement selon la zone choisie",
+      "notIncluded": "Confection et ramassage des panneaux ou bannières, taxes"
+    },
+    "optionValues": {
+      "rentalPlan": { "2d": "Location 2 jours", "7d": "Location 7 jours", "1m": "Location 1 mois", "3m": "Location 3 mois", "6m": "Location 6 mois", "12m": "Location 12 mois" },
+      "travelZone": { "lasalle25": "Rayon de 25 km de LaSalle", "montreal": "Région métropolitaine de Montréal", "quebec100": "Ailleurs au Québec (rayon de 100 km de LaSalle)" }
+    },
+    "description": "La location comprend l'installation, puis la récupération de la structure à la fin de la période choisie. Les forfaits du site sont donnés à titre indicatif : vous pouvez demander une location de n'importe quelle durée en nous contactant, et la prolonger au besoin. Des frais de déplacement s'appliquent selon la zone choisie.\n\nLes structures FRAMD STANDARD offrent une solution d'affichage extérieur de grand format, pour un projet permanent ou temporaire. Peu coûteuse, elle supporte un affichage rigide d'au plus 8 × 8 pieds. Sa confection en aluminium du Québec en fait une structure chic, solide et durable.\n\nLa version STANDARD RIGIDE accueille 1 ou 2 panneaux, enseignes, pancartes ou affiches rigides de grand format, jusqu'à 8 × 8 pieds. La version STANDARD FLEX accueille une bannière opaque ou perforée de grand format, jusqu'à 7 × 8 pieds.\n\nParfaite pour les événements extérieurs temporaires : affiche publicitaire, kiosque promotionnel, vente saisonnière, chantier de construction, ouverture de magasin et autres. Aussi pour les événements de longue durée : camping, golf, promotion, projet de condos neufs et autres.",
+    "additionalInfo": {
+      "travelZone": "Rayon de 25 km de LaSalle, région métropolitaine de Montréal, ailleurs au Québec (rayon de 100 km de LaSalle)",
+      "rentalPlan": "2 jours, 7 jours, 1 mois, 3 mois, 6 mois, 12 mois"
+    }
+  },
+
+  "location-structure-mini-v-framd": {
+    "name": "Location : structure MINI en V FRAMD",
+    "summary": "Structure de moyen format à 2 faces, extensible selon les dimensions de votre affichage rigide.",
+    "specs": {
+      "displayType": "Rigide (pancarte coroplast, panneau Alupanel, enseigne rigide)",
+      "configurations": "2 façades en V",
+      "suggestedSize": "Au plus 6 × 6 pi",
+      "includes": "Structure MINI en V FRAMD, installation et retrait à la fin du mandat, déplacement selon la zone choisie",
+      "notIncluded": "Confection et ramassage des panneaux ou bannières, taxes"
+    },
+    "optionValues": {
+      "rentalPlan": { "2d": "Location 2 jours", "7d": "Location 7 jours", "1m": "Location 1 mois", "3m": "Location 3 mois", "6m": "Location 6 mois", "12m": "Location 12 mois" },
+      "travelZone": { "lasalle25": "Rayon de 25 km de LaSalle", "montreal": "Région métropolitaine de Montréal", "quebec100": "Ailleurs au Québec (rayon de 100 km de LaSalle)" }
+    },
+    "description": "La location comprend l'installation de la structure et des panneaux, puis la récupération à la fin de la période choisie. Les forfaits du site sont donnés à titre indicatif : vous pouvez demander une location de n'importe quelle durée en nous contactant, et la prolonger au besoin. Des frais de déplacement s'appliquent selon la zone choisie.\n\nLes structures MINI RIGIDE en V offrent une solution d'affichage extérieur de moyen format à 2 façades, pour un projet permanent ou temporaire. Idéale pour un affichage rigide d'au plus 6 × 6 pieds, c'est l'entrée de gamme de l'affichage en V de petit et moyen format. Sa confection en aluminium du Québec en fait une structure chic, solide et durable.\n\nParfaite pour les événements extérieurs temporaires : affiche publicitaire, affiche de commanditaire, chantier de construction, ouverture de magasin et autres. Aussi pour les événements de longue durée : camping, golf, promotion, projet de condos, enseigne commerciale, nouveau développement et autres.",
+    "additionalInfo": {
+      "weight": "25 kg",
+      "dimensions": "177 × 20 × 20 cm",
+      "rentalPlan": "2 jours, 7 jours, 1 mois, 3 mois, 6 mois, 12 mois",
+      "travelZone": "Rayon de 25 km de LaSalle, région métropolitaine de Montréal, ailleurs au Québec (rayon de 100 km de LaSalle)"
+    }
+  },
+
+  "location-structure-standard-v-framd": {
+    "name": "Location : structure STANDARD en V FRAMD",
+    "summary": "Structure de grand format à 2 façades, extensible selon les dimensions de votre affichage rigide ou flexible.",
+    "specs": {
+      "displayType": "Rigide (pancarte coroplast, panneau Alupanel, enseigne rigide)",
+      "configurations": "1 façade ou 2 façades (recto verso)",
+      "suggestedSize": "Au plus 8 × 8 pi (affichage rigide), 7 × 8 pi (bannière flexible opaque ou « mesh »)",
+      "includes": "Structure STANDARD en V FRAMD, installation et retrait à la fin du mandat, déplacement selon la zone choisie"
+    },
+    "optionValues": {
+      "rentalPlan": { "2d": "Location 2 jours", "7d": "Location 7 jours", "1m": "Location 1 mois", "3m": "Location 3 mois", "6m": "Location 6 mois", "12m": "Location 12 mois" },
+      "travelZone": { "lasalle25": "Rayon de 25 km de LaSalle", "montreal": "Région métropolitaine de Montréal", "quebec100": "Ailleurs au Québec (rayon de 100 km de LaSalle)" }
+    },
+    "description": "La location comprend l'installation de la structure et des panneaux, puis la récupération à la fin de la période choisie. Les forfaits du site sont donnés à titre indicatif : vous pouvez demander une location de n'importe quelle durée en nous contactant, et la prolonger au besoin.\n\nLes structures FRAMD STANDARD RIGIDE en V offrent une solution d'affichage extérieur de moyen ou grand format, pour un projet permanent ou temporaire. C'est une solution d'affichage publicitaire de grand format, et sa confection en aluminium du Québec en fait une structure chic, solide et durable.\n\nCette structure ajustable est conçue pour accueillir 2 panneaux, enseignes, pancartes ou affiches rigides de moyen ou grand format, jusqu'à 8 × 8 pieds.\n\nParfaite pour les événements extérieurs temporaires : affiche publicitaire, entrée de festival, vente saisonnière, chantier de construction, ouverture de magasin et autres. Aussi pour les événements de longue durée : camping, golf, promotion, projet de condos neufs et autres.",
+    "additionalInfo": {
+      "rentalPlan": "2 jours, 7 jours, 1 mois, 3 mois, 6 mois, 12 mois",
+      "travelZone": "Rayon de 25 km de LaSalle, région métropolitaine de Montréal, ailleurs au Québec (rayon de 100 km de LaSalle)"
+    }
+  }
 }

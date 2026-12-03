@@ -4,6 +4,7 @@ import styles from './CheckoutView.module.css';
 
 import AddressAutocomplete from '@/shared/components/addressAutocomplete/AddressAutocomplete';
 import { LocalLink } from '@/shared/components/LocalLink';
+import { getUnitPrice } from '@/lib/catalog/products';
 
 import { useRouter } from 'next/navigation';
 import { useRef, useState, type ChangeEvent } from 'react';
@@ -260,10 +261,22 @@ function CheckoutForm() {
           {items.map((item) =>
             item.kind === 'product' ? (
               <div key={item.id} className={styles.item}>
-                <span>{locale === 'en' ? item.nameEn || item.nameFr : item.nameFr}</span>
+                <span>
+                  {locale === 'en' ? item.nameEn || item.nameFr : item.nameFr}
+                  {(locale === 'en' ? item.variantLabelEn || item.variantLabelFr : item.variantLabelFr) &&
+                    ` (${locale === 'en' ? item.variantLabelEn || item.variantLabelFr : item.variantLabelFr})`}
+                </span>
                 <span>×{item.quantity}</span>
-                {/* Prix actuel du catalogue, comme au paiement */}
-                <span>{formatCents((getProductBySlug(item.productId)?.price ?? 0) * item.quantity, locale)}</span>
+                {/* Prix actuel du catalogue (variante comprise), comme au paiement */}
+                <span>
+                  {formatCents(
+                    (() => {
+                      const product = getProductBySlug(item.productId);
+                      return (product ? getUnitPrice(product, item.variantId) ?? 0 : 0) * item.quantity;
+                    })(),
+                    locale,
+                  )}
+                </span>
               </div>
             ) : (
               <div key={item.id} className={styles.item}>

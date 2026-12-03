@@ -248,6 +248,17 @@
     background: #1B5E20;
 }
 
+.mainContainer .grid .card .cartButtonWide {
+    position: static;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    width: auto;
+    height: auto;
+    padding: 12px 22px;
+    border-radius: 8px;
+    font-weight: 600;
+}
 /* ─── Accessibilité ─── */
 
 .srOnly {

@@ -9,6 +9,7 @@ import { calculateTotals } from '@/lib/pricing/calculateTotals';
 import type { CheckoutItemPayload, CheckoutPayload, CheckoutResponse } from '@/lib/orders/checkout.schema';
 import { CheckoutConflictError, PaymentProviderError, ProductUnavailableError, ServiceBlockedError } from './errors';
 import { getServiceAccess } from '@/lib/users/server/serviceAccess.service';
+import { getUnitPrice, getVariantById } from '@/lib/catalog/products';
 
 import { after } from 'next/server';
 import { sendReceipts } from '@/lib/orders/server/receipts.email';
@@ -138,8 +139,13 @@ export async function createOrder(payload: CheckoutPayload, user: CheckoutUser |
 async function buildProductLines(items: ProductItem[]) {
   if (items.length === 0) return [];
 
-  // Absent du catalogue ou désactivé (isActive: false)
-  const missing = items.filter((i) => !getProductBySlug(i.productId)).map((i) => i.productId);
+  // Absent du catalogue, désactivé, ou variante invalide (manquante, inconnue, ou donnée pour un produit simple)
+  const missing = items
+    .filter((i) => {
+      const product = getProductBySlug(i.productId);
+      return !product || getUnitPrice(product, i.variantId) === undefined;
+    })
+    .map((i) => i.productId);
   if (missing.length > 0) throw new ProductUnavailableError(missing);
 
   // Nom figé en français, quelle que soit la langue du client : plus simple pour le SuperAdmin
@@ -147,16 +153,27 @@ async function buildProductLines(items: ProductItem[]) {
 
   return items.flatMap((item) => {
     const product = getProductBySlug(item.productId);
-    return product
-      ? [
-          {
-            productSlug: product.slug, // MODIFIÉ : productId → productSlug
-            productName: t(`${product.slug}.name`),
-            unitPrice: product.price,
-            quantity: item.quantity,
-          },
-        ]
-      : [];
+    const unitPrice = product ? getUnitPrice(product, item.variantId) : undefined;
+    if (!product || unitPrice === undefined) return [];
+
+    const variant = item.variantId ? getVariantById(product, item.variantId) : undefined;
+    const optionLabel = variant
+      ? (product.options ?? [])
+          .map((o) => t(`${product.slug}.optionValues.${o.key}.${variant.selection[o.key]}`))
+          .join(', ')
+      : null;
+    const name = t(`${product.slug}.name`);
+
+    return [
+      {
+        productSlug: product.slug,
+        variantId: variant?.id ?? null,
+        // L'option fait partie du nom figé : visible dans /admin et les courriels sans autre changement
+        productName: optionLabel ? `${name} (${optionLabel})` : name,
+        unitPrice,
+        quantity: item.quantity,
+      },
+    ];
   });
 }
 

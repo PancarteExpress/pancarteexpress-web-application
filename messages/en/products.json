@@ -1,34 +1,496 @@
 {
-  "boites-a-cles": { "name": "Key boxes" },
-  "ancrage-metal-v": { "name": "V-shaped metal anchor" },
-  "ancrage-metal-poteau-colonial": { "name": "Metal anchor for colonial posts" },
-  "ancrage-metal-standard": { "name": "Standard metal anchor" },
-  "ancrage-poteau-aluminium-engel-volkers": { "name": "Anchor for aluminum and Engel & Völkers posts" },
-  "ensemble-poteau-plastique-35-ancrage": { "name": "35\" white plastic post and anchor set" },
-  "ensemble-poteau-plastique-48-ancrage": { "name": "48\" white plastic post and anchor set" },
-  "manchon-poteau-signalisation": { "name": "Sign post sleeve" },
-  "tige-vissable-framd": { "name": "FRAMD screw-in rod" },
-  "tige-ancrage-framd": { "name": "FRAMD anchor rod" },
-  "poteau-plastique-36-vis-nylon": { "name": "36\" white plastic post with nylon screws" },
-  "poteau-plastique-48-vis-nylon": { "name": "48\" white plastic post with nylon screws" },
-  "poteau-potence-colonial-ancrage": { "name": "Colonial post and arm with anchor" },
-  "poteau-potence-aluminium-ancrage": { "name": "Aluminum post and arm with anchor" },
-  "poteau-potence-aluminium-engel-volkers-ancrage": { "name": "Engel & Völkers aluminum post and arm with anchor" },
-  "poteau-potence-plastique-ancrage": { "name": "White plastic post and arm with anchor" },
-  "poteau-signaletique-u-8-pieds": { "name": "8 ft U-channel sign post" },
-  "attache-metal-c-clip": { "name": "Metal C-clip fastener (for aluminum posts)" },
-  "attache-plastique-potence-colonial": { "name": "Plastic fastener (for colonial post and arm)" },
-  "sachet-papillons-nylon": { "name": "Bag of nylon wing nuts" },
-  "sachet-rondelles-nylon": { "name": "Bag of nylon washers" },
-  "sachet-vis-nylon": { "name": "Bag of nylon screws" },
-  "structure-large-framd": { "name": "FRAMD LARGE structure (flex or rigid)" },
-  "structure-mini-v-framd": { "name": "FRAMD MINI V-shaped structure" },
-  "structure-mini-framd": { "name": "FRAMD MINI structure (rigid)" },
-  "structure-standard-framd": { "name": "FRAMD STANDARD structure" },
-  "structure-standard-v-framd": { "name": "FRAMD STANDARD V-shaped structure" },
-  "location-structure-large-framd": { "name": "Rental – FRAMD LARGE structure (flex or rigid)" },
-  "location-structure-mini-framd": { "name": "Rental – FRAMD MINI structure (flex or rigid)" },
-  "location-structure-standard-framd": { "name": "Rental – FRAMD STANDARD structure (flex or rigid)" },
-  "location-structure-mini-v-framd": { "name": "Rental – FRAMD MINI V-shaped structure" },
-  "location-structure-standard-v-framd": { "name": "Rental – FRAMD STANDARD V-shaped structure" }
+  "boites-a-cles": {
+    "name": "Key box",
+    "summary": "Combination key box, ideal for showings.",
+    "specs": {
+      "brand": "Vault Locks",
+      "color": "Black",
+      "material": "Metal with velvet back",
+      "weatherResistant": "Yes"
+    }
+  },
+
+  "ancrage-metal-v": {
+    "name": "V-shaped metal anchor",
+    "summary": "Residential anchor for real estate brokers.",    
+    "specs": {
+      "material": "Metal",
+      "color": "Black",
+      "weatherResistant": "Yes, all seasons",
+      "compatibleWith": "36\" and 48\" plastic posts, plastic arm posts"
+    },
+    "description": "The metal anchor is the base of the installation. The post is mounted on it, followed by the real estate sign or any other sign you want to display.\n\nSolid and durable, it is designed to grip the ground firmly and can be installed in any season. It fits 36\" and 48\" plastic posts, as well as plastic arm posts.",
+    "additionalInfo": {
+      "quantity": "Lots of 200, 400 or 500"
+    }
+  },
+
+  "ancrage-metal-poteau-colonial": {
+    "name": "Metal anchor for colonial posts",
+    "specs": {
+      "material": "Metal",
+      "color": "Black",
+      "weatherResistant": "Yes, all seasons",
+      "compatibleWith": "Plastic colonial posts"
+    },
+    "description": "The metal anchor is the base of the installation. The post is mounted on it, followed by the real estate sign or any other sign you want to display.\n\nSolid and durable, it is designed to grip the ground firmly and can be installed in any season. It fits plastic colonial posts."
+  },
+
+  "ancrage-poteau-aluminium-engel-volkers": {
+    "name": "Anchor for aluminum and Engel & Völkers posts",
+    "specs": {
+      "material": "Metal",
+      "color": "Grey or black",
+      "weatherResistant": "Yes, all seasons",
+      "compatibleWith": "Aluminum posts, Engel & Völkers posts"
+    }
+  },
+
+  "ensemble-poteau-plastique-36-ancrage": {
+    "name": "36\" white plastic post and anchor set",
+    "summary": "Set including 1 white plastic post and 1 metal anchor.",
+    "specs": {
+      "material": "PVC (plastic) post, metal anchor",
+      "color": "White",
+      "height": "36\"",
+      "includes": "4 nylon installation screws"
+    }
+  },
+  
+  "ensemble-poteau-plastique-48-ancrage": {
+    "name": "48\" white plastic post and anchor set",
+    "summary": "Set including 1 white plastic post and 1 metal anchor.",
+    "specs": {
+      "material": "PVC (plastic) post, metal anchor",
+      "color": "White",
+      "height": "48\"",
+      "includes": "4 nylon installation screws"
+    }
+  },
+
+  "manchon-poteau-signalisation": {
+    "name": "Sign post sleeve",
+    "summary": "Sleeve for securing a sign post.",
+    "specs": {
+      "material": "Steel",
+      "color": "Silver",
+      "dimensions": "Height 1 1/8\", length 36\", width 2 3/4\""
+    },
+    "description": "This 3-foot sleeve is driven into the ground. The sign post is then screwed onto it."
+  },
+
+  "tige-vissable-framd": {
+    "name": "FRAMD screw-in rod",
+    "summary": "Twisted metal FRAMD screw-in rod, ideal for anchoring FRAMD Standard or Large structures to the ground.",
+    "specs": {
+      "material": "Twisted metal",
+      "compatibleWith": "FRAMD Standard and Large structures"
+    },
+    "description": "Twisted metal FRAMD screw-in rod, ideal for anchoring FRAMD Standard or Large structures to the ground."
+  },
+
+  "tige-ancrage-framd": {
+    "name": "FRAMD anchor rod",
+    "summary": "Anchor that is easy to drive into the ground with a 4 lb sledgehammer, ideal for installing Mini FRAMD display structures.",
+    "specs": {
+      "material": "Steel",
+      "color": "Painted metallic grey",
+      "length": "18\"",
+      "compatibleWith": "Mini FRAMD and Mini FRAMD V-shaped structures"
+    },
+    "optionValues": { 
+      "pack": { 
+        "1": "1 rod", 
+        "6": "Pack of 6 rods", 
+        "12": "Pack of 12 rods" 
+      }
+    },
+    "variantDescriptions": {
+      "tige-ancrage-framd-6": "Set of 6 FRAMD rods (driven in with a sledgehammer).",
+      "tige-ancrage-framd-12": "Set of 12 FRAMD rods (driven in with a sledgehammer)."
+    },
+    "description": "Steel rod driven in with a sledgehammer. It is used to install Mini FRAMD and Mini FRAMD V-shaped structures.\n\nThis type of rod is also suitable for other projects that require a solid ground anchor that is easy to install.",
+    "additionalInfo": {
+      "quantity": "1 rod, pack of 6 or pack of 12"
+    }
+  },
+
+  "poteau-plastique-36-vis-nylon": {
+    "name": "36\" white plastic post with nylon screws",
+    "summary": "Post for installing a standard sign in the ground.",
+    "specs": {
+      "material": "PVC (plastic)",
+      "color": "White",
+      "height": "36\"",
+      "includes": "4 nylon installation screws",
+      "notIncluded": "Anchor"
+    },
+    "description": "This white PVC display post is the most widely used model in its category. Made of 2 pieces (inner and outer) that are easy to assemble, it is ideal for any residential ground sign installation. It comes with a plastic hardware set (4 nylon screws).\n\nAvailable in 2 sizes (36\" and 48\"), it adapts to the landscape and the visibility you want. It must be mounted on a suitable anchor: standard metal, V-shaped metal, 3-season nylon or hybrid."
+  },
+
+  "poteau-plastique-48-vis-nylon": {
+    "name": "48\" white plastic post with nylon screws",
+    "summary": "Post for installing a standard sign in the ground.",
+    "specs": {
+      "material": "PVC (plastic)",
+      "color": "White",
+      "height": "48\"",
+      "includes": "4 nylon installation screws",
+      "notIncluded": "Anchor"
+    },
+    "description": "This white PVC display post is the most widely used model in its category. Made of 2 pieces (inner and outer) that are easy to assemble, it is ideal for any residential ground sign installation. It comes with a plastic hardware set (4 nylon screws).\n\nAvailable in 2 sizes (36\" and 48\"), it adapts to the landscape and the visibility you want. It must be mounted on a suitable anchor: standard metal, V-shaped metal, 3-season nylon or hybrid."
+  },
+
+  "poteau-potence-colonial-ancrage": {
+    "name": "Colonial post and arm with anchor",
+    "summary": "Colonial post with anchor and hardware.",
+    "specs": {
+      "material": "Polymer",
+      "color": "White or black",
+      "includes": "Matching metal anchor, 3 plastic fasteners",
+      "notIncluded": "Sign"
+    },
+    "optionValues": { 
+      "color": { 
+        "white": "White", 
+        "black": "Black" 
+      } 
+    },
+    "description": "Fits vertical signs 24\" wide and 26\" to 32\" high."
+  },
+
+  "poteau-potence-aluminium-ancrage": {
+    "name": "Aluminum post and arm with anchor",
+    "summary": "Post for installing a standard sign in the ground.",
+    "specs": {
+      "material": "Aluminum",
+      "color": "White or black",
+      "height": "66\"",
+      "rustResistant": "Yes",
+      "includes": "Sturdy metal anchor, 3 metal C-clips and assembly screws",
+      "notIncluded": "Sign",
+      "compatibleWith": "Signs 24\" to 30\" wide"
+    },
+    "optionValues": {
+      "anchorType": { "standard": "Standard anchor", "reinforced": "Reinforced anchor" },
+      "color": { "white": "White", "black": "Black" }
+    },
+    "description": "This aluminum post and arm is the cousin of the standard plastic post and the plastic arm post. With a more elegant look, it is by far the sturdiest. It is generally used to display collection signs.\n\nIt separates into 2 pieces (post and arm) for easier transport. It is sold with a matching anchor, the hardware needed to assemble it and 2 metal clips to hang a sign. Notches on top of the arm also let you display a rider above the sign."
+  },
+
+  "poteau-potence-aluminium-engel-volkers-ancrage": {
+    "name": "Engel & Völkers aluminum post and arm with anchor",
+    "summary": "Post with a red ball for Engel & Völkers real estate brokers.",
+    "specs": {
+      "material": "Aluminum",
+      "color": "White",
+      "height": "60\"",
+      "rustResistant": "Yes",
+      "includes": "Metal anchor, 3 metal C-clips and assembly screws",
+      "notIncluded": "Sign",
+      "compatibleWith": "Vertical signs 24\" wide and 26\" to 32\" high"
+    },
+    "optionValues": { 
+      "anchorType": { 
+        "standard": "Standard anchor", 
+        "reinforced": "Reinforced anchor" 
+      } 
+    }
+  },
+  
+  "poteau-signaletique-u-8-pieds": {
+    "name": "8 ft U-channel sign post",
+    "summary": "8-foot U-channel post for outdoor signage.",
+    "specs": {
+      "material": "Steel",
+      "color": "Silver",
+      "dimensions": "Height 1 1/8\", length 96\", width 2 3/4\""
+    },
+    "description": "U-channel metal post for outdoor signage.\n\nIt is suitable for individual signs (e.g. No Parking) and directional signs (e.g. Reception, Deliveries)."
+  },
+
+  "attache-metal-c-clip": {
+    "name": "Metal C-clip fastener (for aluminum posts)",
+    "summary": "Metal fastener for aluminum posts.",
+    "specs": {
+      "material": "Metal",
+      "color": "Silver",
+      "compatibleWith": "Standard and Engel & Völkers aluminum posts"
+    },
+    "description": "Designed to hang a sign from the eyelets of standard and Engel & Völkers aluminum posts.\n\n3 fasteners are needed to attach a sign to a post."
+  },
+
+  "attache-plastique-potence-colonial": {
+    "name": "Plastic fastener (for colonial post and arm)",
+    "summary": "Plastic fastener for colonial post and arm.",
+    "specs": {
+      "material": "Plastic",
+      "color": "White or black",
+      "compatibleWith": "Plastic colonial posts and arms"
+    },
+    "optionValues": { 
+      "color": { 
+        "white": "White", 
+        "black": "Black" 
+      } 
+    },
+    "description": "Designed to hang a sign on a plastic colonial post.\n\n3 fasteners are needed to attach a sign to a colonial post."
+  },
+
+  "sachet-papillons-nylon": {
+    "name": "Bag of nylon wing nuts",
+    "summary": "Nylon wing nuts.",
+    "specs": {
+      "material": "Nylon",
+      "quantity": "100 wing nuts",
+      "compatibleWith": "36\" and 48\" white plastic posts"
+    }
+  },
+
+  "sachet-rondelles-nylon": {
+    "name": "Bag of nylon washers",
+    "summary": "Nylon washers.",
+    "specs": {
+      "material": "Nylon",
+      "quantity": "100 washers",
+      "compatibleWith": "36\" and 48\" white plastic posts"
+    }
+  },
+
+  "sachet-vis-nylon": {
+    "name": "Bag of nylon screws",
+    "summary": "2.5\" nylon screws.",
+    "specs": {
+      "material": "Nylon",
+      "length": "2.5\"",
+      "quantity": "100 screws",
+      "compatibleWith": "36\" and 48\" white plastic posts"
+    }
+  },
+
+  "structure-large-framd": {
+    "name": "FRAMD LARGE structure (flex or rigid)",
+    "summary": "Adjustable aluminum display structure for very large format panels.",
+    "specs": {
+      "material": "High-grade aluminum",
+      "signSizes": "4 × 8 ft, 5 × 8 ft, 6 × 8 ft, 4 × 10 ft, 4 × 12 ft (4 × 12 ft: flexible mesh banner only)",
+      "availability": "Purchase or rental",
+      "includes": "Structure, 1 nailing board, 6 anchors, hardware (screws), 1 carrying bag, 1 assembly plan"
+    },
+    "optionValues": {
+      "bannerType": { "rigid": "Rigid", "flexible": "Flexible (mesh style)" },
+      "dimensions": {
+        "4x8": "4 × 8 ft",
+        "5x8": "5 × 8 ft",
+        "6x8": "6 × 8 ft",
+        "4x10": "4 × 10 ft",
+        "4x12": "4 × 12 ft (flexible mesh banner only)"
+      }
+    },
+    "description": "This adjustable aluminum display structure is designed to hold very large format panels (signs, boards) up to 4 × 12 feet (5 × 10 feet for rigid signs). Made of aluminum, it is elegant, lightweight, and easy to transport and install, perfect for medium- or short-term displays (events and more).\n\nIts rotating ground feet adjust to the slope of the terrain. 6 custom-made anchors are then screwed through the feet directly into the ground to keep the structure solid and stable. The custom-sized nailing board is attached to the aluminum base, and the sign is screwed onto it. The structure folds easily and is reusable.\n\nThe set includes the disassembled aluminum structure, a custom-sized nailing board, 6 matching anchors and a carrying bag with the necessary hardware, plus an assembly plan. Also available for rent. Installation and pickup services available.",
+    "additionalInfo": {
+      "bannerType": "Rigid, flexible (mesh style)",
+      "dimensions": "4 × 8 ft, 5 × 8 ft, 6 × 8 ft, 4 × 10 ft, 4 × 12 ft (flexible mesh banner only)"
+    }
+  },
+
+  "structure-mini-v-framd": {
+    "name": "FRAMD MINI V-shaped structure",
+    "summary": "V-shaped display structure for medium format rigid panels, up to 6 × 6 feet.",
+    "specs": {
+      "material": "High-grade aluminum from Québec: rust-free, very sturdy, reusable for years",
+      "recommendedSigns": "Alupanel panels, coroplast signs",
+      "availability": "Purchase or rental",
+      "assemblyTime": "About 15 minutes (depending on location)",
+      "includes": "Retractable aluminum structure, 9 matching FRAMD anchors, hardware, assembly plan, FRAMD carrying bag, 2 custom-sized wood frames",
+      "notIncluded": "Posters, banners or panels, delivery, taxes"
+    },
+    "optionValues": { 
+      "woodFrameSize": { 
+        "3x5": "3 × 5 ft", 
+        "4x4": "4 × 4 ft", 
+        "4x6": "4 × 6 ft", 
+        "6x6": "6 × 6 ft" 
+      }
+    },
+    "description": "FRAMD MINI V-shaped structures offer a medium format display solution, outdoors or indoors, for permanent or temporary projects. Ideal for rigid displays up to 6 × 6 feet, it is the entry-level option for small and medium format signs.\n\nThis structure is designed to hold 2 medium format rigid panels, signs or posters, up to 6 × 6 feet. Made of aluminum, it is elegant, lightweight, and easy to transport and install. Its feet follow the shape of the terrain, then 9 FRAMD rods are driven through the feet directly into the ground to keep the structure solid and stable. The custom-sized wood frame is attached to the center of the aluminum base, and the sign is screwed onto the frame.\n\nAdvantages: a durable solution for a remarkable professional display; adjustable and extendable in length and height; reusable across many projects for years; retractable and portable in its FRAMD bag; suitable for any ground type (soft or hard) with our different anchors.\n\nDrawbacks: metal anchors can rust; only one color available for now; maximum display size of 6 × 6 feet (see the FRAMD LARGE structure for larger); the wood frame is carried outside the bag, with the rigid panel (see our flexible products).\n\nWe strongly recommend our installation, pickup and storage services. Display products are also available for rent.",
+    "additionalInfo": {
+      "weight": "25 kg",
+      "dimensions": "177 × 20 × 20 cm",
+      "woodFrameSize": "3 × 5 ft, 4 × 4 ft, 4 × 6 ft, 6 × 6 ft"
+    }
+  },
+
+  "structure-mini-framd": {
+    "name": "FRAMD MINI structure (rigid)",
+    "summary": "Adjustable aluminum display structure for large format rigid signs, up to 4 × 6 feet.",
+    "specs": {
+      "material": "High-grade aluminum",
+      "availability": "Purchase or rental",
+      "includes": "Structure, 1 nailing board, 4 anchors, hardware (screws)"
+    },
+    "optionValues": { 
+      "nailingBoardSize": { 
+        "2x4": "2 × 4 ft", 
+        "3x5": "3 × 5 ft", 
+        "4x4": "4 × 4 ft", 
+        "4x6": "4 × 6 ft"
+      }
+    },
+    "description": "This adjustable signage structure is designed to hold large format panels (signs, boards) up to 4 × 6 feet. It is perfect for short- or medium-term displays (events). Made of aluminum, it is elegant, lightweight, and easy to transport and install.\n\nIts rotating ground feet adjust to the slope of the terrain. 4 custom-made anchors are then screwed through the feet directly into the ground to keep the structure solid and stable. The custom-sized nailing board is attached to the aluminum base, and the sign is screwed onto it. The structure is reusable.\n\nThe set includes the disassembled aluminum structure, a custom-sized nailing board and 4 matching anchors. Installation and pickup services available.",
+    "additionalInfo": {
+      "nailingBoardSize": "2 × 4 ft, 3 × 5 ft, 4 × 4 ft, 4 × 6 ft"
+    }
+  },
+
+  "structure-standard-framd": {
+    "name": "FRAMD STANDARD structure",
+    "summary": "Adjustable aluminum display structure for large format panels, up to 4 × 8 feet.",
+    "specs": {
+      "material": "High-grade aluminum",
+      "availability": "Purchase or rental",
+      "includes": "Structure, 1 nailing board, 6 anchors, hardware (screws), 1 carrying bag, 1 assembly plan"
+    },
+    "optionValues": { 
+      "nailingBoardSize": { 
+        "4x4": "4 × 4 ft", 
+        "4x6": "4 × 6 ft", 
+        "4x8": "4 × 8 ft" 
+      } 
+    },
+    "description": "This adjustable aluminum display structure is designed to hold large format panels (signs, boards) up to 4 × 8 feet. Made of aluminum, it is elegant, lightweight, and easy to transport and install, perfect for medium- or short-term displays (events and more).\n\nIts rotating ground feet adjust to the slope of the terrain. 6 custom-made anchors are then screwed through the feet directly into the ground to keep the structure solid and stable. The custom-sized nailing board is attached to the aluminum base, and the sign is screwed onto it. The structure folds easily, is simple to transport and is reusable.\n\nThe set includes the disassembled aluminum structure, a custom-sized nailing board, 6 matching anchors and a carrying bag with the necessary hardware, plus an assembly plan. Also available for rent. Installation and pickup services available.",
+    "additionalInfo": {
+      "nailingBoardSize": "4 × 4 ft, 4 × 6 ft, 4 × 8 ft"
+    }
+  },
+
+  "structure-standard-v-framd": {
+    "name": "FRAMD STANDARD V-shaped structure",
+    "summary": "V-shaped display structure for large format rigid panels, up to 8 × 8 feet.",
+    "specs": {
+      "material": "High-grade aluminum from Québec: rust-free, very sturdy, reusable for years",
+      "recommendedSigns": "Alupanel panels, coroplast signs",
+      "availability": "Purchase or rental",
+      "assemblyTime": "About 15 minutes (depending on location)",
+      "includes": "Retractable aluminum structure, 9 matching FRAMD anchors, hardware, assembly plan, FRAMD carrying bag, 2 custom-sized wood frames",
+      "notIncluded": "Posters, banners or panels, delivery, taxes"
+    },
+    "optionValues": { 
+      "nailingBoardSize": { 
+        "4x6": "4 × 6 ft", 
+        "4x8": "4 × 8 ft", 
+        "8x8": "8 × 8 ft" 
+      }
+    },
+    "description": "FRAMD STANDARD V-shaped structures offer a large format outdoor display solution for permanent or temporary projects. Ideal for rigid displays up to 8 × 8 feet, it is the entry-level option for medium and large format advertising signs.\n\nThis adjustable structure is designed to hold 2 large format rigid panels, signs or posters, up to 8 × 8 feet. Made of aluminum, it is elegant, lightweight, and easy to transport and install. Its feet follow the shape of the terrain, then 9 twisted FRAMD rods are driven through the feet directly into the ground to keep the structure solid and stable. The custom-sized wood frame is attached to the center of the aluminum base, and the sign is screwed onto the frame.\n\nAdvantages: a durable solution for a remarkable professional display; adjustable and extendable in length and height; reusable across many projects for years; retractable and portable in its FRAMD bag; suitable for any ground type (soft or hard) with our different anchors.\n\nDrawbacks: metal anchors can rust; only one color available for now; maximum display size of 8 × 8 feet (see the FRAMD LARGE structure for larger); the wood frame is carried outside the bag, with the rigid panels (see our flexible products).\n\nWe strongly recommend our installation, pickup and storage services. Display products are also available for rent.",
+    "additionalInfo": {
+      "nailingBoardSize": "4 × 6 ft, 4 × 8 ft, 8 × 8 ft"
+    }
+  },
+
+  "location-structure-large-framd": {
+    "name": "Rental – FRAMD LARGE structure (flex or rigid)",
+    "summary": "Very large format structure, extendable to fit the size of your rigid or flexible display.",
+    "specs": {
+      "displayType": "Rigid (coroplast sign, Alupanel panel, rigid sign) or flexible (opaque vinyl or perforated mesh banner)",
+      "configurations": "1 face or 2 faces (double-sided)",
+      "suggestedSize": "Up to 5 × 10 ft (rigid display), 7 × 12 ft (opaque or mesh flexible banner)",
+      "includes": "FRAMD LARGE structure, installation and removal at the end of the term, travel based on the selected zone",
+      "notIncluded": "Production and pickup of panels or banners, taxes"
+    },
+    "optionValues": {
+      "rentalPlan": { "2d": "2-day rental", "7d": "7-day rental", "1m": "1-month rental", "3m": "3-month rental", "6m": "6-month rental", "12m": "12-month rental" },
+      "travelZone": { "lasalle25": "25 km radius of LaSalle", "montreal": "Greater Montréal area", "quebec100": "Elsewhere in Québec (100 km radius of LaSalle)" }
+    },
+    "description": "The rental includes installation, then pickup of the structure at the end of the selected period. The plans on the site are a guide: you can request a rental of any length by contacting us, and extend it as needed. Travel fees apply based on the selected zone.\n\nFRAMD LARGE structures offer a very large format outdoor display solution for permanent or temporary projects. Affordable, it supports displays up to 7 × 12 feet. Made of aluminum from Québec, it is elegant, sturdy and durable.\n\nThe LARGE RIGID version holds 1 or 2 very large format rigid panels, signs or posters, up to 5 × 10 feet. The LARGE FLEX version holds an opaque or perforated very large format banner, up to 7 × 12 feet.\n\nPerfect for temporary outdoor events: advertising signs, promotional booths, sales or promotions, builders, \"Coming soon\" and more. Also for long-term events: festivals, promotions, store openings, condo projects and more.",
+    "additionalInfo": {
+      "rentalPlan": "2 days, 7 days, 1 month, 3 months, 6 months, 12 months",
+      "travelZone": "25 km radius of LaSalle, Greater Montréal area, elsewhere in Québec (100 km radius of LaSalle)"
+    }
+  },
+  
+  "location-structure-mini-framd": {
+    "name": "Rental – FRAMD MINI structure (flex or rigid)",
+    "summary": "Structure that extends to fit the size of your rigid or flexible display.",
+    "specs": {
+      "displayType": "Rigid (coroplast sign, Alupanel panel, rigid sign) or flexible (opaque vinyl or perforated mesh banner)",
+      "configurations": "1 face or 2 faces (double-sided)",
+      "suggestedSize": "3 × 5 ft, 4 × 4 ft, 4 × 6 ft, up to 6 × 6 ft",
+      "includes": "FRAMD MINI structure, installation and removal at the end of the term, travel",
+      "notIncluded": "Production and pickup of panels or banners, taxes"
+    },
+    "optionValues": {
+      "rentalPlan": { "2d": "2-day rental", "7d": "7-day rental", "1m": "1-month rental", "3m": "3-month rental", "6m": "6-month rental", "12m": "12-month rental" },
+      "travelZone": { "lasalle25": "25 km radius of LaSalle", "montreal": "Greater Montréal area", "quebec100": "Elsewhere in Québec (100 km radius of LaSalle)" }
+    },
+    "description": "The rental includes installation, then pickup of the structure at the end of the selected period. The plans on the site are a guide: you can request a rental of any length by contacting us, and extend it as needed. Travel fees apply based on the selected zone.\n\nFRAMD MINI structures offer a medium format display solution, outdoors or indoors, for permanent or temporary projects. It supports rigid or flexible displays up to 6 × 6 feet and suits small and medium format advertising. Made of aluminum from Québec, it is elegant, sturdy and durable.\n\nThe MINI RIGID version holds 1 or 2 medium format rigid panels, signs or posters, up to 6 × 6 feet. The MINI FLEX version holds an opaque or perforated medium format banner, up to 6 × 6 feet.\n\nPerfect for temporary outdoor events: advertising signs, real estate broker signs, sales or promotions and more. Also for long-term events: outdoor signage, \"We're hiring\" signs and more.",
+    "additionalInfo": {
+      "rentalPlan": "2 days, 7 days, 1 month, 3 months, 6 months, 12 months",
+      "travelZone": "25 km radius of LaSalle, Greater Montréal area, elsewhere in Québec (100 km radius of LaSalle)"
+    }
+  },
+
+  "location-structure-standard-framd": {
+    "name": "Rental – FRAMD STANDARD structure (flex or rigid)",
+    "summary": "Large format structure, extendable to fit the size of your rigid or flexible display.",
+    "specs": {
+      "displayType": "Rigid (coroplast sign, Alupanel panel, rigid sign) or flexible (opaque vinyl or perforated mesh banner)",
+      "configurations": "1 face or 2 faces (double-sided)",
+      "suggestedSize": "Up to 8 × 8 ft (rigid display), 7 × 8 ft (opaque or mesh flexible banner)",
+      "includes": "FRAMD STANDARD structure, installation and removal at the end of the term, travel based on the selected zone",
+      "notIncluded": "Production and pickup of panels or banners, taxes"
+    },
+    "optionValues": {
+      "rentalPlan": { "2d": "2-day rental", "7d": "7-day rental", "1m": "1-month rental", "3m": "3-month rental", "6m": "6-month rental", "12m": "12-month rental" },
+      "travelZone": { "lasalle25": "25 km radius of LaSalle", "montreal": "Greater Montréal area", "quebec100": "Elsewhere in Québec (100 km radius of LaSalle)" }
+    },
+    "description": "The rental includes installation, then pickup of the structure at the end of the selected period. The plans on the site are a guide: you can request a rental of any length by contacting us, and extend it as needed. Travel fees apply based on the selected zone.\n\nFRAMD STANDARD structures offer a large format outdoor display solution for permanent or temporary projects. Affordable, it supports rigid displays up to 8 × 8 feet. Made of aluminum from Québec, it is elegant, sturdy and durable.\n\nThe STANDARD RIGID version holds 1 or 2 large format rigid panels, signs or posters, up to 8 × 8 feet. The STANDARD FLEX version holds an opaque or perforated large format banner, up to 7 × 8 feet.\n\nPerfect for temporary outdoor events: advertising signs, promotional booths, seasonal sales, construction sites, store openings and more. Also for long-term events: campgrounds, golf courses, promotions, new condo projects and more.",
+    "additionalInfo": {
+      "travelZone": "25 km radius of LaSalle, Greater Montréal area, elsewhere in Québec (100 km radius of LaSalle)",
+      "rentalPlan": "2 days, 7 days, 1 month, 3 months, 6 months, 12 months"
+    }
+  },
+
+  "location-structure-mini-v-framd": {
+    "name": "Rental – FRAMD MINI V-shaped structure",
+    "summary": "Two-sided medium format structure, extendable to fit the size of your rigid display.",
+    "specs": {
+      "displayType": "Rigid (coroplast sign, Alupanel panel, rigid sign)",
+      "configurations": "2 faces in a V",
+      "suggestedSize": "Up to 6 × 6 ft",
+      "includes": "FRAMD MINI V-shaped structure, installation and removal at the end of the term, travel based on the selected zone",
+      "notIncluded": "Production and pickup of panels or banners, taxes"
+    },
+    "optionValues": {
+      "rentalPlan": { "2d": "2-day rental", "7d": "7-day rental", "1m": "1-month rental", "3m": "3-month rental", "6m": "6-month rental", "12m": "12-month rental" },
+      "travelZone": { "lasalle25": "25 km radius of LaSalle", "montreal": "Greater Montréal area", "quebec100": "Elsewhere in Québec (100 km radius of LaSalle)" }
+    },
+    "description": "The rental includes installation of the structure and panels, then pickup at the end of the selected period. The plans on the site are a guide: you can request a rental of any length by contacting us, and extend it as needed. Travel fees apply based on the selected zone.\n\nMINI RIGID V-shaped structures offer a two-sided medium format outdoor display solution for permanent or temporary projects. Ideal for rigid displays up to 6 × 6 feet, it is the entry-level option for small and medium format V-shaped displays. Made of aluminum from Québec, it is elegant, sturdy and durable.\n\nPerfect for temporary outdoor events: advertising signs, sponsor signs, construction sites, store openings and more. Also for long-term events: campgrounds, golf courses, promotions, condo projects, commercial signs, new developments and more.",
+    "additionalInfo": {
+      "weight": "25 kg",
+      "dimensions": "177 × 20 × 20 cm",
+      "rentalPlan": "2 days, 7 days, 1 month, 3 months, 6 months, 12 months",
+      "travelZone": "25 km radius of LaSalle, Greater Montréal area, elsewhere in Québec (100 km radius of LaSalle)"
+    }
+  },
+
+  "location-structure-standard-v-framd": {
+    "name": "Rental – FRAMD STANDARD V-shaped structure",
+    "summary": "Two-sided large format structure, extendable to fit the size of your rigid or flexible display.",
+    "specs": {
+      "displayType": "Rigid (coroplast sign, Alupanel panel, rigid sign)",
+      "configurations": "1 face or 2 faces (double-sided)",
+      "suggestedSize": "Up to 8 × 8 ft (rigid display), 7 × 8 ft (opaque or mesh flexible banner)",
+      "includes": "FRAMD STANDARD V-shaped structure, installation and removal at the end of the term, travel based on the selected zone"
+    },
+    "optionValues": {
+      "rentalPlan": { "2d": "2-day rental", "7d": "7-day rental", "1m": "1-month rental", "3m": "3-month rental", "6m": "6-month rental", "12m": "12-month rental" },
+      "travelZone": { "lasalle25": "25 km radius of LaSalle", "montreal": "Greater Montréal area", "quebec100": "Elsewhere in Québec (100 km radius of LaSalle)" }
+    },
+    "description": "The rental includes installation of the structure and panels, then pickup at the end of the selected period. The plans on the site are a guide: you can request a rental of any length by contacting us, and extend it as needed.\n\nFRAMD STANDARD RIGID V-shaped structures offer a medium or large format outdoor display solution for permanent or temporary projects. It is a large format advertising display solution, and its aluminum construction from Québec makes it elegant, sturdy and durable.\n\nThis adjustable structure is designed to hold 2 medium or large format rigid panels, signs or posters, up to 8 × 8 feet.\n\nPerfect for temporary outdoor events: advertising signs, festival entrances, seasonal sales, construction sites, store openings and more. Also for long-term events: campgrounds, golf courses, promotions, new condo projects and more.",
+    "additionalInfo": {
+      "rentalPlan": "2 days, 7 days, 1 month, 3 months, 6 months, 12 months",
+      "travelZone": "25 km radius of LaSalle, Greater Montréal area, elsewhere in Québec (100 km radius of LaSalle)"
+    }
+  }
 }

@@ -40,17 +40,22 @@ export function buildCheckoutPayload(
         : { method: 'PICKUP' },
     items: items.map((item) =>
       item.kind === 'product'
-        ? { kind: 'product', productId: item.productId, quantity: item.quantity }
-        : {
-            kind: 'serviceRequest',
-            requestType: item.requestType,
-            // Délai par adresse : chaque adresse porte le sien (schedule)
-            addresses: item.addresses.map((address) => ({
-              ...address,
-              // Le serveur attend { type, details } ; les `id` sont ignorés par sa validation
-              services: address.services.map(({ type, ...details }) => ({ type, details })),
-            })),
-          },
+        ? {
+          kind: 'product',
+          productId: item.productId,
+          // Produit à options : le serveur recalcule le prix de cette variante
+          ...(item.variantId && { variantId: item.variantId }),
+          quantity: item.quantity,
+        } : {
+          kind: 'serviceRequest',
+          requestType: item.requestType,
+          // Délai par adresse : chaque adresse porte le sien (schedule)
+          addresses: item.addresses.map((address) => ({
+            ...address,
+            // Le serveur attend { type, details } ; les `id` sont ignorés par sa validation
+            services: address.services.map(({ type, ...details }) => ({ type, details })),
+          })),
+        },
     ),
   };
 }

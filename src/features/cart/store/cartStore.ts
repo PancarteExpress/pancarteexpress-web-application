@@ -63,6 +63,13 @@ const isCartItem = (value: unknown): value is CartItem => {
   if (typeof v.id !== 'string') return false;
   if (v.kind === 'product') return typeof v.productId === 'string' && typeof v.quantity === 'number';
   if (v.kind === 'serviceRequest') return Array.isArray(v.addresses);
+  if (v.kind === 'product') {
+    return (
+      typeof v.productId === 'string' &&
+      typeof v.quantity === 'number' &&
+      (v.variantId === undefined || typeof v.variantId === 'string')
+    );
+  }
   return false;
 };
 
@@ -114,7 +121,8 @@ export const useCartStore = create<CartState>()(
       addProduct: (item) =>
         set((state) => {
           const existing = state.items.find(
-            (i): i is ProductCartItem => i.kind === 'product' && i.productId === item.productId,
+            (i): i is ProductCartItem =>
+              i.kind === 'product' && i.productId === item.productId && i.variantId === item.variantId,
           );
           if (existing) {
             return {
