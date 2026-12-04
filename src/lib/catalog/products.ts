@@ -52,13 +52,18 @@ const RENTAL_OPTIONS: readonly ProductOption[] = [
   { key: 'travelZone', values: TRAVEL_ZONES },
 ];
 
-/** Variantes d'une location : prix du forfait (zone de 25 km) + frais de déplacement de la zone */
-function rentalVariants(slug: string, planPrices: Record<RentalPlan, number>): ProductVariant[] {
+/** Variantes d'une location : prix du forfait (zone de 25 km) + frais de déplacement de la zone, sauf exceptions */
+function rentalVariants(
+  slug: string,
+  planPrices: Record<RentalPlan, number>,
+  /** Prix exacts qui ne suivent pas la règle, ex. { '7d-quebec100': 39999 } */
+  overrides: Partial<Record<`${RentalPlan}-${TravelZone}`, number>> = {},
+): ProductVariant[] {
   return RENTAL_PLANS.flatMap((plan) =>
     TRAVEL_ZONES.map((zone) => ({
       id: `${slug}-${plan}-${zone}`,
       selection: { rentalPlan: plan, travelZone: zone },
-      price: planPrices[plan] + TRAVEL_FEES[zone],
+      price: overrides[`${plan}-${zone}`] ?? planPrices[plan] + TRAVEL_FEES[zone],
     })),
   );
 }
@@ -226,7 +231,7 @@ const PRODUCT_LIST = [
       '3m': 50999, 
       '6m': 62999, 
       '12m': 78499,
-    }),
+    }, { '7d-quebec100': 39999 },), // Seule exception : forfait 7 jours pour la zone de 100 km autour de Québec
     isActive: true, 
   },
   { slug: 'location-structure-mini-v-framd', categories: ['bigFormatStructure'], price: 22499, image: '/shop/bigFormatStructure/bigFormatStructure9-1.jpg', gallery: ['/shop/bigFormatStructure/bigFormatStructure9-2.jpg', '/shop/bigFormatStructure/bigFormatStructure9-3.jpg'],
