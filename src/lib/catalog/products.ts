@@ -105,7 +105,7 @@ const PRODUCT_LIST = [
   { slug: 'poteau-potence-aluminium-engel-volkers-ancrage', categories: ['poles'], price: 16599, image: '/shop/poles/poles7-1.jpg', gallery: ['/shop/poles/poles7-2.jpg'],
     options: [{ key: 'anchorType', values: ['standard', 'reinforced'] }],
     variants: [
-      { id: 'poteau-potence-aluminium-engel-volkers-ancrage-standard', selection: { anchorType: 'standard' }, price: 16600 },
+      { id: 'poteau-potence-aluminium-engel-volkers-ancrage-standard', selection: { anchorType: 'standard' }, price: 16599 },
       { id: 'poteau-potence-aluminium-engel-volkers-ancrage-reinforced', selection: { anchorType: 'reinforced' }, price: 18900 },
     ],
     isActive: true,
