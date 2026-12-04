@@ -1,5 +1,11 @@
 import type { OrderStatus, Prisma, RequestType, ServiceDelay } from '@prisma/client';
 
+/**
+ * v1 : pas de paiement par carte, la commande est confirmée tout de suite et facturée à la main.
+ * Passer à true en v2 pour réactiver Stripe (champs de carte, PaymentIntent, webhook).
+ */
+export const CARD_PAYMENTS_ENABLED = false;
+
 export const MAX_QUANTITY = 99;
 export const REQUEST_TYPES = ['residential', 'commercial'] as const satisfies readonly RequestType[];
 export const SERVICE_DELAYS = ['standard24h', 'urgent12h', 'sameDay', 'specificDate'] as const satisfies readonly ServiceDelay[];

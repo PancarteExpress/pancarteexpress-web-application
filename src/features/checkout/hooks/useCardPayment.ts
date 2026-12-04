@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { CardNumberElement, useElements, useStripe } from "@stripe/react-stripe-js";
+import { CARD_PAYMENTS_ENABLED } from '@/lib/orders/constants';
 
 export type CardField = "number" | "expiry" | "cvc";
 
@@ -72,3 +73,18 @@ export function useCardPayment() {
 
   return { handleCardChange, isComplete, isReady, cardError, setCardError, confirmPayment };
 }
+
+/** v1 (paiement par carte désactivé) : même interface, sans Stripe ni <Elements> */
+function useNoCardPayment(): ReturnType<typeof useCardPayment> {
+  return {
+    handleCardChange: () => () => {},
+    isComplete: true,
+    isReady: true,
+    cardError: null,
+    setCardError: () => {},
+    confirmPayment: async () => ({ ok: false, error: 'Card payments are disabled' }),
+  };
+}
+
+/** Le hook à utiliser dans le checkout : choisi une fois pour toutes selon CARD_PAYMENTS_ENABLED */
+export const useCheckoutPayment = CARD_PAYMENTS_ENABLED ? useCardPayment : useNoCardPayment;

@@ -30,7 +30,7 @@ const order = {
   companyName: null as string | null,
   billingAddress: null as string | null,
   additionalInfo: null as string | null,
-  paidAt: new Date(),
+  paidAt: null as Date | null,
   deliveryMode: 'PICKUP',
   deliveryStreet: null,
   deliveryCity: null,
@@ -111,7 +111,7 @@ describe('sendReceipts', () => {
     expect(prismaMock.order.findUnique).toHaveBeenCalledTimes(2);
   });
 
-  it('précise que le montant payé ne couvre que les produits quand il y a des services', async () => {
+  it('v1 : annonce la facture des produits et la soumission des services', async () => {
     prismaMock.order.findUnique.mockResolvedValue({
       ...order,
       serviceRequests: [{ requestType: 'residential', addresses: [] }],
@@ -120,9 +120,13 @@ describe('sendReceipts', () => {
     await sendReceipts('o1');
 
     const [internal, client] = sendEmail.mock.calls.map(([options]) => options as { text: string });
-    expect(internal.text).toContain('Total (produits seulement)');
-    expect(internal.text).toContain('Les services sont à facturer sur soumission');
-    expect(client.text).toContain('Le montant payé couvre uniquement les produits');
+    expect(internal.text).toContain('Paiement : à facturer (aucun paiement en ligne)');
+    expect(internal.text).toContain('Total estimé (produits seulement)');
+    expect(internal.text).toContain('Produits : envoyer la facture officielle');
+    expect(internal.text).toContain('Services : à facturer sur soumission');
+    expect(client.text).toContain('Total estimé (produits seulement)');
+    expect(client.text).toContain('Notre équipe vous enverra la facture officielle');
+    expect(client.text).toContain('Le prix des services vous sera communiqué par soumission');
   });
 
   it('envoie la confirmation dans la langue du checkout, le reçu interne restant en français', async () => {
@@ -166,7 +170,8 @@ describe('sendReceipts', () => {
     expect(client.text).toContain('GST: ');
     expect(client.text).toContain('Turnaround: Urgent 12 h');
     expect(client.text).toContain('- PE-11111 [Residential request] 200 Boulevard Lebeau, Montréal: Removal');
-    expect(client.text).toContain('The amount paid covers the products only');
+    expect(client.text).toContain('Our team will send you the official invoice');
+    expect(client.text).toContain('Estimated total (products only)');
   });
 
   it("n'ajoute pas de mention sur les services s'il n'y en a pas", async () => {
@@ -174,7 +179,8 @@ describe('sendReceipts', () => {
 
     const { text } = sendEmail.mock.calls[1][0] as { text: string };
     expect(text).not.toContain('soumission');
-    expect(text).toContain('Total : ');
+    expect(text).toContain('Total estimé : ');
+    expect(text).toContain('Notre équipe vous enverra la facture officielle');
   });
 
   it('courriel interne : indique si le client est membre ou invité', async () => {

@@ -10,6 +10,7 @@ import { sendServiceAddressEmails } from './serviceAddress.email';
 import { formatAddressNumber } from '@/lib/services/addressNumber';
 import { servicesTranslator } from '@/lib/i18n/looseTranslator';
 import { attachmentEmailLines } from '@/lib/attachments/server/attachmentEmailLines';
+import { CARD_PAYMENTS_ENABLED } from '@/lib/orders/constants';
 
 /* ── Données de la commande ───────────────────────────────────── */
 
@@ -95,8 +96,8 @@ function productLines(order: Receipt): string[] {
     `Sous-total : ${fmt(order.subtotal)}`,
     `TPS : ${fmt(order.tps)}`,
     `TVQ : ${fmt(order.tvq)}`,
-    // Commande mixte : le total payé ne couvre que les produits
-    `Total${order.serviceRequests.length > 0 ? ' (produits seulement)' : ''} : ${fmt(order.total)}`,
+    // v1 : rien n'est payé en ligne, le total sert de base à la facture ; v2 : montant payé (produits seulement)
+    `${CARD_PAYMENTS_ENABLED ? 'Total' : 'Total estimé'}${order.serviceRequests.length > 0 ? ' (produits seulement)' : ''} : ${fmt(order.total)}`,
   ];
 }
 
@@ -128,11 +129,27 @@ function attachmentLines(order: Receipt) {
   );
 }
 
-/** Rappel à l'équipe que les services ne sont jamais payés en ligne : leur prix suit sur soumission */
-function servicePricingNote(order: Receipt): string[] {
-  if (order.serviceRequests.length === 0) return [];
+/** Rappel à l'équipe de ce qu'il reste à facturer */
+function billingNote(order: Receipt): string[] {
+  const hasProducts = order.products.length > 0;
+  const hasServices = order.serviceRequests.length > 0;
+  if (!hasProducts && !hasServices) return [];
+
+  if (!CARD_PAYMENTS_ENABLED) {
+    return [
+      [
+        'À facturer : aucun paiement en ligne.',
+        hasProducts && 'Produits : envoyer la facture officielle (ajouter les frais de livraison ou de déplacement s\'il y a lieu).',
+        hasServices && 'Services : à facturer sur soumission.',
+      ]
+        .filter(Boolean)
+        .join(' '),
+    ];
+  }
+
+  if (!hasServices) return [];
   return [
-    order.products.length > 0
+    hasProducts
       ? 'À facturer : le montant payé couvre uniquement les produits. Les services sont à facturer sur soumission.'
       : 'À facturer : aucun paiement en ligne. Les services sont à facturer sur soumission.',
   ];
@@ -161,7 +178,11 @@ export async function sendReceipts(orderId: string): Promise<void> {
     return;
   }
 
-  const paymentLine = order.paidAt ? 'Paiement : reçu' : 'Paiement : non payé en ligne';
+  const paymentLine = order.paidAt
+    ? 'Paiement : reçu'
+    : CARD_PAYMENTS_ENABLED
+      ? 'Paiement : non payé en ligne'
+      : 'Paiement : à facturer (aucun paiement en ligne)';
 
   // Courriel interne : toujours en français, pour l'équipe
   const t = servicesTranslator('fr');
@@ -185,7 +206,7 @@ export async function sendReceipts(orderId: string): Promise<void> {
     productLines(order),
     serviceLines(order),
     attachments?.text ?? [],
-    servicePricingNote(order),
+    billingNote(order),
   ].filter((section) => section.length > 0);
   // HTML : même contenu, pièces jointes mises en forme (titre souligné, puces, liens cliquables)
   const internalHtmlSections = internalSections.map((section) => (section === attachments?.text ? attachments.html : section));

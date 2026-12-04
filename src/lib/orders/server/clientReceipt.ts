@@ -6,6 +6,7 @@ import { formatCents } from '@/lib/pricing/money';
 import { formatServiceDate } from '@/lib/orders/serviceDelay';
 import { CONTACT } from '@/shared/constants/contact';
 import { formatAddressNumber } from '@/lib/services/addressNumber';
+import { CARD_PAYMENTS_ENABLED } from '@/lib/orders/constants';
 import { LARGE_FORMAT_SERVICES } from '@/features/services/constants/largeFormat';
 import { parseLargeFormatService } from '@/features/services/schemas/largeFormatDomain.schema';
 import { describeLargeFormatServiceTranslated } from '@/features/services/utils/largeFormatTranslatedText';
@@ -57,6 +58,11 @@ const TEXT = {
     pricedProducts:
       "Le montant payé couvre uniquement les produits. Le prix des services n'y est pas inclus : il vous sera communiqué par soumission.",
     pricedNothing: "Aucun montant ne vous a été facturé pour le moment : le prix des services vous sera communiqué par soumission.",
+    estimatedTotal: 'Total estimé',
+    estimatedTotalProductsOnly: 'Total estimé (produits seulement)',
+    invoiceToFollow:
+      "Aucun paiement n'a été demandé en ligne. Notre équipe vous enverra la facture officielle, incluant les frais de livraison ou de déplacement s'il y a lieu.",
+    servicesQuote: 'Le prix des services vous sera communiqué par soumission.',
     colon: ' : ',
     dateLocale: 'fr-CA',
   },
@@ -88,6 +94,11 @@ const TEXT = {
     pricedProducts:
       'The amount paid covers the products only. Service prices are not included: they will be sent to you in a quote.',
     pricedNothing: 'You have not been charged anything yet: service prices will be sent to you in a quote.',
+    estimatedTotal: 'Estimated total',
+    estimatedTotalProductsOnly: 'Estimated total (products only)',
+    invoiceToFollow:
+      'No payment was requested online. Our team will send you the official invoice, including delivery or travel fees if applicable.',
+    servicesQuote: 'Service prices will be sent to you in a quote.',
     colon: ': ',
     dateLocale: 'en-CA',
   },
@@ -146,7 +157,11 @@ export function buildClientReceipt(order: Receipt): ClientReceipt {
         `${l.subtotal}${l.colon}${money(order.subtotal)}`,
         `${l.tps}${l.colon}${money(order.tps)}`,
         `${l.tvq}${l.colon}${money(order.tvq)}`,
-        `${hasServices ? l.totalProductsOnly : l.total}${l.colon}${money(order.total)}`,
+        `${
+          CARD_PAYMENTS_ENABLED
+            ? hasServices ? l.totalProductsOnly : l.total
+            : hasServices ? l.estimatedTotalProductsOnly : l.estimatedTotal
+        }${l.colon}${money(order.total)}`,
       ];
 
   const largeFormatDetails = (service: ReceiptAddress['services'][number]): string[] => {
@@ -171,7 +186,12 @@ export function buildClientReceipt(order: Receipt): ClientReceipt {
         ),
       ];
 
-  const pricingNote = hasServices ? [hasProducts ? l.pricedProducts : l.pricedNothing] : [];
+  // v1 : rien n'est payé en ligne, la facture suit ; v2 : le paiement couvre les produits, les services suivent sur soumission
+  const pricingNote = CARD_PAYMENTS_ENABLED
+    ? hasServices ? [hasProducts ? l.pricedProducts : l.pricedNothing] : []
+    : [[hasProducts ? l.invoiceToFollow : null, hasServices ? l.servicesQuote : null].filter(Boolean).join(' ')].filter(
+        (line) => line.length > 0,
+      );
 
   return {
     subject: l.subject(order.orderNumber),

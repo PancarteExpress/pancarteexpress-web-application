@@ -50,7 +50,8 @@
     "paymentReceived": "Votre paiement a été reçu.",
     "orderSent": "Votre commande a été envoyée.",
     "trackInDashboard": "Vous pouvez suivre son statut dans votre tableau de bord.",
-    "contactByEmail": "Nous vous contacterons par courriel pour la suite."
+    "contactByEmail": "Nous vous contacterons par courriel pour la suite.",
+    "invoiceToFollow": "Notre équipe vous fera parvenir la facture officielle."
   },
   "sending": "Envoi en cours…",
   "viewOrders": "Voir mes commandes",
@@ -60,5 +61,6 @@
   "additionalInfo": "Informations supplémentaires (optionnel)",
   "backToCart": "Retour au panier",
   "completeProfileFirst": "Complétez votre profil avant de passer une commande.",
-  "completeProfileLink": "Compléter mon profil"
+  "completeProfileLink": "Compléter mon profil",
+  "invoiceNotice": "Aucun paiement n'est demandé en ligne. Votre commande sera transmise à notre équipe, qui vous enverra la facture officielle, incluant les frais de déplacement ou de livraison s'il y a lieu."
 }

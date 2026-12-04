@@ -46,7 +46,7 @@
   "tps": "GST (5%)",
   "tvq": "QST (9.975%)",
   "total": "Total",
-  "estimateNote": "Estimated amount, confirmed at payment.",
+  "estimateNote": "Estimated amount. Our team will send you the official invoice, including delivery or travel fees if applicable.",
   "shippingAtCheckout": "Shipping calculated at checkout.",
   "checkout": "Checkout",
   "delay": {

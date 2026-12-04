@@ -2,9 +2,12 @@
 
 import styles from './CheckoutView.module.css';
 
+import { useCheckoutPayment } from '../../hooks/useCardPayment';
+
 import AddressAutocomplete from '@/shared/components/addressAutocomplete/AddressAutocomplete';
 import { LocalLink } from '@/shared/components/LocalLink';
 import { getUnitPrice } from '@/lib/catalog/products';
+import { CARD_PAYMENTS_ENABLED } from '@/lib/orders/constants';
 
 import { useRouter } from 'next/navigation';
 import { useRef, useState, type ChangeEvent } from 'react';
@@ -19,7 +22,6 @@ import { formatCents } from '@/lib/pricing/money';
 import { formatPhone } from '@/shared/utils/phone';
 import { checkoutSchema, type CheckoutInput } from '../../schemas/checkout.schema';
 import { useDelayText } from '@/features/cart/hooks/useDelayText';
-import { useCardPayment } from '../../hooks/useCardPayment';
 import { CardFields } from '../cardFields/CardFields';
 import { stripePromise } from '../../services/stripeClient';
 import { useIssueMessage } from '@/shared/hooks/useIssueMessage';
@@ -34,6 +36,9 @@ import { randomId } from '@/shared/utils/randomId';
 export default function Checkout() {
   // Langue des messages de Stripe (carte incomplète, refusée…) : celle du site, pas celle du navigateur
   const stripeLocale = useLocale() === 'en' ? 'en' : 'fr-CA';
+
+  // v1 : pas de paiement par carte, Stripe n'est pas chargé
+  if (!CARD_PAYMENTS_ENABLED) return <CheckoutForm />;
 
   return (
     <Elements stripe={stripePromise} options={{ locale: stripeLocale }}>
@@ -84,10 +89,9 @@ function CheckoutForm() {
   };
 
   const hasProducts = items.some((i) => i.kind === 'product');
-  const requiresPayment = hasProducts;
+  const requiresPayment = CARD_PAYMENTS_ENABLED && hasProducts;
 
-  const { handleCardChange, isComplete, isReady, cardError, setCardError, confirmPayment } =
-    useCardPayment();
+  const { handleCardChange, isComplete, isReady, cardError, setCardError, confirmPayment } = useCheckoutPayment();
 
   const {
     register,
@@ -295,6 +299,12 @@ function CheckoutForm() {
               <span>{formatCents(estimate.total, locale)}</span>
             </div>
           )}
+
+          {!CARD_PAYMENTS_ENABLED && (
+            <div className={styles.section}>
+              <p className={styles.invoiceNotice}>{t('invoiceNotice')}</p>
+            </div>
+          )}
         </div>
 
         <form className={styles.form} onSubmit={handleSubmit(onSubmit)} noValidate>
@@ -497,6 +507,12 @@ function CheckoutForm() {
             <br />
             {confirmation.mode === 'payment' ? t('confirmation.paymentReceived') : t('confirmation.orderSent')}
             <br />
+            {!CARD_PAYMENTS_ENABLED && (
+              <>
+                {t('confirmation.invoiceToFollow')}
+                <br />
+              </>
+            )}
             {isAuthenticated ? t('confirmation.trackInDashboard') : t('confirmation.contactByEmail')}
           </p>
         </div>

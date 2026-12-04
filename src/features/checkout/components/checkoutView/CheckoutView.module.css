@@ -338,3 +338,13 @@
     font-weight: 700;
     text-decoration: none;
 }
+
+.invoiceNotice {
+  margin: 20px;
+  padding: 14px 16px;
+  border: 2px solid #0E4D9A;
+  border-radius: 10px;
+  background-color: #F8FAFD;
+  color: #2B3A4A;
+  line-height: 1.5;
+}

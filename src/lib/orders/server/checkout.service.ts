@@ -15,6 +15,7 @@ import { after } from 'next/server';
 import { sendReceipts } from '@/lib/orders/server/receipts.email';
 import { syncOrderToOptimoRoute } from '@/lib/optimoroute/server/syncOrder';
 import { AppError } from '@/lib/errors/appError';
+import { CARD_PAYMENTS_ENABLED } from '../constants';
 
 const MEMBERS_ONLY_SERVICES: ReadonlySet<string> = new Set(['pickup', 'delivery']);
 
@@ -67,7 +68,9 @@ export async function createOrder(payload: CheckoutPayload, user: CheckoutUser |
 
   const shipping = payload.fulfillment?.method === 'DELIVERY' ? payload.fulfillment.shippingAddress : null;
 
-  const requiresPayment = totals.total > 0;
+  // v1 : aucune commande ne passe par Stripe ; elle est confirmée tout de suite et facturée à la main
+  const requiresPayment = CARD_PAYMENTS_ENABLED && totals.total > 0;
+
   const status: OrderStatus = requiresPayment ? 'AWAITING_PAYMENT' : 'PENDING';
 
   // Connecté : téléphone du compte + payeur des services ; invité : téléphone du formulaire
@@ -123,6 +126,7 @@ export async function createOrder(payload: CheckoutPayload, user: CheckoutUser |
     throw error;
   }
 
+  // Commande définitive dès maintenant (v1 : toutes les commandes ; v2 : services seulement)
   if (!requiresPayment) {
     // Commande définitive dès maintenant (connecté ou services seulement)
     const orderId = order.id;

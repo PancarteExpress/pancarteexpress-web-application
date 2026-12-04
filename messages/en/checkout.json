@@ -50,7 +50,8 @@
     "paymentReceived": "Your payment has been received.",
     "orderSent": "Your order has been sent.",
     "trackInDashboard": "You can track its status in your dashboard.",
-    "contactByEmail": "We will contact you by email about next steps."
+    "contactByEmail": "We will contact you by email about next steps.",
+    "invoiceToFollow": "Our team will send you the official invoice."
   },
   "sending": "Sending…",
   "viewOrders": "View my orders",
@@ -60,5 +61,6 @@
   "additionalInfo": "Additional information (optional)",
   "backToCart": "Back to cart",
   "completeProfileFirst": "Complete your profile before placing an order.",
-  "completeProfileLink": "Complete my profile"
+  "completeProfileLink": "Complete my profile",
+  "invoiceNotice": "No payment is required online. Your order will be sent to our team, who will send you the official invoice, including travel or delivery fees if applicable."
 }

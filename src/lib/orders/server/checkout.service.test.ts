@@ -111,7 +111,12 @@ describe("createOrder — produits à variantes", () => {
   it("enregistre le prix, la variante et le nom avec l'option", async () => {
     prismaMock.order.create.mockResolvedValue({ id: "o2", orderNumber: 2, total: 1 });
 
-    await expect(createOrder(productPayload(tige.slug, pack6.id), null)).resolves.toMatchObject({ mode: "payment" });
+    await expect(createOrder(productPayload(tige.slug, pack6.id), null)).resolves.toMatchObject({ mode: "submitted" });
+
+    // v1 : aucun paiement Stripe, commande confirmée tout de suite et courriels envoyés
+    expect(stripeMock.paymentIntents.create).not.toHaveBeenCalled();
+    expect(prismaMock.order.create.mock.calls[0][0].data.status).toBe("PENDING");
+    expect(afterMock).toHaveBeenCalled();
 
     expect(createdProductLines()).toEqual([
       {

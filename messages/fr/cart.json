@@ -46,7 +46,7 @@
   "tps": "TPS (5 %)",
   "tvq": "TVQ (9,975 %)",
   "total": "Total",
-  "estimateNote": "Montant estimé, confirmé au paiement.",
+  "estimateNote": "Montant estimé. Notre équipe vous enverra la facture officielle, incluant les frais de livraison ou de déplacement s'il y a lieu.",
   "shippingAtCheckout": "Livraison calculée au checkout.",
   "checkout": "Passer la commande",
   "delay": {
