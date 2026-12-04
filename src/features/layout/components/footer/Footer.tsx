@@ -61,6 +61,7 @@ export default function Footer() {
             <div className={styles.creditsContainer}>
                 <p className={styles.credits}>
                     {t('credits')}{' '}
+                    <br />
                     <a
                         href="https://www.linkedin.com/in/cristian-fermin-lopez"
                         target="_blank"
