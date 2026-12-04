@@ -18,5 +18,7 @@
   "loading": "Loading…",
   "logoAlt": "Pancarte Express logo",
   "scheduleIconAlt": "Schedule icon",
-  "mapIconAlt": "Map icon"
+  "mapIconAlt": "Map icon",
+
+  "cartLabel": "{count, plural, =0 {Cart} =1 {Cart, 1 item} other {Cart, # items}}"
 }

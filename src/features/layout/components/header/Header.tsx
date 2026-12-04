@@ -11,6 +11,7 @@ import { useTranslations } from 'next-intl';
 import { AuthNav } from '@/features/auth/components/authNav/AuthNav';
 import { LocalLink } from '@/shared/components/LocalLink';
 import { CONTACT, mailtoHref, telHref } from "@/shared/constants/contact";
+import { useCart } from '@/features/cart/hooks/useCart';
 
 import { FaPhoneAlt } from "react-icons/fa";
 import { MdMail } from "react-icons/md";
@@ -24,6 +25,9 @@ export default function Header() {
     const t = useTranslations('header');
     const [isOpen, setIsOpen] = useState(false);
     const closeMenu = () => setIsOpen(false);
+
+    const { itemCount, hasHydrated } = useCart();
+    const cartCount = hasHydrated ? itemCount : 0;
 
     return (
         <header>
@@ -69,7 +73,16 @@ export default function Header() {
                             <LocalLink href="/bigFormat" className={styles.navItem} activeClassName={styles.active}>{t('navbarBigFormat')}</LocalLink>
                             <LocalLink href="/shop" className={styles.navItem} activeClassName={styles.active}>{t('navbarShop')}</LocalLink>
                             <LocalLink href="/contact" className={styles.navItem} activeClassName={styles.active}>{t('navbarContact')}</LocalLink>
-                            <LocalLink href="/cart" className={styles.navItem} activeClassName={styles.active}><IoCartOutline size={22} /></LocalLink>
+                            <LocalLink href="/cart" className={styles.navItem} activeClassName={styles.active} aria-label={t('cartLabel', { count: cartCount })}>
+                                <span className={styles.cartIcon}>
+                                    <IoCartOutline size={22} aria-hidden="true" />
+                                    {cartCount > 0 && (
+                                    <span className={styles.cartBadge} aria-hidden="true">
+                                        {cartCount > 99 ? '99+' : cartCount}
+                                    </span>
+                                    )}
+                                </span>
+                            </LocalLink>
                         </div>
                         
                         <div className={styles.lastLink}>
