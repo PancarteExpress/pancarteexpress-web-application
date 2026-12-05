@@ -550,3 +550,36 @@
     font-size: 1.2rem;
   }
 }
+
+/* MOBILE : carte membre dans le flux, hauteur selon le contenu, listes l'une sous l'autre */
+@media (max-width: 800px) {
+  .membershipContainer {
+    height: auto;
+    min-height: 0;
+    padding: 24px 0;
+  }
+
+  .membershipContainer .advantages {
+    position: static;
+    width: 92%;
+    padding: 20px 0;
+  }
+
+  .membershipContainer .advantages .logoContainer {
+    min-width: 0;
+  }
+
+  .membershipContainer .advantages .advantagesList {
+    padding: 0 16px;
+  }
+
+  .membershipContainer .advantages .advantagesList .listItem {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .membershipContainer .advantages .buttonContainer {
+    width: 100%;
+  }
+}
