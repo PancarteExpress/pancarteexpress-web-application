@@ -18,6 +18,12 @@ const BATCH_SIZE = 50;
 
 const ELIGIBLE_ROLES = ['user', 'groupAdmin'] as const;
 
+/** Adresse refusée définitivement (mal formée, rejetée) : réessayer chaque jour ne changerait rien */
+function isPermanentEmailFailure(err: unknown): boolean {
+  const e = err as { responseCode?: number; code?: string } | null;
+  return (typeof e?.responseCode === 'number' && e.responseCode >= 500) || e?.code === 'EENVELOPE';
+}
+
 /**
  * Tâche du cron : avertit les comptes inactifs depuis 335 jours, puis supprime ceux inactifs
  * depuis 365 jours et prévenus depuis au moins 30 jours. Un compte qui ne peut pas être supprimé
@@ -43,18 +49,24 @@ export async function processInactiveAccounts(now = new Date()) {
       user.lastActiveAt.getTime() + INACTIVITY_DELETE_DAYS * DAY_MS,
       now.getTime() + INACTIVITY_NOTICE_DAYS * DAY_MS,
     ));
+    let unreachable = false;
     try {
       await sendInactivityWarningEmail({ ...user, deletionDate });
     } catch (err) {
-      console.error("[inactive-accounts] Échec du courriel d'avertissement (réessayé demain) :", user.id, err);
-      continue;
+      if (!isPermanentEmailFailure(err)) {
+        console.error("[inactive-accounts] Échec du courriel d'avertissement (réessayé demain) :", user.id, err);
+        continue;
+      }
+      // Adresse invalide : le compte ne peut pas être prévenu ; on compte le délai de 30 jours quand même
+      console.warn("[inactive-accounts] Adresse refusée, avertissement impossible :", user.id);
+      unreachable = true;
     }
     // Condition : une visite entre la lecture et ici a déjà remis le compte à zéro
     await prisma.user.updateMany({
       where: { id: user.id, inactivityWarningSentAt: null },
       data: { inactivityWarningSentAt: now },
     });
-    summary.warned.push(user.email);
+    summary.warned.push(unreachable ? `${user.email} (adresse invalide, non prévenu)` : user.email);
   }
 
   // 2. Suppressions
