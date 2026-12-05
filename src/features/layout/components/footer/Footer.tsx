@@ -4,6 +4,7 @@ import Image from "next/image";
 
 import { useTranslations } from 'next-intl';
 import { CONTACT, mailtoHref, telHref } from "@/shared/constants/contact";
+import { LocalLink } from "@/shared/components/LocalLink";
 
 export default function Footer() {
 
@@ -20,7 +21,7 @@ export default function Footer() {
                         {t('availability')}
                         <br />
                         <br />
-                        {t('privacyPolicy')}
+                        <LocalLink href="/privacy-policy">{t('privacyPolicy')}</LocalLink>
                     </p>
                 </div>
 

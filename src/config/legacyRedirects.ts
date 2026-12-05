@@ -58,6 +58,7 @@ const LEGACY_PAGES: [string, string][] = [
   ['/demande-en-ligne', '/fr/services'],
   ['/nouveau-formulaire', '/fr/services'],
   ['/produit/demande', '/fr/services'],
+    ['/politique-de-confidentialite', '/fr/privacy-policy'],
 
   // Catégories FR → filtre de la boutique
   ['/categorie-produit/accessoires', `/fr/shop?category=${cat('keyboxes')}`],
