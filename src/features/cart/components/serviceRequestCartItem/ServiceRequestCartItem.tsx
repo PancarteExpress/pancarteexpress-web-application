@@ -58,10 +58,10 @@ export default function ServiceRequestCartItem({ item, locale, onRemove }: Props
         {confirming ? (
           <>
             <span role="alert" className={styles.confirmText}>{t('confirmRemoveQuestion')}</span>
-            <button type="button" className={styles.buttonSecondary} onClick={() => setConfirming(false)}>
+            <button type="button" className={styles.buttonSecondary} onClick={() => setConfirming(false)} autoFocus>
               {t('cancel')}
             </button>
-            <button type="button" className={styles.buttonDanger} onClick={onRemove} autoFocus>
+            <button type="button" className={styles.buttonDanger} onClick={onRemove}>
               {t('confirmRemove')}
             </button>
           </>

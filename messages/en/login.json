@@ -24,6 +24,7 @@
     "errorGeneric": "Something went wrong during sign-in. Please try again in a moment.",
     "becomeMember": "Become a member",
     "forgotPassword": {
+        "metaTitle": "Forgot password",
         "emailPrompt": "Please enter the email address associated with your account",
         "email": "Email",
         "codeSent": "Code sent to your email",

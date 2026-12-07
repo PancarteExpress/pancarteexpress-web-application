@@ -5,7 +5,7 @@ import styles from "./GoogleLoginButton.module.css";
 import { signIn } from "next-auth/react";
 import { FcGoogle } from "react-icons/fc";
 import { useTranslations } from 'next-intl';
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 interface GoogleLoginButtonProps {
   locale: string;
@@ -18,25 +18,39 @@ export function GoogleLoginButton({ locale, intent, groupStatus }: GoogleLoginBu
   const register = useTranslations('register');
   const [pending, setPending] = useState(false);
 
+  // Retour avec « Précédent » depuis Google : la page est restaurée telle quelle, on réactive le bouton
+  useEffect(() => {
+    const onPageShow = (e: PageTransitionEvent) => {
+      if (e.persisted) setPending(false);
+    };
+    window.addEventListener('pageshow', onPageShow);
+    return () => window.removeEventListener('pageshow', onPageShow);
+  }, []);
+
   const handleGoogleSignIn = async () => {
     if (pending) return;
     setPending(true);
 
-    await fetch("/api/auth/store-group-status", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        intent,
-        groupStatus: groupStatus === "group" ? "PENDING" : "SOLO",
-      }),
-    });
-    
-    document.cookie = `pendingLocale=${locale === "en" ? "en" : "fr"}; max-age=300; path=/; samesite=lax`;
+    try {
+      await fetch("/api/auth/store-group-status", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          intent,
+          groupStatus: groupStatus === "group" ? "PENDING" : "SOLO",
+        }),
+      });
 
-    await signIn("google", {
-      redirect: true,
-      callbackUrl: `/${locale}/dashboard`,
-    });
+      document.cookie = `pendingLocale=${locale === "en" ? "en" : "fr"}; max-age=300; path=/; samesite=lax`;
+
+      await signIn("google", {
+        redirect: true,
+        callbackUrl: `/${locale}/dashboard`,
+      });
+    } catch {
+      // Réseau coupé : on laisse réessayer
+      setPending(false);
+    }
   };
 
   return (
