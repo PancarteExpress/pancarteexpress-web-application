@@ -29,7 +29,8 @@
     "cardIncomplete": "Veuillez compléter les informations de votre carte",
     "paymentModuleUnavailable": "Un paiement est requis, mais le module de paiement est indisponible. Rechargez la page.",
     "billingAddressRequired": "L'adresse de facturation est requise",
-    "tooLong": "Ce champ est trop long"
+    "tooLong": "Ce champ est trop long",
+    "serviceTypeMismatch": "Un service ne correspond pas au type de demande. Retirez cette demande du panier et refaites-la."
   },
   "submitErrors": {
     "validationFailed": "Certaines informations sont invalides. Vérifiez le formulaire.",

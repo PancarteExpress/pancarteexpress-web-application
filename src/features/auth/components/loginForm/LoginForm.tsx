@@ -15,6 +15,17 @@ interface LoginFormProps {
   locale: string;
 }
 
+/**
+ * Page demandée avant la connexion (ex. une pièce jointe), seulement si c'est une adresse de ce site.
+ * Lue au moment de la connexion : pas de useSearchParams, donc pas de Suspense requis.
+ */
+function getCallbackUrl(): string | null {
+  const raw = new URLSearchParams(window.location.search).get('callbackUrl');
+  // « //site.com » ou « /\site.com » mèneraient vers un autre site : refusé
+  if (!raw || !raw.startsWith('/') || raw.startsWith('//') || raw.includes('\\')) return null;
+  return raw;
+}
+
 export function LoginForm({ locale }: LoginFormProps) {
   const t = useTranslations('login');
   const tv = useIssueMessage('errors.validation');
@@ -35,8 +46,9 @@ export function LoginForm({ locale }: LoginFormProps) {
     const result = await login(data);
     if (result.success) {
       setSuccess(true);
+      const destination = getCallbackUrl() ?? `/${locale}/dashboard`;
       setTimeout(() => {
-        window.location.replace(`/${locale}/dashboard`);
+        window.location.replace(destination);
       }, 1000);
     }
   };

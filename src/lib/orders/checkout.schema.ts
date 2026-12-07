@@ -156,7 +156,7 @@ const serviceRequestItemSchema = z
     });
     // Chaque service doit appartenir au type de la demande (pas de service résidentiel dans une demande grand format)
     const mismatch = item.addresses.some((a) => a.services.some((s) => isLargeFormatService(s.type) === residential));
-    if (mismatch) ctx.addIssue({ code: 'custom', path: ['addresses'], message: 'invalidSchedule' });
+    if (mismatch) ctx.addIssue({ code: 'custom', path: ['addresses'], message: 'serviceTypeMismatch' });
   });
 
 const checkoutItemSchema = z.discriminatedUnion('kind', [productItemSchema, serviceRequestItemSchema]);

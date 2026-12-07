@@ -29,7 +29,8 @@
     "cardIncomplete": "Please complete your card information",
     "paymentModuleUnavailable": "A payment is required, but the payment module is unavailable. Please reload the page.",
     "billingAddressRequired": "The billing address is required",
-    "tooLong": "This field is too long"
+    "tooLong": "This field is too long",
+    "serviceTypeMismatch": "A service does not match the request type. Remove this request from your cart and submit it again."
   },
   "submitErrors": {
     "validationFailed": "Some information is invalid. Please check the form.",
