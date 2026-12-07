@@ -58,6 +58,9 @@ export function ServicesTable({ orders }: ServicesTableProps) {
               <div className={styles.headInfo}>
                 <span className={styles.orderNumber}>#{order.orderNumber}</span>
                 <span className={styles.pill}>{formatDate(order.orderedAt, "medium", locale)}</span>
+                <span className={`${styles.customerType} ${styles[order.customerType]}`}>
+                  {t(`servicesTable.customerTypes.${order.customerType}`)}
+                </span>
                 <span className={styles.clientName}>{order.name}</span>
                 <a href={`mailto:${order.email}`} className={styles.clientEmail}>{order.email}</a>
               </div>

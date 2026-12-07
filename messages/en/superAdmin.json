@@ -102,7 +102,13 @@
     "additionalInfo": "Additional info",
     
     "details": "Details",
-    "hideDetails": "Hide"
+    "hideDetails": "Hide",
+
+    "customerTypes": {
+      "member": "Member",
+      "guest": "Guest",
+      "deletedMember": "Deleted account"
+    }
   },
   "serviceStatuses": {
     "TO_SCHEDULE": "To schedule",

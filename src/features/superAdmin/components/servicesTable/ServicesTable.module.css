@@ -276,3 +276,14 @@
 .attachments a {
     color: #0E4D9A;
 }
+
+/* Membre / Invité / Compte supprimé */
+.customerType {
+  border-radius: 4px;
+  padding: 2px 8px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.member        { background: #E8F1FB; color: #0E4D9A; }
+.guest         { background: #FFF4E5; color: #B45309; }
+.deletedMember { background: #F1F3F5; color: #4A5568; }

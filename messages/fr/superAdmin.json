@@ -102,7 +102,13 @@
     "additionalInfo": "Infos supplémentaires",
     
     "details": "Détails",
-    "hideDetails": "Masquer"
+    "hideDetails": "Masquer",
+
+    "customerTypes": {
+      "member": "Membre",
+      "guest": "Invité",
+      "deletedMember": "Compte supprimé"
+    }
   },
   "serviceStatuses": {
     "TO_SCHEDULE": "À planifier",

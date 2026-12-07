@@ -24,6 +24,7 @@ const adminAddressSelect = {
 
 const adminOrderSelect = {
   id: true,
+  placedAsGuest: true,
   orderNumber: true,
   createdAt: true,
   firstName: true,
@@ -65,6 +66,7 @@ export interface AdminOrderAddress {
 
 export interface AdminOrder {
   id: string;
+  customerType: 'member' | 'guest' | 'deletedMember';
   orderNumber: number;
   orderedAt: Date;
   /** Compte (s'il existe encore) sinon le nom et le courriel saisis à la commande */
@@ -106,6 +108,7 @@ export async function listServicesForAdmin(): Promise<AdminOrder[]> {
       orderedAt: order.createdAt,
       name: getDisplayName(person),
       email: person.email,
+      customerType: order.placedAsGuest ? 'guest' : order.user ? 'member' : 'deletedMember',
       companyName: order.companyName,
       billingAddress: order.billingAddress,
       billedToEmail: order.billedToEmail,

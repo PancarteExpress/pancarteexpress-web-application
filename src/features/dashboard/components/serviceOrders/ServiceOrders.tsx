@@ -7,6 +7,7 @@ import { getDisplayName } from '@/shared/utils/displayName';
 import { formatServiceDate } from '@/lib/orders/serviceDelay';
 import { useAppLocale } from '@/shared/hooks/useAppLocale';
 import { formatAddressNumber } from '@/lib/services/addressNumber';
+import { getAddressStatus } from '@/lib/services/addressStatus';
 
 import styles from './ServiceOrders.module.css';
 import { ServiceDetailsSummary } from '@/features/services/components/servicesSummary/ServiceDetailsSummary';
@@ -44,16 +45,24 @@ export default function ServiceOrders({ orders, title, toolbar }: Props) {
   const [openOrderId, setOpenOrderId] = useState<string | null>(null);
   const toggleOrder = (id: string) => setOpenOrderId((prev) => (prev === id ? null : id));
   
-  // Une ligne d'adresse : PE-xxxxx · Résidence / Terrain · adresse
-  const renderAddressLine = (address: ServiceAddressRow) => (
-    <p className={styles.addressLine}>
-      <span className={styles.addressNumber}>{formatAddressNumber(address.addressNumber)}</span>
-      <span className={styles.addressKind}>
-        {address.kind === 'civicAddress' ? t('residence') : t('terrain')}
-      </span>
-      <span className={styles.addressDetails}>{formatAddress(address)}</span>
-    </p>
-  );
+  // Une ligne d'adresse : PE-xxxxx · Résidence / Terrain · statut · adresse
+  const renderAddressLine = (address: ServiceAddressRow) => {
+    const status = getAddressStatus(address.services);
+    return (
+      <p className={styles.addressLine}>
+        <span className={styles.addressNumber}>{formatAddressNumber(address.addressNumber)}</span>
+        <span className={styles.addressKind}>
+          {address.kind === 'civicAddress' ? t('residence') : t('terrain')}
+        </span>
+        {status && (
+          <span className={`${styles.addressStatus} ${styles[status]}`}>
+            {t(`addressStatus.${status}`)}
+          </span>
+        )}
+        <span className={styles.addressDetails}>{formatAddress(address)}</span>
+      </p>
+    );
+  };
 
   return (
     <div className={styles.mainContainer}>

@@ -184,6 +184,8 @@ model Order {
   // Nullable : commande invité, ou compte supprimé (on garde l'historique comptable)
   userId String?
   user   User?   @relation("OrderOwner", fields: [userId], references: [id], onDelete: SetNull)
+  /// Commande passée sans être connecté. Figé à la commande : reste vrai même si un compte est créé ensuite.
+  placedAsGuest Boolean @default(false)
 
   firstName String
   lastName  String

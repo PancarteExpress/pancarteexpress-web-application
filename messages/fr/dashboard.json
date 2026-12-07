@@ -39,6 +39,11 @@
       "COMPLETED": "Terminé",
       "CANCELLED": "Annulé"
     },
+    "addressStatus": {
+      "inProgress": "En cours",
+      "completed": "Terminé",
+      "cancelled": "Annulé"
+    },
     "scheduledFor": "Prévu le {date}",
     "completedAt": "Réalisé le {date}",
     "order": "Commande",
