@@ -15,6 +15,10 @@ interface AddressManagerProps {
   onEditingChange?: (editing: boolean) => void;
 }
 
+/** Champs qui peuvent afficher une erreur sous eux */
+type FieldName = 'civicAddress' | 'terrainDescription' | 'terrainCity';
+type FieldErrors = Partial<Record<FieldName, string>>;
+
 export default function AddressManager({ onEditingChange }: AddressManagerProps) {
   const t = useTranslations('services.addressManager');
 
@@ -25,7 +29,7 @@ export default function AddressManager({ onEditingChange }: AddressManagerProps)
 
   const [address, setAddress] = useState<string>('');
   const [apartmentNumber, setApartmentNumber] = useState<string | null>(null);
-  
+
   const [parsedAddress, setParsedAddress] = useState<ParsedAddress | null>(null);
 
   const [terrainDescription, setTerrainDescription] = useState('');
@@ -35,10 +39,41 @@ export default function AddressManager({ onEditingChange }: AddressManagerProps)
   const [addNewAddress, setAddNewAddress] = useState<boolean>(false);
   const [editingAddressId, setEditingAddressId] = useState<string | null>(null);
 
+  // Erreurs affichées sous les champs (remplacent les alert())
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+
   const isFormOpen = addNewAddress;
+
+  /** Efface l'erreur d'un champ dès que l'utilisateur le corrige */
+  const clearFieldError = (field: FieldName) => {
+    setFieldErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+  };
+
+  /** Props d'accessibilité d'un champ : lecteur d'écran averti de l'erreur */
+  const errorProps = (field: FieldName) =>
+    fieldErrors[field]
+      ? { 'aria-invalid': true as const, 'aria-describedby': `${field}-error` }
+      : {};
+
+  const renderFieldError = (field: FieldName) =>
+    fieldErrors[field] ? (
+      <p id={`${field}-error`} className={styles.fieldError} role="alert">
+        {fieldErrors[field]}
+      </p>
+    ) : null;
 
   const handleApartmentChange = (val: string) => {
     setApartmentNumber(val === '' || val === '0' ? null : val);
+  };
+
+  const handleTypeChange = (type: "streetAddress" | "terrainAddress") => {
+    setTypeAddress(type);
+    setFieldErrors({});
   };
 
   const handleAddNewAddress = () => {
@@ -49,6 +84,7 @@ export default function AddressManager({ onEditingChange }: AddressManagerProps)
   const handleEdit = (addressId: string) => {
     setEditingAddressId(addressId);
     setSelectedAddressId(addressId);
+    setFieldErrors({});
 
     const addressToEdit = addresses.find(addr => addr.id === addressId);
 
@@ -83,11 +119,12 @@ export default function AddressManager({ onEditingChange }: AddressManagerProps)
     setAddress('');
     setApartmentNumber(null);
     setParsedAddress(null);
-    
+
     setTerrainDescription('');
     setTerrainCity('');
     setTerrainAddress('');
 
+    setFieldErrors({});
     setAddNewAddress(false);
     setEditingAddressId(null);
     onEditingChange?.(false);
@@ -100,16 +137,15 @@ export default function AddressManager({ onEditingChange }: AddressManagerProps)
     let addressData: StreetAddress | TerrainAddress | null = null;
 
     if (typeAddress === "streetAddress") {
-
       if (!parsedAddress) {
-        alert(t('selectFromList'));
+        setFieldErrors({ civicAddress: t('selectFromList') });
         return;
       }
       if (!parsedAddress.streetNumber || !parsedAddress.postalCode) {
-        alert(t('incompleteAddress'));
+        setFieldErrors({ civicAddress: t('incompleteAddress') });
         return;
       }
-      
+
       addressData = createStreetAddress({
         streetNumber: parsedAddress.streetNumber,
         streetName: parsedAddress.streetName,
@@ -118,15 +154,14 @@ export default function AddressManager({ onEditingChange }: AddressManagerProps)
         postalCode: parsedAddress.postalCode,
       });
     }
-    
-    if (typeAddress === "terrainAddress") {
-      if (!terrainDescription.trim()) {
-        alert(t('terrainDescriptionRequired'));
-        return;
-      }
 
-      if (!terrainCity.trim()) {
-        alert(t('cityRequired'));
+    if (typeAddress === "terrainAddress") {
+      // Toutes les erreurs du terrain d'un coup, plutôt qu'une à la fois
+      const errors: FieldErrors = {};
+      if (!terrainDescription.trim()) errors.terrainDescription = t('terrainDescriptionRequired');
+      if (!terrainCity.trim()) errors.terrainCity = t('cityRequired');
+      if (Object.keys(errors).length > 0) {
+        setFieldErrors(errors);
         return;
       }
 
@@ -141,8 +176,8 @@ export default function AddressManager({ onEditingChange }: AddressManagerProps)
       if (editingAddressId) {
         updateAddress(editingAddressId, addressData);
       } else {
-        const newId = addAddress(addressData);  // ← Capture l'ID
-        setSelectedAddressId(newId);  // ← Sélectionne-la
+        const newId = addAddress(addressData);
+        setSelectedAddressId(newId);
       }
 
       handleCancel();
@@ -194,11 +229,11 @@ export default function AddressManager({ onEditingChange }: AddressManagerProps)
       <legend className={styles.legend}>{t('typeLegend')}</legend>
       <div className={styles.userChoice}>
           <label className={typeAddress === 'streetAddress' ? styles.checked : ''}>
-              <input type="radio" id="residential" name="typeAddress" value="streetAddress" checked={typeAddress === "streetAddress"} onChange={() => setTypeAddress("streetAddress")} /> 
+              <input type="radio" id="residential" name="typeAddress" value="streetAddress" checked={typeAddress === "streetAddress"} onChange={() => handleTypeChange("streetAddress")} />
               {t('typeAddress')}
           </label>
           <label className={typeAddress === 'terrainAddress' ? styles.checked : ''}>
-              <input type="radio" id="commercial" name="typeAddress" value="terrainAddress" checked={typeAddress === "terrainAddress"} onChange={() => setTypeAddress("terrainAddress")}/>
+              <input type="radio" id="commercial" name="typeAddress" value="terrainAddress" checked={typeAddress === "terrainAddress"} onChange={() => handleTypeChange("terrainAddress")}/>
               {t('typeTerrain')}
           </label>
       </div>
@@ -212,12 +247,19 @@ export default function AddressManager({ onEditingChange }: AddressManagerProps)
               <AddressAutocomplete
                 id="civicAddress"
                 value={address}
-                onChange={setAddress}
-                onSelect={setParsedAddress}
+                onChange={(v) => {
+                  setAddress(v);
+                  clearFieldError('civicAddress');
+                }}
+                onSelect={(parsed) => {
+                  setParsedAddress(parsed);
+                  clearFieldError('civicAddress');
+                }}
                 onResolvingChange={setResolvingAddress}
               />
+              {renderFieldError('civicAddress')}
           </div>
-          
+
           <div>
               <label htmlFor="appartmentNumber">{t('apartment')}</label>
               <input
@@ -237,7 +279,7 @@ export default function AddressManager({ onEditingChange }: AddressManagerProps)
         </div>
       </div>
       </>}
-      
+
       {typeAddress === 'terrainAddress' &&<>
       <div className={styles.addTerrain}>
         <label>{t('terrainDetails')}</label>
@@ -245,21 +287,41 @@ export default function AddressManager({ onEditingChange }: AddressManagerProps)
         <div className={styles.terrainDetails}>
           <div>
               <label htmlFor="terrainDescription">{t('terrainDescription')} <span className={styles.required}>*</span></label>
-              <textarea id="terrainDescription" placeholder={t('terrainPlaceholder')} value={terrainDescription} onChange={(e) => setTerrainDescription(e.target.value)}/>
+              <textarea
+                id="terrainDescription"
+                placeholder={t('terrainPlaceholder')}
+                value={terrainDescription}
+                onChange={(e) => {
+                  setTerrainDescription(e.target.value);
+                  clearFieldError('terrainDescription');
+                }}
+                {...errorProps('terrainDescription')}
+              />
+              {renderFieldError('terrainDescription')}
           </div>
-      
+
           <div>
               <label htmlFor="terrainCity">{t('city')} <span className={styles.required}>*</span></label>
-              <input id="terrainCity" type="text" value={terrainCity} onChange={(e) => setTerrainCity(e.target.value)}/>
+              <input
+                id="terrainCity"
+                type="text"
+                value={terrainCity}
+                onChange={(e) => {
+                  setTerrainCity(e.target.value);
+                  clearFieldError('terrainCity');
+                }}
+                {...errorProps('terrainCity')}
+              />
+              {renderFieldError('terrainCity')}
           </div>
 
           <div>
               <label htmlFor="terrainAddress">
                 {t('fullAddress')} <span className={styles.info}>{t('nearbyAddressHint')}</span>
               </label>
-              <AddressAutocomplete 
-                id="terrainAddress" 
-                value={terrainAddress} 
+              <AddressAutocomplete
+                id="terrainAddress"
+                value={terrainAddress}
                 onChange={setTerrainAddress}
                 onResolvingChange={setResolvingAddress}
               />
@@ -267,7 +329,7 @@ export default function AddressManager({ onEditingChange }: AddressManagerProps)
         </div>
       </div>
       </>}
-            
+
       <div className={styles.actions}>
         {typeAddress &&
         <button type="button" className={styles.btnSave} onClick={handleSave} disabled={resolvingAddress}>
