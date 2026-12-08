@@ -1,92 +1,88 @@
-.dialog {
-  width: calc(100% - 32px);
-  max-width: 440px;
-  padding: 24px;
-  border: none;
-  border-radius: 12px;
-  box-shadow: 0 10px 40px rgb(0 0 0 / 0.2);
-}
+/* ─── Encadré commun : avertissement (orange) et blocage (rouge) ─── */
 
-.dialog::backdrop {
-  background: rgb(11 42 91 / 0.45);
-}
-
-.dialogTitle {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0 0 12px;
-  font-size: 18px;
-  color: #6b4200;
-}
-
-.dialogText {
-  margin: 0 0 20px;
-  line-height: 1.5;
-}
-
-.dialogActions {
-  display: flex;
-  justify-content: flex-end;
-}
-
-.btnPrimary {
-  padding: 10px 24px;
-  border: none;
-  border-radius: 8px;
-  background: #0b2a5b;
-  color: #fff;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.btnPrimary:hover {
-  background: #12397a;
-}
-
-.blocked {
+.notice {
   max-width: 560px;
-  margin: 48px auto;
+  margin: 50px auto;
+  
   padding: 32px 24px;
-  border: 1px solid #e07070;
+  border: 1px solid;
   border-radius: 12px;
-  background: #fdecec;
-  color: #5c1515;
   text-align: center;
 }
 
-.blockedIcon {
+.noticeIcon {
   display: block;
   margin-bottom: 8px;
   font-size: 40px;
 }
 
-.blockedTitle {
+.noticeTitle {
   margin: 0 0 16px;
   font-size: 22px;
-  color: #7d1a1a;
 }
 
-.blockedText {
+.noticeText {
   margin: 0 0 12px;
   line-height: 1.5;
 }
 
-.blockedNote {
+.noticeNote {
   margin: 16px 0 20px;
   font-size: 14px;
   opacity: 0.85;
 }
 
 .phone {
+  display: inline-block;
+  margin-top: 8px;
   color: inherit;
   font-weight: 600;
   text-decoration: none;
 }
 
+/* Blocage en cours */
+.blocked {
+  border-color: #e07070;
+  background: #fdecec;
+  color: #5c1515;
+}
+.blocked .noticeTitle { color: #7d1a1a; }
+
+/* Blocage à venir : au-dessus du formulaire, donc moins d'espace en dessous */
+.warning {
+  margin-top: 100px;
+  border-color: #f0a34a;
+  background: #fff4e5;
+  color: #6b3a00;
+}
+.warning .noticeTitle { color: #8a4b00; }
+
 @media (max-width: 480px) {
-  .blocked {
+  .notice {
     margin: 24px 16px;
     padding: 24px 16px;
   }
+}
+
+.noticeActions {
+  margin-top: 20px;
+}
+
+.btnOk {
+  padding: 10px 28px;
+  border: none;
+  border-radius: 8px;
+  background: #8a4b00;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btnOk:hover {
+  background: #a85d00;
+}
+
+.btnOk:focus-visible {
+  outline: 3px solid #f0a34a;
+  outline-offset: 2px;
 }
