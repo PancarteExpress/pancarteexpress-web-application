@@ -127,153 +127,160 @@
   }
 }
 
+/* ─── Bloc « Devenez membre » ─── */
+
 .membershipContainer {
-
   position: relative;
-  min-height: 28vh;
-  padding: 40px 0;
-  display: flex;
-  justify-content: center;
-
+  
   background-color: white;
 }
 
+/* Carte qui chevauche l'image du dessus (marge négative au lieu de position: absolute) */
 .membershipContainer .advantages {
-
-  position: absolute;
-  width: 80%;
-  height: inherit;
-  bottom: 20%;
-
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  position: relative;
+  margin: 10px auto;
+  z-index: 1;
+  width: min(80%, 1400px);
   
-  box-shadow: 0px 0px 17px rgba(0, 0, 0, 0.15);
+  padding: 24px 32px;
 
-  background-color: inherit;
-  border-radius: 10px;
-  overflow: hidden;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 32px;
+
+  background-color: white;
+  border-radius: 12px;
+  box-shadow: 0 0 17px rgba(0, 0, 0, 0.15);
+
 }
 
 .membershipContainer .advantages .logoContainer {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-width: 150px;
-  flex: 1;
 }
 
 .membershipContainer .advantages .logoContainer .memberLogo {
+  width: 160px;
+  height: auto;
   object-fit: contain;
 }
 
 .membershipContainer .advantages .advantagesList {
-
-  text-align: center;
-
-  flex: 3;
-  min-width: 0;
-  height: inherit;
-
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: 20px;
-
+  gap: 18px;
+  min-width: 0;
 }
 
 .membershipContainer .advantages .advantagesList h2 {
+  margin: 0;
+  text-align: center;
   font-family: var(--font-home), sans-serif;
   font-weight: 700;
-  font-size: clamp(0.8rem, 2vw, 1rem);
+  font-size: clamp(0.85rem, 1.4vw, 1.05rem);
   text-transform: uppercase;
 }
 
+/* Deux colonnes de même largeur */
 .membershipContainer .advantages .advantagesList .listItem {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-} 
-
-.membershipContainer .advantages .advantagesList .listItem ul {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 32px;
 }
 
-.membershipContainer .advantages .advantagesList .listItem ul li {
-  text-align: left;
+.membershipContainer .advantages .advantagesList .listItem ul {
+  margin: 0;
+  padding: 0;
   list-style: none;
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  gap: 12px;
+}
 
+/* Coche alignée sur la première ligne du texte */
+.membershipContainer .advantages .advantagesList .listItem ul li {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  text-align: left;
+  line-height: 1.4;
   font-family: var(--font-text), sans-serif;
   font-weight: 500;
 }
 
 .membershipContainer .advantages .advantagesList .listItem ul li .checkIcon {
   flex-shrink: 0;
-  align-self: center;
+  margin-top: -0.1em;
   color: #0E4D9A;
   font-size: 1.5rem;
 }
 
 .membershipContainer .advantages .buttonContainer {
-  
-
   display: flex;
   justify-content: center;
-
 }
 
 .membershipContainer .advantages .buttonContainer .becomeMemberButton {
-  font-family: var(--font-home), sans-serif;
-  font-weight: 700;
+  display: inline-block;
+  padding: 14px 28px;
+  border-radius: 10px;
   background-color: #0E4D9A;
   color: white;
+  font-family: var(--font-home), sans-serif;
+  font-weight: 700;
+  text-align: center;
   text-decoration: none;
   text-transform: uppercase;
-  margin: 10px 20px;
-  padding: 12px 24px;
-  text-align: center;
-  display: inline-block;
-  border-radius: 10px;
-  flex: 1;
+  white-space: nowrap;
+  transition: background-color 0.15s;
 }
 
 .membershipContainer .advantages .buttonContainer .becomeMemberButton:hover {
   background-color: #3279c5;
 }
 
-/* RESPONSIVE MEMBERSHIP */
+/* ─── Responsive ─── */
+
+/* Tablette : icône et liste côte à côte, bouton en dessous sur toute la largeur */
 @media (max-width: 1200px) {
-  .membershipContainer {
-    height: 50vh;
+  .membershipContainer .advantages {
+    width: min(92%, 900px);
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 24px;
   }
 
-  .membershipContainer .advantages {
-    
-    flex-direction: column;
-    bottom: 5%;
+  .membershipContainer .advantages .buttonContainer {
+    grid-column: 1 / -1;
   }
 }
 
-@media (max-width: 1000px) {
-  
-  .membershipContainer {
-    height: 50vh;
+/* Cellulaire : tout en colonne, une seule liste */
+@media (max-width: 800px) {
+  /*.membershipContainer .advantages {
+    width: 100%;
+    margin-top: -40px;
+    padding: 24px 20px;
+    
+    gap: 20px;
+  }*/
+
+  .membershipContainer .advantages {
+    grid-template-columns: 1fr;
   }
 
   .membershipContainer .advantages .logoContainer .memberLogo {
-    height: 150px;
+    width: 120px;
   }
-}
 
-@media (max-width: 800px) {
-  .membershipContainer {
-    height: 500px;
+  .membershipContainer .advantages .advantagesList .listItem {
+    grid-template-columns: 1fr;
+  }
+
+  .membershipContainer .advantages .buttonContainer .becomeMemberButton {
+    
+    white-space: normal;
   }
 }
 

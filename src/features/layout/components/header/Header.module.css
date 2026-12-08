@@ -164,6 +164,11 @@
 
 .bottomHeader .container .toggleResponsiveNav {
     display: none;
+
+}
+
+.bottomHeader .container .toggleResponsiveNav:hover {
+    cursor: pointer;
 }
 
 @media (max-width: 1000px) {
@@ -307,6 +312,10 @@
 .responsiveNav .closeBtn {
     font-size: 3.5rem;
     padding: 20px;
+}
+
+.responsiveNav .closeBtn:hover {
+    cursor: pointer;
 }
 
 .responsiveNav .responsiveNavbar {

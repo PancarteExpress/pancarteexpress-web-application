@@ -100,7 +100,7 @@ export default function Header() {
 
             <div className={`${styles.responsiveNav} ${isOpen ? styles.visible : ""}`}>
                 <div className={styles.closeBtn} >
-                <IoClose onClick={() => setIsOpen(!isOpen)} />
+                    <IoClose onClick={() => setIsOpen(!isOpen)} />
                 </div>
 
                 <div className={styles.responsiveNavbar} >
