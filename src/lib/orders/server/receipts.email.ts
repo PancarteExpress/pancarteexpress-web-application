@@ -210,19 +210,28 @@ export async function sendReceipts(orderId: string): Promise<void> {
   // HTML : même contenu, pièces jointes mises en forme (titre souligné, puces, liens cliquables)
   const internalHtmlSections = internalSections.map((section) => (section === attachments?.text ? attachments.html : section));
 
+  // Le détail des services (et leur facturation) part dans le courriel de chaque PE : le reçu interne
+  // n'est utile que s'il y a des produits ou une information supplémentaire du client
+  const needsInternalReceipt = order.products.length > 0 || Boolean(order.additionalInfo?.trim());
+
   // Courriel interne : détail complet pour traiter la commande
   if (!order.internalReceiptSentAt) {
-    try {
-      await sendEmail({
-        to: INTERNAL_EMAIL,
-        replyTo: order.email, // répondre écrit directement au client
-        subject: `[Commande ${order.orderNumber}] ${order.firstName} ${order.lastName}`,
-        text: joinSections(...internalSections),
-        html: await renderTextEmail({ title: `Commande n° ${order.orderNumber}`, sections: internalHtmlSections, locale: 'fr' }),
-      });
+    if (!needsInternalReceipt) {
+      // Rien à envoyer : marqué comme traité, sinon le cron le relancerait chaque jour
       await markSent(orderId, 'internal');
-    } catch (err) {
-      console.error('[receipts] Échec du courriel interne (relancé par le cron) :', order.orderNumber, err);
+    } else {
+      try {
+        await sendEmail({
+          to: INTERNAL_EMAIL,
+          replyTo: order.email, // répondre écrit directement au client
+          subject: `[Commande ${order.orderNumber}] ${order.firstName} ${order.lastName}`,
+          text: joinSections(...internalSections),
+          html: await renderTextEmail({ title: `Commande n° ${order.orderNumber}`, sections: internalHtmlSections, locale: 'fr' }),
+        });
+        await markSent(orderId, 'internal');
+      } catch (err) {
+        console.error('[receipts] Échec du courriel interne (relancé par le cron) :', order.orderNumber, err);
+      }
     }
   }
 

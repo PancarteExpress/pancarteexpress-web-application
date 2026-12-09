@@ -251,4 +251,40 @@ describe('sendReceipts', () => {
     await expect(sendReceipts('o1')).resolves.toBeUndefined();
     expect(sendEmail).not.toHaveBeenCalled();
   });
+
+  it("services seuls, sans information supplémentaire : pas de reçu interne, mais marqué comme traité", async () => {
+    prismaMock.order.findUnique.mockResolvedValue({
+      ...order, products: [], serviceRequests: [{ requestType: 'residential', addresses: [] }],
+    });
+
+    await sendReceipts('o1');
+
+    expect(sendEmail).toHaveBeenCalledTimes(1);
+    expect(sendEmail).toHaveBeenCalledWith(expect.objectContaining({ to: 'ana@example.com' }));
+    expect(prismaMock.order.update).toHaveBeenCalledWith(
+      expect.objectContaining({ data: { internalReceiptSentAt: expect.any(Date) } }),
+    );
+    expect(sendServiceAddressEmails).toHaveBeenCalledWith('o1');
+  });
+
+  it('services seuls avec une information supplémentaire : reçu interne envoyé', async () => {
+    prismaMock.order.findUnique.mockResolvedValue({
+      ...order, products: [], additionalInfo: 'Appeler avant', serviceRequests: [{ requestType: 'residential', addresses: [] }],
+    });
+
+    await sendReceipts('o1');
+
+    expect(sendEmail).toHaveBeenNthCalledWith(1, expect.objectContaining({ to: 'equipe@pancarte.test' }));
+    expect((sendEmail.mock.calls[0][0] as { text: string }).text).toContain('Informations supplémentaires : Appeler avant');
+  });
+
+  it("une information faite d'espaces seulement ne compte pas", async () => {
+    prismaMock.order.findUnique.mockResolvedValue({
+      ...order, products: [], additionalInfo: '   ', serviceRequests: [{ requestType: 'residential', addresses: [] }],
+    });
+
+    await sendReceipts('o1');
+
+    expect(sendEmail).toHaveBeenCalledTimes(1);
+  });
 });

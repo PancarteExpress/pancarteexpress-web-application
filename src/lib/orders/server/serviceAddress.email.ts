@@ -52,6 +52,10 @@ const addressSelect = {
           phone: true,
           locale: true,
           placedAsGuest: true,
+          billedToEmail: true,
+          companyName: true,
+          billingAddress: true,
+          billedTo: { select: { firstName: true, lastName: true, phoneNumber: true } },
         },
       },
     },
@@ -59,6 +63,7 @@ const addressSelect = {
 } satisfies Prisma.ServiceAddressSelect;
 
 type EmailAddress = Prisma.ServiceAddressGetPayload<{ select: typeof addressSelect }>;
+type EmailOrder = EmailAddress['serviceRequest']['order'];
 
 /** Clés des libellés du courriel (messages/{fr,en}/services.json → emails.serviceAddress) */
 const K = 'emails.serviceAddress';
@@ -120,6 +125,30 @@ function toEmailLine(line: string): EmailLine {
   return line;
 }
 
+/**
+ * Facturation (courriel interne seulement) : la personne facturée, comme dans l'ancien WordPress.
+ * Membre facturé à son admin → l'admin (son compte, s'il existe encore) ; sinon → le client de la commande.
+ */
+function billingLines(order: EmailOrder): string[] {
+  const billedToOther = Boolean(order.billedToEmail && order.billedToEmail !== order.email);
+  const payer = billedToOther ? order.billedTo : null;
+
+  const name = billedToOther
+    ? payer ? `${payer.firstName} ${payer.lastName}`.trim() : null
+    : `${order.firstName} ${order.lastName}`.trim();
+  const phone = billedToOther ? payer?.phoneNumber ?? null : order.phone;
+  const email = billedToOther ? order.billedToEmail : order.email;
+
+  return [
+    ...(billedToOther ? ['Facturé à l\'administrateur de l\'équipe'] : []),
+    ...(order.companyName ? [`Entreprise : ${order.companyName}`] : []),
+    ...(name ? [`Nom : ${name}`] : []),
+    ...(order.billingAddress ? [`Adresse : ${order.billingAddress}`] : []),
+    ...(phone ? [`Téléphone : ${phone}`] : []),
+    ...(email ? [`Courriel : ${email}`] : []),
+  ];
+}
+
 /** Sujet, titre et sections du courriel d'un numéro PE, pour l'équipe ou pour le client (exporté pour les tests) */
 export function buildServiceAddressEmail(a: EmailAddress, audience: EmailAudience = 'internal') {
   const locale = localeFor(a, audience);
@@ -155,21 +184,24 @@ export function buildServiceAddressEmail(a: EmailAddress, audience: EmailAudienc
   const files = a.attachments.length > 0 ? attachmentEmailLines(t(`${K}.attachments`), 1, [{ files: a.attachments }]) : null;
   const validity = audience === 'client' ? ['', t(`${K}.attachmentsValidity`)] : [];
 
+  // Interne : facturation à la fin (le reçu de la commande n'est pas toujours envoyé)
+  const billing = audience === 'internal' ? billingLines(order) : [];
+
   return {
     subject: `[${number}] ${types} — ${shortAddress(a, t)}`,
     title: `${number} — ${types}`,
     locale,
-    // Texte brut
     sections: [
       ...sections,
       ...serviceSections.map((s) => [s.title, ...s.lines.map(stripMarks)]),
       ...(files ? [[...files.text, ...validity]] : []),
+      ...(billing.length > 0 ? [['FACTURATION', ...billing]] : []),
     ],
-    // HTML : service souligné, sections soulignées, éléments et libellés en gras
     htmlSections: [
       ...sections,
       ...serviceSections.map((s): EmailLine[] => [{ kind: 'heading', level: 1, text: s.title }, ...s.lines.map(toEmailLine)]),
       ...(files ? [[...files.html, ...validity]] : []),
+      ...(billing.length > 0 ? [[{ kind: 'heading', level: 1, text: 'FACTURATION' } as EmailLine, ...billing]] : []),
     ],
   };
 }

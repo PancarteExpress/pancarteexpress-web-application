@@ -45,7 +45,11 @@ const address = (
   ],
   serviceRequest: {
     requestType: 'residential' as const,
-    order: { orderNumber: 1042, firstName: 'Ana', lastName: 'Roy', email: 'ana@example.com', phone: null, locale, placedAsGuest },
+    order: {
+      orderNumber: 1042, firstName: 'Ana', lastName: 'Roy', email: 'ana@example.com', phone: null, locale, placedAsGuest,
+      billedToEmail: null as string | null, companyName: null as string | null, billingAddress: null as string | null,
+      billedTo: null as { firstName: string; lastName: string; phoneNumber: string | null } | null,
+    },
   },
 });
 
@@ -102,7 +106,7 @@ describe('courriel interne par numéro PE', () => {
     const a = { ...address(11111), attachments: [{ id: 'f1', fileName: 'DSC01752.JPG' }, { id: 'f2', fileName: 'plan.pdf' }] };
     const { sections, htmlSections } = buildServiceAddressEmail(a);
 
-    const html = htmlSections[htmlSections.length - 1];
+    const html = htmlSections[htmlSections.length - 2];
     expect(html[0]).toEqual({ kind: 'heading', level: 1, text: 'PIÈCES JOINTES :' });
     expect(html[1]).toBe('');
     expect(html[2]).toEqual({ kind: 'bullet', text: 'DSC01752.JPG :' });
@@ -111,7 +115,7 @@ describe('courriel interne par numéro PE', () => {
     expect(html[5]).toEqual({ kind: 'bullet', text: 'plan.pdf :' });
     expect(html).toHaveLength(7); // pas de ligne vide à la fin, pas de mention des 30 jours à l'interne
 
-    const text = sections[sections.length - 1];
+    const text = sections[sections.length - 2];
     expect(text.slice(0, 3)).toEqual(['PIÈCES JOINTES :', '', '• DSC01752.JPG :']);
   });
 
@@ -120,6 +124,51 @@ describe('courriel interne par numéro PE', () => {
     const text = buildServiceAddressEmail(a).sections.flat().join('\n');
 
     expect(text).toContain('Détails illisibles');
+  });
+
+  it('facturation : le client qui paie lui-même', () => {
+    const a = address(11111);
+    a.serviceRequest.order = { ...a.serviceRequest.order, companyName: 'Agence Roy', billingAddress: '500 boul. Lebeau, Montréal' };
+
+    expect(buildServiceAddressEmail(a).sections.at(-1)).toEqual([
+      'FACTURATION',
+      'Entreprise : Agence Roy',
+      'Nom : Ana Roy',
+      'Adresse : 500 boul. Lebeau, Montréal',
+      'Courriel : ana@example.com',
+    ]);
+  });
+
+  it("facturation : membre facturé à son admin → coordonnées de l'admin", () => {
+    const a = address(11111);
+    a.serviceRequest.order = {
+      ...a.serviceRequest.order,
+      billedToEmail: 'admin@agence.test',
+      billedTo: { firstName: 'Marc', lastName: 'Admin', phoneNumber: '(514) 555-0000' },
+      billingAddress: '500 boul. Lebeau, Montréal',
+    };
+    const { sections, htmlSections } = buildServiceAddressEmail(a);
+
+    expect(sections.at(-1)).toEqual([
+      'FACTURATION',
+      "Facturé à l'administrateur de l'équipe",
+      'Nom : Marc Admin',
+      'Adresse : 500 boul. Lebeau, Montréal',
+      'Téléphone : (514) 555-0000',
+      'Courriel : admin@agence.test',
+    ]);
+    expect(htmlSections.at(-1)?.[0]).toEqual({ kind: 'heading', level: 1, text: 'FACTURATION' });
+  });
+
+  it("facturation : compte de l'admin supprimé → courriel figé seulement", () => {
+    const a = address(11111);
+    a.serviceRequest.order = { ...a.serviceRequest.order, billedToEmail: 'admin@agence.test', billedTo: null };
+
+    expect(buildServiceAddressEmail(a).sections.at(-1)).toEqual([
+      'FACTURATION',
+      "Facturé à l'administrateur de l'équipe",
+      'Courriel : admin@agence.test',
+    ]);
   });
 });
 
@@ -155,6 +204,12 @@ describe('courriel client par numéro PE', () => {
     expect(text).toContain('Address: 200 Boulevard Lebeau, Montréal H4N 1R4');
     expect(text).toContain('Timeframe: Urgent 12 h');
     expect(text).toContain('    Displayed name: Ana Roy');
+  });
+
+  it("pas de bloc facturation dans la version client", () => {
+    const a = address(11111);
+    a.serviceRequest.order = { ...a.serviceRequest.order, companyName: 'Agence Roy', billingAddress: '1 rue A' };
+    expect(buildServiceAddressEmail(a, 'client').sections.flat()).not.toContain('FACTURATION');
   });
 });
 
