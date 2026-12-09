@@ -23,6 +23,20 @@
     "errorGoogle": "Google sign-in didn't complete. Please try again.",
     "errorGeneric": "Something went wrong during sign-in. Please try again in a moment.",
     "becomeMember": "Become a member",
+    "contactInfoGate": {
+        "title": "Complete your profile",
+        "introPhone": "Your phone number is needed to process your requests. Please complete it to continue.",
+        "introBilling": "Your billing address is needed to invoice you. Please complete it to continue.",
+        "introBoth": "Your phone number and billing address are needed to process your requests and invoice you. Please complete them to continue.",
+        "billingHint": "Pick a suggestion or type the full address (suite number, PO box…).",
+        "phone": "Phone",
+        "billingAddress": "Billing address",
+        "billingPlaceholder": "E.g. 123 Main Street, suite 4, Montreal QC H2X 1Y4",
+        "save": "Save",
+        "saving": "Saving…",
+        "logout": "Sign out",
+        "errorGeneric": "Something went wrong. Please try again."
+    },
     "forgotPassword": {
         "metaTitle": "Forgot password",
         "emailPrompt": "Please enter the email address associated with your account",

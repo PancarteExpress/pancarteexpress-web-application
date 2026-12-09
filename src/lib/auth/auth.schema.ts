@@ -35,6 +35,11 @@ export const storeGroupStatusSchema = z.object({
 
 // Adresse de facturation : demandée à l'inscription (forfaits solo et équipe)
 export const billingAddressSchema = z.string().trim().min(1, "billingAddressRequired").max(300);
+// Complétion du téléphone et/ou de la facturation : seuls les champs manquants sont envoyés
+export const completeContactSchema = z.object({
+  phoneNumber: z.string().trim().regex(/^\(\d{3}\) \d{3}-\d{4}$/, "phoneRequired").optional(),
+  billingAddress: billingAddressSchema.optional(),
+});
 // Courriel de facturation : facultatif ; chaîne vide = utiliser le courriel du compte (null en base)
 export const billingEmailSchema = z
   .string()

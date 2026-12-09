@@ -190,6 +190,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         session.user.groupId = token.groupId;
         session.user.groupName = token.groupName;
         session.user.needsPickupInfo = token.needsPickupInfo;
+        session.user.missingContactFields = token.missingContactFields;
       }
       return session;
     },

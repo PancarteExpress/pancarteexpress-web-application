@@ -23,6 +23,20 @@
     "errorGoogle": "La connexion avec Google n'a pas abouti. Veuillez réessayer.",
     "errorGeneric": "Une erreur est survenue pendant la connexion. Réessayez dans un instant.",
     "becomeMember": "Devenir membre",
+    "contactInfoGate": {
+        "title": "Complétez votre profil",
+        "introPhone": "Votre numéro de téléphone est nécessaire pour traiter vos demandes. Merci de le compléter pour continuer.",
+        "introBilling": "Votre adresse de facturation est nécessaire pour vous facturer. Merci de la compléter pour continuer.",
+        "introBoth": "Votre numéro de téléphone et votre adresse de facturation sont nécessaires pour traiter vos demandes et vous facturer. Merci de les compléter pour continuer.",
+        "billingHint": "Choisissez une suggestion ou écrivez l'adresse complète (numéro de bureau, case postale…).",
+        "phone": "Téléphone",
+        "billingAddress": "Adresse de facturation",
+        "billingPlaceholder": "Ex. 123 rue Principale, bureau 4, Montréal QC H2X 1Y4",
+        "save": "Enregistrer",
+        "saving": "Enregistrement…",
+        "logout": "Se déconnecter",
+        "errorGeneric": "Une erreur est survenue. Veuillez réessayer."
+    },
     "forgotPassword": {
         "metaTitle": "Mot de passe oublié",
         "emailPrompt": "Veuillez entrer l'adresse courriel associée à votre compte",

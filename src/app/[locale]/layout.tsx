@@ -12,6 +12,7 @@ import { SITE_URL } from '@/lib/siteUrl';
 
 import Header from '@/features/layout/components/header/Header';
 import StorageOwnerSync from '@/features/layout/components/storageOwnerSync/StorageOwnerSync';
+import { ContactInfoGate } from '@/features/auth/components/contactInfoGate/ContactInfoGate';
 
 const montserrat = Montserrat({ subsets: ['latin'], display: 'swap', variable: '--font-title' });
 const inter = Inter({ subsets: ['latin'], display: 'swap', variable: '--font-text' });
@@ -56,6 +57,7 @@ export default async function LocaleLayout({
           <NextIntlClientProvider messages={messages} locale={locale}>
             <Header/>
             {children}
+            <ContactInfoGate />
           </NextIntlClientProvider>
         </SessionProvider>
       </body>

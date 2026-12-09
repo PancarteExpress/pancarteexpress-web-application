@@ -23,6 +23,7 @@ declare module "next-auth" {
     sessions?: PrismaSession[];
     groupName?: string | null;
     needsPickupInfo?: boolean;
+    missingContactFields?: ("phoneNumber" | "billingAddress")[];
   }
 
   interface Session {
@@ -50,5 +51,6 @@ declare module "next-auth/jwt" {
     sessions?: PrismaSession[];
     groupName: string | null;
     needsPickupInfo?: boolean;
+    missingContactFields?: ("phoneNumber" | "billingAddress")[];
   }
 }

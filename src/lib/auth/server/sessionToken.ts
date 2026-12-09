@@ -29,6 +29,7 @@ export async function refreshSessionToken(token: JWT, signedInUserId?: string): 
         groupId: true,
         needsPickupInfo: true,
         lastActiveAt: true,
+        billingAddress: true,
         group: { select: { name: true } },
       },
     });
@@ -36,7 +37,18 @@ export async function refreshSessionToken(token: JWT, signedInUserId?: string): 
     // Compte supprimé : la session est invalidée
     if (!dbUser) return null;
 
-    const { group, lastActiveAt, ...profile } = dbUser;
+    // L'adresse de facturation ne va pas dans le jeton : elle sert seulement à calculer needsContactInfo
+    const { group, lastActiveAt, billingAddress, ...profile } = dbUser;
+
+    // Champs manquants (comptes importés du WordPress) : la fenêtre ContactInfoGate ne demande que ceux-là.
+    // Jamais pour le superAdmin ; un compte Google en cours de complétion passe d'abord par /complete-profile.
+    const missingContactFields: ("phoneNumber" | "billingAddress")[] =
+      dbUser.role === "superAdmin" || dbUser.needsPickupInfo
+        ? []
+        : [
+            ...(!dbUser.phoneNumber?.trim() ? (["phoneNumber"] as const) : []),
+            ...(!billingAddress?.trim() ? (["billingAddress"] as const) : []),
+          ];
 
     // Visite : repousse la suppression pour inactivité et annule un avertissement déjà envoyé.
     // Un échec ici ne doit jamais bloquer la session.
@@ -49,7 +61,7 @@ export async function refreshSessionToken(token: JWT, signedInUserId?: string): 
         .catch((error: unknown) => console.error("[auth:jwt] Mise à jour de l'activité impossible", error));
     }
 
-    return { ...token, ...profile, groupName: group?.name ?? null };
+    return { ...token, ...profile, groupName: group?.name ?? null, missingContactFields };
   } catch (error) {
     // Connexion en cours ou jeton sans rôle : rien de fiable à conserver
     if (signedInUserId || !token.role) throw error;
