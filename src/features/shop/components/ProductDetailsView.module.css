@@ -83,7 +83,7 @@
     gap: 50px;
 }
 
-@media (max-width: 1650px) {
+@media (max-width: 760px) {
     .productDetails {
         grid-template-columns: 1fr;
     }

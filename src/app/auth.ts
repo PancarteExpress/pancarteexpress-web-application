@@ -43,9 +43,10 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           throw new TooManyLoginAttempts();
         }
 
-        // « @ » : courriel ; sinon nom d'utilisateur repris de WordPress
+        // Courriels et noms d'utilisateur sont enregistrés en minuscules
+        const id = identifier.trim().toLowerCase();
         const user = await prisma.user.findUnique({
-          where: identifier.includes("@") ? { email: identifier } : { username: identifier },
+          where: id.includes("@") ? { email: id } : { username: id },
         });
         if (!user?.password) return null;
 
