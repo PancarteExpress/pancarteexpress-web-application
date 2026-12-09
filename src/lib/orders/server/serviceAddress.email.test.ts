@@ -7,7 +7,11 @@ const sendEmail = vi.hoisted(() => vi.fn());
 
 vi.mock('server-only', () => ({}));
 vi.mock('@/lib/prisma', () => ({ prisma: prismaMock }));
-vi.mock('@/lib/email/sendEmail', () => ({ sendEmail, INTERNAL_EMAIL: 'equipe@pancarte.test' }));
+vi.mock('@/lib/email/sendEmail', () => ({
+  sendEmail,
+  INTERNAL_EMAIL: 'equipe@pancarte.test',
+  CUSTOMER_REPLY_TO: 'info@pancarte.test',
+}));
 
 const { buildServiceAddressEmail, sendServiceAddressEmails } = await import('./serviceAddress.email');
 const { describeServiceDetailsText } = await import('@/features/services/utils/serviceDetailsText');
@@ -16,7 +20,10 @@ const { servicesTranslator } = await import('@/lib/i18n/looseTranslator');
 /** Comme en base : détails stockés en JSON */
 const asJson = (value: unknown) => JSON.parse(JSON.stringify(value)) as Prisma.JsonValue;
 
-const address = (addressNumber: number) => ({
+const address = (
+  addressNumber: number,
+  { locale = 'fr', placedAsGuest = false }: { locale?: 'fr' | 'en'; placedAsGuest?: boolean } = {},
+) => ({
   id: `a${addressNumber}`,
   addressNumber,
   kind: 'civicAddress' as const,
@@ -29,6 +36,8 @@ const address = (addressNumber: number) => ({
   city: 'Montréal',
   delay: 'urgent12h' as const,
   requestedDate: null,
+  internalEmailSentAt: null as Date | null,
+  clientEmailSentAt: null as Date | null,
   attachments: [] as { id: string; fileName: string }[],
   services: [
     { type: 'installation' as const, details: asJson(installationDetails) },
@@ -36,11 +45,13 @@ const address = (addressNumber: number) => ({
   ],
   serviceRequest: {
     requestType: 'residential' as const,
-    order: { orderNumber: 1042, firstName: 'Ana', lastName: 'Roy', email: 'ana@example.com', phone: null },
+    order: { orderNumber: 1042, firstName: 'Ana', lastName: 'Roy', email: 'ana@example.com', phone: null, locale, placedAsGuest },
   },
 });
 
-describe('courriel par numéro PE', () => {
+const textOf = (sections: string[][]) => sections.map((lines) => lines.join('\n')).join('\n\n');
+
+describe('courriel interne par numéro PE', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.spyOn(console, 'error').mockImplementation(() => {});
@@ -50,16 +61,29 @@ describe('courriel par numéro PE', () => {
 
   it('détaille chaque service de l’adresse', () => {
     const { subject, sections } = buildServiceAddressEmail(address(11111));
-    const text = sections.map((lines) => lines.join('\n')).join('\n\n');
+    const text = textOf(sections);
 
     expect(subject).toBe('[PE-11111] Installation, Retrait — 200 Boulevard Lebeau, Montréal');
+    expect(text).toContain('Commande n° 1042');
     expect(text).toContain('Adresse : 200 Boulevard Lebeau, Montréal H4N 1R4');
     expect(text).toContain('Délai : Urgence 12 h');
+    expect(text).toContain('Courriel : ana@example.com');
     expect(text).toContain('INSTALLATION');
     expect(text).toContain('    Nom affiché : Ana Roy');
     expect(text).toContain('  Code : 1234');
     expect(text).toContain('RETRAIT');
     expect(text).toContain('  Pancarte 1 : Au sol');
+  });
+
+  it('indique si le client est membre ou invité', () => {
+    const t = servicesTranslator('fr');
+    expect(buildServiceAddressEmail(address(11111)).sections[0][0]).toBe(t('emails.memberClient'));
+    expect(buildServiceAddressEmail(address(11111, { placedAsGuest: true })).sections[0][0]).toBe(t('emails.guestClient'));
+  });
+
+  it('reste en français même si la commande est en anglais', () => {
+    const text = textOf(buildServiceAddressEmail(address(11111, { locale: 'en' })).sections);
+    expect(text).toContain('Délai : Urgence 12 h');
   });
 
   it('HTML : service et sections soulignés, éléments et libellés en gras ; texte brut sans repères', () => {
@@ -71,7 +95,7 @@ describe('courriel par numéro PE', () => {
     expect(html).toContainEqual({ kind: 'heading', level: 3, text: 'Pancarte 1', indent: 1 });
     expect(html).toContainEqual({ kind: 'pair', label: 'Nom affiché : ', value: 'Ana Roy', indent: 2 });
     // Texte brut : aucun caractère invisible
-    expect(sections.flat().join('\n')).not.toMatch(/[\uE000\uE001]/);
+    expect(sections.flat().join('\n')).not.toMatch(/[]/);
   });
 
   it('pièces jointes : titre souligné, puce + nom en gras, lien cliquable, ligne vide entre les fichiers', () => {
@@ -85,7 +109,7 @@ describe('courriel par numéro PE', () => {
     expect(html[3]).toEqual({ kind: 'link', href: expect.stringContaining('/api/attachments/f1') });
     expect(html[4]).toBe('');
     expect(html[5]).toEqual({ kind: 'bullet', text: 'plan.pdf :' });
-    expect(html).toHaveLength(7); // pas de ligne vide à la fin
+    expect(html).toHaveLength(7); // pas de ligne vide à la fin, pas de mention des 30 jours à l'interne
 
     const text = sections[sections.length - 1];
     expect(text.slice(0, 3)).toEqual(['PIÈCES JOINTES :', '', '• DSC01752.JPG :']);
@@ -97,32 +121,96 @@ describe('courriel par numéro PE', () => {
 
     expect(text).toContain('Détails illisibles');
   });
+});
 
-  it('envoie un courriel par numéro, puis le marque comme envoyé', async () => {
+describe('courriel client par numéro PE', () => {
+  it('mêmes détails, sans le bloc de coordonnées du client', () => {
+    const { subject, sections } = buildServiceAddressEmail(address(11111), 'client');
+    const text = textOf(sections);
+
+    expect(subject).toBe('[PE-11111] Installation, Retrait — 200 Boulevard Lebeau, Montréal');
+    expect(text).toContain('Commande n° 1042');
+    expect(text).toContain('Adresse : 200 Boulevard Lebeau, Montréal H4N 1R4');
+    expect(text).toContain('    Nom affiché : Ana Roy');
+    expect(text).not.toContain('Courriel :');
+    expect(text).not.toContain('Téléphone :');
+    // Pas de mention membre / invité côté client
+    expect(text).not.toContain(servicesTranslator('fr')('emails.memberClient'));
+  });
+
+  it('pièces jointes avec la mention des 30 jours', () => {
+    const a = { ...address(11111), attachments: [{ id: 'f1', fileName: 'plan.pdf' }] };
+    const { sections, htmlSections } = buildServiceAddressEmail(a, 'client');
+
+    expect(sections[sections.length - 1]).toContain('Liens valides 30 jours.');
+    expect(htmlSections[htmlSections.length - 1]).toContainEqual({ kind: 'link', href: expect.stringContaining('/api/attachments/f1') });
+  });
+
+  it('dans la langue de la commande', () => {
+    const { sections, locale } = buildServiceAddressEmail(address(11111, { locale: 'en' }), 'client');
+    const text = textOf(sections);
+
+    expect(locale).toBe('en');
+    expect(text).toContain('Order #1042');
+    expect(text).toContain('Address: 200 Boulevard Lebeau, Montréal H4N 1R4');
+    expect(text).toContain('Timeframe: Urgent 12 h');
+    expect(text).toContain('    Displayed name: Ana Roy');
+  });
+});
+
+describe('envoi des courriels par numéro PE', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    sendEmail.mockResolvedValue(undefined);
+    prismaMock.serviceAddress.update.mockResolvedValue({});
+  });
+
+  it('envoie le courriel interne et celui du client pour chaque numéro, puis les marque', async () => {
     prismaMock.serviceAddress.findMany.mockResolvedValue([address(11111), address(11112)]);
 
     await sendServiceAddressEmails('o1');
 
-    expect(sendEmail).toHaveBeenCalledTimes(2);
+    expect(sendEmail).toHaveBeenCalledTimes(4);
     expect(sendEmail).toHaveBeenNthCalledWith(
       1,
       expect.objectContaining({ to: 'equipe@pancarte.test', replyTo: 'ana@example.com', subject: expect.stringContaining('[PE-11111]') }),
+    );
+    expect(sendEmail).toHaveBeenNthCalledWith(
+      2,
+      expect.objectContaining({ to: 'ana@example.com', replyTo: 'info@pancarte.test', subject: expect.stringContaining('[PE-11111]') }),
     );
     expect(prismaMock.serviceAddress.update).toHaveBeenCalledWith({
       where: { id: 'a11112' },
       data: { internalEmailSentAt: expect.any(Date) },
     });
+    expect(prismaMock.serviceAddress.update).toHaveBeenCalledWith({
+      where: { id: 'a11112' },
+      data: { clientEmailSentAt: expect.any(Date) },
+    });
   });
 
-  it("ne marque pas un numéro dont l'envoi a échoué (relancé par le cron)", async () => {
-    prismaMock.serviceAddress.findMany.mockResolvedValue([address(11111), address(11112)]);
-    sendEmail.mockRejectedValueOnce(new Error('SMTP indisponible'));
+  it('ne renvoie pas un courriel déjà parti', async () => {
+    prismaMock.serviceAddress.findMany.mockResolvedValue([{ ...address(11111), internalEmailSentAt: new Date() }]);
 
     await sendServiceAddressEmails('o1');
 
-    expect(sendEmail).toHaveBeenCalledTimes(2);
-    expect(prismaMock.serviceAddress.update).toHaveBeenCalledTimes(1);
-    expect(prismaMock.serviceAddress.update).toHaveBeenCalledWith(expect.objectContaining({ where: { id: 'a11112' } }));
+    expect(sendEmail).toHaveBeenCalledTimes(1);
+    expect(sendEmail).toHaveBeenCalledWith(expect.objectContaining({ to: 'ana@example.com' }));
+  });
+
+  it("ne marque pas un courriel dont l'envoi a échoué (relancé par le cron)", async () => {
+    prismaMock.serviceAddress.findMany.mockResolvedValue([address(11111), address(11112)]);
+    sendEmail.mockRejectedValueOnce(new Error('SMTP indisponible')); // interne de PE-11111
+
+    await sendServiceAddressEmails('o1');
+
+    expect(sendEmail).toHaveBeenCalledTimes(4);
+    expect(prismaMock.serviceAddress.update).toHaveBeenCalledTimes(3);
+    expect(prismaMock.serviceAddress.update).not.toHaveBeenCalledWith({
+      where: { id: 'a11111' },
+      data: { internalEmailSentAt: expect.any(Date) },
+    });
   });
 });
 

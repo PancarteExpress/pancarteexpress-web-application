@@ -16,7 +16,7 @@ import { CARD_PAYMENTS_ENABLED } from '@/lib/orders/constants';
 
 const receiptSelect = {
   orderNumber: true,
-  // Client connecté (membre) ou invité
+  placedAsGuest: true,
   userId: true,
   locale: true,
   internalReceiptSentAt: true,
@@ -189,8 +189,7 @@ export async function sendReceipts(orderId: string): Promise<void> {
   const attachments = attachmentLines(order);
   const internalSections = [
     [
-      // Le numéro est déjà dans le titre : on indique plutôt le type de client
-      order.userId ? t('emails.memberClient') : t('emails.guestClient'),
+      order.placedAsGuest ? t('emails.guestClient') : t('emails.memberClient'),
       paymentLine,
       '',
       `Client : ${order.firstName} ${order.lastName}`,
@@ -279,7 +278,7 @@ export async function retryUnsentReceipts(): Promise<number> {
       OR: [
         { internalReceiptSentAt: null },
         { clientReceiptSentAt: null },
-        { serviceRequests: { some: { addresses: { some: { internalEmailSentAt: null } } } } },
+        { serviceRequests: { some: { addresses: { some: { clientEmailSentAt: null } } } } },
       ],
       // Laisse le temps à after() de finir (updatedAt change aussi au paiement)
       updatedAt: { lt: new Date(now - HOUR) },

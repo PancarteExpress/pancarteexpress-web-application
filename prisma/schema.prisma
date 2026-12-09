@@ -301,6 +301,7 @@ model ServiceAddress {
 
   // Courriel interne détaillé de ce numéro PE ; null = à (r)envoyer par le cron quotidien
   internalEmailSentAt DateTime?
+  clientEmailSentAt DateTime?
 
   @@index([serviceRequestId])
   @@index([city])

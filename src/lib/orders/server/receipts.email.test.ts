@@ -20,6 +20,7 @@ const order = {
   orderNumber: 1042,
   locale: 'fr' as 'fr' | 'en',
   userId: null as string | null,
+  placedAsGuest: true,
   internalReceiptSentAt: null as Date | null,
   clientReceiptSentAt: null as Date | null,
   firstName: 'Ana',
@@ -189,7 +190,13 @@ describe('sendReceipts', () => {
     expect(guest).toContain('Ce client est un invité');
 
     sendEmail.mockClear();
-    prismaMock.order.findUnique.mockResolvedValue({ ...order, userId: 'u1' });
+    prismaMock.order.findUnique.mockResolvedValue({ ...order, userId: 'u1', placedAsGuest: false });
+    await sendReceipts('o1');
+    expect((sendEmail.mock.calls[0][0] as { text: string }).text).toContain('Ce client possède un compte membre');
+  });
+
+  it('membre dont le compte a été supprimé : reste « membre » (placedAsGuest figé à la commande)', async () => {
+    prismaMock.order.findUnique.mockResolvedValue({ ...order, userId: null, placedAsGuest: false });
     await sendReceipts('o1');
     expect((sendEmail.mock.calls[0][0] as { text: string }).text).toContain('Ce client possède un compte membre');
   });

@@ -636,6 +636,30 @@
   },
   "emails": {
     "memberClient": "This client has a member account",
-    "guestClient": "This client is a guest"
+    "guestClient": "This client is a guest",
+
+    "serviceAddress": {
+      "clientIntro": "Thank you for your request. Here are its full details.",
+      "orderNumber": "Order #{number}",
+      "requestType": "Request type: {type}",
+      "address": "Address: {address}",
+      "apartment": ", apt. {apartment}",
+      "terrain": "Lot: {description}",
+      "city": "City: {city}",
+      "nearby": "Nearby address: {address}",
+      "terrainShort": "Lot, {city}",
+      "delay": "Timeframe: {delay}",
+      "delays": {
+        "none": "No timeframe (large format)",
+        "standard24h": "Standard 24 h",
+        "urgent12h": "Urgent 12 h",
+        "sameDay": "Same-day urgent",
+        "specificDate": "On {date}",
+        "specificDateUnknown": "Specific date"
+      },
+      "attachments": "ATTACHMENTS",
+      "attachmentsValidity": "Links valid for 30 days.",
+      "unreadableClient": "Details unavailable: please contact us."
+    }
   }
 }

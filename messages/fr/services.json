@@ -636,6 +636,30 @@
   },
   "emails": {
     "memberClient": "Ce client possède un compte membre",
-    "guestClient": "Ce client est un invité"
+    "guestClient": "Ce client est un invité",
+
+    "serviceAddress": {
+      "clientIntro": "Merci pour votre demande. En voici le détail complet.",
+      "orderNumber": "Commande n° {number}",
+      "requestType": "Type de demande : {type}",
+      "address": "Adresse : {address}",
+      "apartment": ", app. {apartment}",
+      "terrain": "Terrain : {description}",
+      "city": "Ville : {city}",
+      "nearby": "Adresse à proximité : {address}",
+      "terrainShort": "Terrain, {city}",
+      "delay": "Délai : {delay}",
+      "delays": {
+        "none": "Aucun délai (grand format)",
+        "standard24h": "Standard 24 h",
+        "urgent12h": "Urgence 12 h",
+        "sameDay": "Urgence jour même",
+        "specificDate": "Le {date}",
+        "specificDateUnknown": "Date précise"
+      },
+      "attachments": "PIÈCES JOINTES",
+      "attachmentsValidity": "Liens valides 30 jours.",
+      "unreadableClient": "Détails non disponibles : communiquez avec nous."
+    }
   }
 }
