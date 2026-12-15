@@ -210,9 +210,9 @@ export async function sendReceipts(orderId: string): Promise<void> {
   // HTML : même contenu, pièces jointes mises en forme (titre souligné, puces, liens cliquables)
   const internalHtmlSections = internalSections.map((section) => (section === attachments?.text ? attachments.html : section));
 
-  // Le détail des services (et leur facturation) part dans le courriel de chaque PE : le reçu interne
-  // n'est utile que s'il y a des produits ou une information supplémentaire du client
-  const needsInternalReceipt = order.products.length > 0 || Boolean(order.additionalInfo?.trim());
+  // Le détail des services, leurs informations supplémentaires et leur facturation partent dans le
+  // courriel de chaque PE : le reçu interne n'est utile que s'il y a des produits de la boutique
+  const needsInternalReceipt = order.products.length > 0;
 
   // Courriel interne : détail complet pour traiter la commande
   if (!order.internalReceiptSentAt) {

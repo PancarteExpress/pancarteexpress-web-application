@@ -132,6 +132,12 @@ export function ServicesTable({ orders }: ServicesTableProps) {
                       </p>
                       {address.description && <p className={styles.terrainDescription}>{address.description}</p>}
 
+                      {address.additionalInfo && (
+                        <p className={styles.terrainDescription}>
+                          <strong>{t("servicesTable.additionalInfo")} :</strong> {address.additionalInfo}
+                        </p>
+                      )}
+
                       {address.services.map((service) => {
                         const label = `${formatAddressNumber(address.addressNumber)} · ${t(`serviceTypes.${service.type}`)}`;
                         return (

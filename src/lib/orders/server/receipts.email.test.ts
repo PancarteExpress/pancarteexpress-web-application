@@ -267,24 +267,14 @@ describe('sendReceipts', () => {
     expect(sendServiceAddressEmails).toHaveBeenCalledWith('o1');
   });
 
-  it('services seuls avec une information supplémentaire : reçu interne envoyé', async () => {
+  it('services seuls : pas de reçu interne, même avec une information supplémentaire (anciennes commandes)', async () => {
     prismaMock.order.findUnique.mockResolvedValue({
       ...order, products: [], additionalInfo: 'Appeler avant', serviceRequests: [{ requestType: 'residential', addresses: [] }],
     });
 
     await sendReceipts('o1');
 
-    expect(sendEmail).toHaveBeenNthCalledWith(1, expect.objectContaining({ to: 'equipe@pancarte.test' }));
-    expect((sendEmail.mock.calls[0][0] as { text: string }).text).toContain('Informations supplémentaires : Appeler avant');
-  });
-
-  it("une information faite d'espaces seulement ne compte pas", async () => {
-    prismaMock.order.findUnique.mockResolvedValue({
-      ...order, products: [], additionalInfo: '   ', serviceRequests: [{ requestType: 'residential', addresses: [] }],
-    });
-
-    await sendReceipts('o1');
-
+    // Seulement la confirmation au client
     expect(sendEmail).toHaveBeenCalledTimes(1);
   });
 });

@@ -18,10 +18,10 @@ import AddressAutocomplete from "@/shared/components/addressAutocomplete/Address
 import { useIssueMessage } from "@/shared/hooks/useIssueMessage";
 import { formatPhone } from "@/shared/utils/phone";
 import { useRouter } from "next/navigation";
+import EmailChange, { type EmailAccountInfo } from "./EmailChange";
 
 // Erreurs serveur rattachées à un champ ; les autres s'affichent en message global
 const PROFILE_ERROR_FIELDS: Partial<Record<AppErrorCode, keyof UpdateProfileInput>> = {
-  emailChangeNotAllowed: "email",
   usernameTaken: "username",
 };
 const PASSWORD_ERROR_FIELDS: Partial<Record<AppErrorCode, keyof UpdatePasswordInput>> = {
@@ -35,6 +35,8 @@ interface PickupResponse {
   billingAddress?: string | null;
   billingEmail?: string | null;
   billingContext?: BillingContext;
+  hasPassword?: boolean;
+  googleLinked?: boolean;
 }
 
 /** Adresse complète affichée dans le champ : « rue, ville, code postal » */
@@ -64,6 +66,7 @@ export default function UpdateProfile({ sessionUser, onClose }: UpdateProfilePro
   // Texte affiché dans le champ de ramassage (le formulaire ne garde que la rue)
   const [pickupText, setPickupText] = useState("");
   const [billingContext, setBillingContext] = useState<BillingContext>("self");
+  const [emailAccount, setEmailAccount] = useState<EmailAccountInfo | null>(null);
   
   const router = useRouter();
 
@@ -128,6 +131,7 @@ export default function UpdateProfile({ sessionUser, onClose }: UpdateProfilePro
       .then((body) => {
         if (cancelled) return;
         setBillingContext(body.billingContext ?? "self");
+        setEmailAccount({ hasPassword: body.hasPassword ?? true, googleLinked: body.googleLinked ?? false });
         setProfileFieldValue("billingEmail", body.billingEmail ?? "");
         setProfileFieldValue("billingAddress", body.billingAddress ?? "");
         setProfileFieldValue("pickupAddress", body.pickup?.address ?? "");
@@ -153,6 +157,18 @@ export default function UpdateProfile({ sessionUser, onClose }: UpdateProfilePro
   } = useForm<UpdatePasswordInput>({
     resolver: zodResolver(updatePasswordSchema),
   });
+
+  const onEmailChanged = async () => {
+    // Après le changement, le compte a un mot de passe et n'est plus relié à Google :
+    // sans cela, un 2e changement dans la même fenêtre afficherait les mauvais champs
+    setEmailAccount({ hasPassword: true, googleLinked: false });
+    setProfileError(null);
+    setProfileSuccess(t("emailChange.updated"));
+    // Le jeton relit le courriel en base : session, champ courriel et indice de facturation suivent
+    await update();
+    router.refresh();
+    setTimeout(() => setProfileSuccess(null), 3000);
+  };
 
   const onSubmitProfile = async (data: UpdateProfileInput) => {
     if (addressesStatus !== "ready") return;
@@ -271,15 +287,9 @@ export default function UpdateProfile({ sessionUser, onClose }: UpdateProfilePro
               </div>
             </div>
 
-            <div className={styles.formGroup}>
-              <div className={styles.inputs}>
-                <label className="block text-sm font-medium">{t("email")}</label>
-                <input {...registerProfile("email")} type="email" readOnly className="w-full px-3 py-2 border rounded" />
-                {profileErrors.email && (
-                  <span className="text-red-500 text-sm">{tv(profileErrors.email.message)}</span>
-                )}
-              </div>
+            
 
+            <div className={styles.formGroup}>
               <div className={styles.inputs}>
                 <label className="block text-sm font-medium">{t("phone")}</label>
                 <input
@@ -296,9 +306,30 @@ export default function UpdateProfile({ sessionUser, onClose }: UpdateProfilePro
                   <span className="text-red-500 text-sm">{tv(profileErrors.phoneNumber.message)}</span>
                 )}
               </div>
+
+              <div className={styles.inputs}>
+                <label className="block text-sm font-medium">{t("companyName")}</label>
+                <input {...registerProfile("companyName")} type="text" className="w-full px-3 py-2 border rounded" />
+                {profileErrors.companyName && (
+                  <span className="text-red-500 text-sm">{tv(profileErrors.companyName.message)}</span>
+                )}
+              </div>
             </div>
 
             <div className={styles.formGroup}>
+              <div className={styles.inputs}>
+                <label htmlFor="username">{t("username")}</label>
+                <input
+                  id="username"
+                  {...registerProfile("username")}
+                  type="text"
+                  autoComplete="username"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                />
+                {profileErrors.username && <span>{tv(profileErrors.username.message)}</span>}
+              </div>
+              
               <div className={styles.inputs}>
                 <label htmlFor="pickupAddress" className="block text-sm font-medium">{t("pickupAddress")}</label>
                 <Controller
@@ -334,31 +365,17 @@ export default function UpdateProfile({ sessionUser, onClose }: UpdateProfilePro
                   <span className="text-red-500 text-sm">{tv(profileErrors.pickupAddress.message)}</span>
                 )}
               </div>
-
-              <div className={styles.inputs}>
-                <label className="block text-sm font-medium">{t("companyName")}</label>
-                <input {...registerProfile("companyName")} type="text" className="w-full px-3 py-2 border rounded" />
-                {profileErrors.companyName && (
-                  <span className="text-red-500 text-sm">{tv(profileErrors.companyName.message)}</span>
-                )}
-              </div>
             </div>
 
-            <div className={styles.formGroup}>
-              <div className={styles.inputs}>
-                <label htmlFor="username">{t("username")}</label>
-                <input
-                  id="username"
-                  {...registerProfile("username")}
-                  type="text"
-                  autoComplete="username"
-                  autoCapitalize="none"
-                  spellCheck={false}
-                />
-                {profileErrors.username && <span>{tv(profileErrors.username.message)}</span>}
-              </div>
+            <div className={styles.inputs}>
+              <EmailChange
+                currentEmail={sessionUser?.email ?? ""}
+                account={emailAccount}
+                onChanged={onEmailChanged}
+              />
+            </div>
 
-              <div className={styles.inputs}>
+            <div className={styles.inputs}>
                 <label id="languageLabel">{t("language")}</label>
                 <Controller
                   control={controlProfile}
@@ -380,12 +397,9 @@ export default function UpdateProfile({ sessionUser, onClose }: UpdateProfilePro
                   )}
                 />
               </div>
-            </div>
 
             {/* Courriel de facturation, sur toute la largeur */}
             <div className={styles.inputs}>
-              
-
               <div id="billingEmailHint" className={styles.hint}>
                 <label>{t("billingInfos")}</label>
                 <br />

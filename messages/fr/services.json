@@ -634,6 +634,11 @@
     "sentStatus": "Envoyé",
     "pendingHint": "Les fichiers « À envoyer » ne sont pas encore joints à la demande, et seront perdus si la page est rechargée."
   },
+  "additionalInfo": {
+    "title": "Informations supplémentaires (optionnel)",
+    "hint": "Précisions pour notre équipe sur cette adresse : accès, consignes, détails du travail.",
+    "summary": "Informations supplémentaires : {text}"
+  },
   "emails": {
     "memberClient": "Ce client possède un compte membre",
     "guestClient": "Ce client est un invité",
@@ -658,6 +663,7 @@
         "specificDateUnknown": "Date précise"
       },
       "attachments": "PIÈCES JOINTES",
+      "additionalInfo": "INFORMATIONS SUPPLÉMENTAIRES",
       "attachmentsValidity": "Liens valides 30 jours.",
       "unreadableClient": "Détails non disponibles : communiquez avec nous."
     }

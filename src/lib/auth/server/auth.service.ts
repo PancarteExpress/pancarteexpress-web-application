@@ -8,26 +8,37 @@ import { emailKey, ipKey, isRateLimited, LIMITS } from '@/lib/rateLimit/server/r
 
 import {
   sendAccountCreatedEmails,
+  sendEmailChangeCode,
   sendPasswordResetEmail,
   sendVerificationEmail,
   type EmailLocale,
 } from "@/lib/auth/server/authEmails";
 
-import type { RegisterInput, UpdateProfileInput, UpdatePasswordInput, ForgotPasswordInput } from "@/lib/auth/auth.schema";
+import type {
+  RegisterInput,
+  UpdateProfileInput,
+  UpdatePasswordInput,
+  ForgotPasswordInput,
+  RequestEmailChangeInput,
+  ConfirmEmailChangeInput,
+} from "@/lib/auth/auth.schema";
+
 import { PickupCreateData } from "./pickup";
 import { verifyPassword } from "./legacyPassword";
 
 const CODE_TTL_MS = 15 * 60 * 1000;
 const MAX_CODE_ATTEMPTS = 5;
 
-/** Un seul code actif par email et par type : l'émission d'un nouveau code invalide les précédents */
-async function issueCode(email: string, type: TokenType): Promise<string> {
+/** `userId` : EMAIL_CHANGE seulement. Remplace aussi les codes précédents du même compte (autre adresse). */
+async function issueCode(email: string, type: TokenType, userId?: string): Promise<string> {
   const code = randomInt(100000, 1000000).toString();
 
   await prisma.$transaction([
-    prisma.verificationToken.deleteMany({ where: { email, type } }),
+    prisma.verificationToken.deleteMany({
+      where: userId ? { type, OR: [{ email }, { userId }] } : { email, type },
+    }),
     prisma.verificationToken.create({
-      data: { email, token: code, type, expires: new Date(Date.now() + CODE_TTL_MS) },
+      data: { email, token: code, type, userId, expires: new Date(Date.now() + CODE_TTL_MS) },
     }),
   ]);
 
@@ -39,8 +50,9 @@ async function assertValidCode(
   email: string,
   code: string,
   type: TokenType,
+  userId?: string,
 ): Promise<VerificationToken> {
-  const token = await prisma.verificationToken.findFirst({ where: { email, type } });
+  const token = await prisma.verificationToken.findFirst({ where: { email, type, ...(userId && { userId }) } });
   if (!token || token.expires < new Date()) throw new AppError("invalidCode");
 
   // Incrément conditionnel atomique : des requêtes simultanées ne peuvent pas dépasser la limite
@@ -209,6 +221,92 @@ export const authService = {
       if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") throw new AppError("usernameTaken");
       throw e;
     });
+  },
+
+    /** Étape 1 du changement de courriel : envoie un code à la nouvelle adresse. */
+  async requestEmailChange(userId: string, input: RequestEmailChangeInput) {
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { email: true, password: true, role: true, locale: true },
+    });
+    if (!user) throw new AppError("userNotFound");
+    // Courriel fictif, récupération manuelle en base seulement
+    if (user.role === "superAdmin") throw new AppError("emailChangeNotAllowed");
+    if (input.newEmail === user.email.toLowerCase()) throw new AppError("sameEmail");
+
+    // Avant la vérification du mot de passe : limite aussi les essais de mot de passe par ce chemin
+    if (await isRateLimited("emailChange", [
+      { key: `user:${userId}`, limit: LIMITS.codeEmail },
+      { key: emailKey(input.newEmail), limit: LIMITS.codeEmail },
+    ])) {
+      throw new AppError("tooManyRequests");
+    }
+
+    // Ré-authentification : une session ouverte ne suffit pas pour changer l'identifiant du compte.
+    // Compte Google sans mot de passe : protégé par l'avis envoyé à l'ancienne adresse.
+    if (user.password) {
+      const valid = !!input.currentPassword && (await verifyPassword(input.currentPassword, user.password));
+      if (!valid) throw new AppError("currentPasswordIncorrect");
+    }
+
+    const taken = await prisma.user.findUnique({ where: { email: input.newEmail }, select: { id: true } });
+    if (taken) throw new AppError("userExists");
+
+    const code = await issueCode(input.newEmail, "EMAIL_CHANGE", userId);
+    try {
+      await sendEmailChangeCode(input.newEmail, code, user.locale);
+    } catch (err) {
+      console.error("[email-change] envoi du code", err);
+      throw new AppError("emailSendFailed");
+    }
+  },
+
+  /**
+   * Étape 2 : valide le code et remplace le courriel.
+   * Google retrouve le compte par courriel : la liaison est retirée (provider remis à null).
+   * Compte sans mot de passe : il en faut un, sinon il ne pourrait plus se connecter.
+   * Renvoie les données de l'avis à l'ancienne adresse ; l'appelant l'envoie dans after().
+   */
+  async confirmEmailChange(userId: string, input: ConfirmEmailChangeInput) {
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { email: true, password: true, provider: true, role: true, locale: true, firstName: true },
+    });
+    if (!user) throw new AppError("userNotFound");
+    if (user.role === "superAdmin") throw new AppError("emailChangeNotAllowed");
+    // Vérifié avant le code : ne consomme pas une des 5 tentatives
+    if (!user.password && !input.password) throw new AppError("passwordRequired");
+
+    await assertValidCode(input.newEmail, input.code, "EMAIL_CHANGE", userId);
+
+    // Ignoré si le compte a déjà un mot de passe : le changer passe par update-password
+    const hashedPassword = !user.password && input.password ? await hashPassword(input.password) : undefined;
+
+    await prisma.$transaction([
+      prisma.user.update({
+        where: { id: userId },
+        data: {
+          email: input.newEmail,
+          emailVerified: new Date(),
+          provider: null,
+          providerAccountId: null,
+          ...(hashedPassword && { password: hashedPassword }),
+        },
+      }),
+      prisma.verificationToken.deleteMany({ where: { userId, type: "EMAIL_CHANGE" } }),
+    ]).catch((e: unknown) => {
+      // Adresse prise entre la demande et la confirmation (inscription, autre changement)
+      if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") throw new AppError("userExists");
+      throw e;
+    });
+
+    return {
+      oldEmail: user.email,
+      newEmail: input.newEmail,
+      firstName: user.firstName,
+      googleUnlinked: user.provider !== null,
+      locale: user.locale,
+    };
   },
 
   /**

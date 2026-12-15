@@ -26,6 +26,7 @@ export type Address = (StreetAddress | TerrainAddress) & {
   /** Délai résidentiel tel que saisi (validé à l'ajout au panier) ; absent = « Standard 24 h » */
   scheduleDraft?: ScheduleFormValues;
   attachments?: AttachmentInfo[];
+  additionalInfo?: string;
 };
 
 /** Pièce jointe déjà envoyée au stockage privé ; seules ses informations sont gardées ici */

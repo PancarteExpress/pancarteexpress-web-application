@@ -11,6 +11,7 @@ import { inlineLoading } from '@/shared/components/deferredLoading/DeferredLoadi
 import { RadioGroup } from '@/features/services/components/fields/RadioGroup';
 import { toOptions } from '@/features/services/components/fields/types';
 import { AttachmentsField } from '../attachments/AttachmentsField';
+import { AdditionalInfoField } from '../additionalInfo/AdditionalInfoField';
 import type { CartAddress } from '@/features/cart/types/cart';
 import { createEmptyScheduleForm, createScheduleSchema } from '@/features/services/schemas/schedule.schema';
 import { useAddressStore } from '@/features/services/store/addressStore';
@@ -151,17 +152,23 @@ export default function ServiceForm() {
             <p>{formatAddress(selectedAddress, { terrain: t('address.terrain'), near: t('address.near'), apartment: t('address.apartment') })}</p>
           </div>
 
-          {/* Résidentiel : pièces jointes juste au-dessus du délai ; grand format (sans délai) : à la fin */}
+          {/* Résidentiel : pièces jointes et informations supplémentaires juste au-dessus du délai ; grand format (sans délai) : à la fin */}
           {requestType === 'residential' ? (
             <AddressServices
               key={selectedAddress.id}
               address={selectedAddress}
-              attachments={<AttachmentsField key={`attachments-${selectedAddress.id}`} address={selectedAddress} />}
+              attachments={
+                <>
+                  <AttachmentsField key={`attachments-${selectedAddress.id}`} address={selectedAddress} />
+                  <AdditionalInfoField key={`info-${selectedAddress.id}`} address={selectedAddress} />
+                </>
+              }
             />
           ) : (
             <>
               <LargeAddressServices key={selectedAddress.id} address={selectedAddress} />
               <AttachmentsField key={`attachments-${selectedAddress.id}`} address={selectedAddress} />
+              <AdditionalInfoField key={`info-${selectedAddress.id}`} address={selectedAddress} />
             </>
           )}
          </>)}

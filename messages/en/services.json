@@ -634,6 +634,11 @@
     "sentStatus": "Uploaded",
     "pendingHint": "Files marked “To upload” are not attached to the request yet, and will be lost if the page is reloaded."
   },
+  "additionalInfo": {
+    "title": "Additional information (optional)",
+    "hint": "Details for our team about this address: access, instructions, work details.",
+    "summary": "Additional information: {text}"
+  },
   "emails": {
     "memberClient": "This client has a member account",
     "guestClient": "This client is a guest",
@@ -658,6 +663,7 @@
         "specificDateUnknown": "Specific date"
       },
       "attachments": "ATTACHMENTS",
+      "additionalInfo": "ADDITIONAL INFORMATION",
       "attachmentsValidity": "Links valid for 30 days.",
       "unreadableClient": "Details unavailable: please contact us."
     }

@@ -20,6 +20,8 @@ export async function GET() {
         billingEmail: true,
         role: true,
         groupStatus: true,
+        password: true,
+        provider: true,
         group: { select: { billingMode: true } },
       },
     }),
@@ -39,5 +41,7 @@ export async function GET() {
     billingAddress: user?.billingAddress ?? null,
     billingEmail: user?.billingEmail ?? null,
     billingContext,
+    hasPassword: !!user?.password,
+    googleLinked: user?.provider === "google",
   });
 }

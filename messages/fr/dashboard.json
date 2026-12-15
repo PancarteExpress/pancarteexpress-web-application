@@ -88,6 +88,20 @@
       "payerForTeam": "Facultatif. Vous payez pour toute l'équipe : les factures de tous les membres sont envoyées au courriel ci-dessous. Si ce champ est vide, elles sont envoyées à {email}.",
       "billedToAdmin": "Vos demandes de service sont facturées à l'administrateur de votre équipe. Ces informations ne serviront que si vous quittez l'équipe ou si le mode de facturation change."
     },
+    "emailChange": {
+      "edit": "Modifier",
+      "newEmail": "Nouvelle adresse courriel",
+      "sendCode": "Envoyer le code",
+      "sending": "Envoi…",
+      "codeSent": "Code envoyé à {email}. Il est valide 15 minutes.",
+      "code": "Code reçu par courriel",
+      "resend": "Renvoyer le code",
+      "cancel": "Annuler",
+      "confirm": "Confirmer",
+      "confirming": "Confirmation…",
+      "googleWarning": "Votre compte ne sera plus relié à Google : vous vous connecterez avec votre courriel et un mot de passe que vous choisirez à l'étape suivante. Si votre nouvelle adresse est un compte Google, vous pourrez de nouveau utiliser « Se connecter avec Google ».",
+      "updated": "Adresse courriel modifiée."
+    },
     "profileInfo": "Informations du profil",
     "profileUpdated": "Profil mis à jour avec succès",
     "passwordUpdated": "Mot de passe mis à jour avec succès",

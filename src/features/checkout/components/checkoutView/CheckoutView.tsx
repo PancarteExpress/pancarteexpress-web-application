@@ -110,7 +110,6 @@ function CheckoutForm() {
       phone: '',
       companyName: '',
       billingAddress: '',
-      additionalInfo: '',
       deliveryMode: 'pickup',
       shippingAddress: null,
     },
@@ -123,7 +122,6 @@ function CheckoutForm() {
             phone: '', // connecté : le serveur prend le téléphone du compte
             companyName: '',
             billingAddress: '',
-            additionalInfo: '',
             deliveryMode: 'pickup',
             shippingAddress: null,
           }
@@ -214,7 +212,6 @@ function CheckoutForm() {
       errors.phone?.message ||
       errors.companyName?.message ||
       errors.billingAddress?.message ||
-      errors.additionalInfo?.message ||
       errors.shippingAddress?.message,
     ) ||
     cardError ||
@@ -398,17 +395,6 @@ function CheckoutForm() {
                 </div>
               </>
             )}
-
-            {/* Tous : informations supplémentaires pour la facturation */}
-            <div className={styles.formGroup}>
-              <label htmlFor="additionalInfo">{t('additionalInfo')}</label>
-              <textarea
-                id="additionalInfo"
-                rows={4}
-                maxLength={GUEST_INFO_LIMITS.additionalInfo}
-                {...register('additionalInfo')}
-              />
-            </div>
           </div>
 
           {requiresPayment && (

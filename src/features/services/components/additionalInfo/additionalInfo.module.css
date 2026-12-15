@@ -1,0 +1,8 @@
+.section {
+  margin: 0 0 1.5rem;
+  padding: 1rem;
+  border: 1px solid #d0d7e2;
+  border-radius: 10px;
+  background: #fff;
+  font-family: var(--font-text);
+}

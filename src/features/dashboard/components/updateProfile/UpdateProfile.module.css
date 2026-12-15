@@ -278,3 +278,101 @@
     font-size: .875rem;
     font-weight: 700;
 }
+
+/* ─── Changement de courriel ─── */
+
+.mainContainer .personalInfos .emailRow {
+    display: flex;
+    gap: 8px;
+}
+
+.mainContainer .personalInfos .emailRow input {
+    flex: 1;
+    min-width: 0;
+}
+
+.mainContainer .personalInfos .emailChange {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-top: 8px;
+    padding: 12px;
+    border: 1px solid #EEF4FB;
+    border-radius: 8px;
+    background: #FBFCFE;
+}
+
+.mainContainer .personalInfos .emailChange label {
+    margin-top: 6px;
+}
+
+.mainContainer .personalInfos .warning {
+    font-size: 12px;
+    color: #8A5300;
+    background: #FFF8E1;
+    border-radius: 8px;
+    padding: 8px 10px;
+}
+
+.mainContainer .personalInfos .notice {
+    font-size: 12px;
+    color: #1B5E20;
+    margin-top: 6px;
+}
+
+.mainContainer .personalInfos .stepActions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.mainContainer .personalInfos .primaryButton,
+.mainContainer .personalInfos .secondaryButton {
+    all: unset;
+    border-radius: 8px;
+    padding: 9px 16px;
+    font-family: var(--font-title), sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    text-align: center;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background .15s;
+}
+
+.mainContainer .personalInfos .primaryButton {
+    background: #0E4D9A;
+    color: #fff;
+}
+
+.mainContainer .personalInfos .primaryButton:hover { background: #092E5B; }
+
+.mainContainer .personalInfos .primaryButton:disabled {
+    background: #C5D8EF;
+    cursor: not-allowed;
+}
+
+.mainContainer .personalInfos .secondaryButton {
+    border: 1px solid #C5D8EF;
+    background: #fff;
+    color: #0E4D9A;
+}
+
+.mainContainer .personalInfos .secondaryButton:hover { background: #E8F1FB; }
+
+.mainContainer .personalInfos .linkButton {
+    all: unset;
+    align-self: flex-start;
+    font-size: 11px;
+    color: #0E4D9A;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+.mainContainer .personalInfos .primaryButton:focus-visible,
+.mainContainer .personalInfos .secondaryButton:focus-visible,
+.mainContainer .personalInfos .linkButton:focus-visible {
+    outline: 2px solid #0E4D9A;
+    outline-offset: 2px;
+}

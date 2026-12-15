@@ -36,6 +36,7 @@ const addressSelect = {
   city: true,
   delay: true,
   requestedDate: true,
+  additionalInfo: true,
   internalEmailSentAt: true,
   clientEmailSentAt: true,
   services: { orderBy: { id: 'asc' }, select: { type: true, details: true } },
@@ -180,6 +181,10 @@ export function buildServiceAddressEmail(a: EmailAddress, audience: EmailAudienc
     lines: describeServiceDetailsText(s.type, s.details, t, locale, { marked: true }) ?? [unreadable],
   }));
 
+  // Précisions du client pour ce numéro PE : dans les deux courriels, une ligne par ligne saisie
+  const infoLines = (a.additionalInfo ?? '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  const infoTitle = t(`${K}.additionalInfo`);
+
   // Liens signés : ouverts sans connexion pendant 30 jours (le client en est averti)
   const files = a.attachments.length > 0 ? attachmentEmailLines(t(`${K}.attachments`), 1, [{ files: a.attachments }]) : null;
   const validity = audience === 'client' ? ['', t(`${K}.attachmentsValidity`)] : [];
@@ -187,19 +192,25 @@ export function buildServiceAddressEmail(a: EmailAddress, audience: EmailAudienc
   // Interne : facturation à la fin (le reçu de la commande n'est pas toujours envoyé)
   const billing = audience === 'internal' ? billingLines(order) : [];
 
+  // Interne : nom du client en tête, pour repérer la demande dans la boîte de réception
+  const client = `${order.firstName} ${order.lastName}`.trim();
+  const prefix = audience === 'internal' && client ? `${client} - ` : '';
+
   return {
-    subject: `[${number}] ${types} — ${shortAddress(a, t)}`,
-    title: `${number} — ${types}`,
+    subject: `${prefix}[${number}] ${types} — ${shortAddress(a, t)}`,
+    title: `${prefix}${number} — ${types}`,
     locale,
     sections: [
       ...sections,
       ...serviceSections.map((s) => [s.title, ...s.lines.map(stripMarks)]),
+      ...(infoLines.length > 0 ? [[infoTitle, ...infoLines]] : []),
       ...(files ? [[...files.text, ...validity]] : []),
       ...(billing.length > 0 ? [['FACTURATION', ...billing]] : []),
     ],
     htmlSections: [
       ...sections,
       ...serviceSections.map((s): EmailLine[] => [{ kind: 'heading', level: 1, text: s.title }, ...s.lines.map(toEmailLine)]),
+      ...(infoLines.length > 0 ? [[{ kind: 'heading', level: 1, text: infoTitle } as EmailLine, ...infoLines]] : []),
       ...(files ? [[...files.html, ...validity]] : []),
       ...(billing.length > 0 ? [[{ kind: 'heading', level: 1, text: 'FACTURATION' } as EmailLine, ...billing]] : []),
     ],

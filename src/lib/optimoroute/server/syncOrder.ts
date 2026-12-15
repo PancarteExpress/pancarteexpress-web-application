@@ -42,7 +42,7 @@ async function syncAddresses(addressIds?: string[], orderId?: string): Promise<v
     },
     select: {
       createdAt: true,
-      // Nom du compte dans les notes (comme l'aperçu) ; null pour un invité
+      // Nom du compte dans les notes (comme l'aperçu) ; null pour un invité (nom de la commande à la place)
       user: { select: { firstName: true, lastName: true } },
       firstName: true,
       lastName: true,
@@ -68,6 +68,7 @@ async function syncAddresses(addressIds?: string[], orderId?: string): Promise<v
               city: true,
               delay: true,
               requestedDate: true,
+              additionalInfo: true,
               optimoSyncStatus: true,
               // Fichiers joints : **VOIR PHOTO**
               _count: { select: { attachments: true } },
@@ -85,7 +86,8 @@ async function syncAddresses(addressIds?: string[], orderId?: string): Promise<v
       .filter(({ address }) => address.services.length > 0 && address.optimoSyncStatus !== 'SYNCED')
       .filter(({ address }) => !addressIds || addressIds.includes(address.id))
       .map(async ({ address, orderNo }) => {
-        const accountName = getFullName(order.user) || null;
+        // Invité (ou compte supprimé depuis) : le nom saisi à la commande, celui de « Client : » dans le courriel
+        const accountName = getFullName(order.user) || getFullName(order) || null;
         const noteServices = address.services.map((s) => toNoteService(s.type, s.details));
 
         const mainPayload = buildOptimoPayload({
@@ -99,6 +101,7 @@ async function syncAddresses(addressIds?: string[], orderId?: string): Promise<v
           services: noteServices,
           accountName,
           hasAttachments: address._count.attachments > 0,
+          additionalInfo: address.additionalInfo,
           customer: order,
         });
  

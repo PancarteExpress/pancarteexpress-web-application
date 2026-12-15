@@ -36,6 +36,7 @@ const address = (
   city: 'Montréal',
   delay: 'urgent12h' as const,
   requestedDate: null,
+  additionalInfo: null as string | null,
   internalEmailSentAt: null as Date | null,
   clientEmailSentAt: null as Date | null,
   attachments: [] as { id: string; fileName: string }[],
@@ -64,10 +65,11 @@ describe('courriel interne par numéro PE', () => {
   });
 
   it('détaille chaque service de l’adresse', () => {
-    const { subject, sections } = buildServiceAddressEmail(address(11111));
+    const { subject, title, sections } = buildServiceAddressEmail(address(11111));
     const text = textOf(sections);
 
-    expect(subject).toBe('[PE-11111] Installation, Retrait — 200 Boulevard Lebeau, Montréal');
+    expect(subject).toBe('Ana Roy - [PE-11111] Installation, Retrait — 200 Boulevard Lebeau, Montréal');
+    expect(title).toBe('Ana Roy - PE-11111 — Installation, Retrait');
     expect(text).toContain('Commande n° 1042');
     expect(text).toContain('Adresse : 200 Boulevard Lebeau, Montréal H4N 1R4');
     expect(text).toContain('Délai : Urgence 12 h');
@@ -117,6 +119,11 @@ describe('courriel interne par numéro PE', () => {
 
     const text = sections[sections.length - 2];
     expect(text.slice(0, 3)).toEqual(['PIÈCES JOINTES :', '', '• DSC01752.JPG :']);
+  });
+
+  it('informations supplémentaires : section après les services, une ligne par ligne saisie', () => {
+    const { sections } = buildServiceAddressEmail({ ...address(11111), additionalInfo: 'Clé chez le voisin\n\nSonner deux fois' });
+    expect(sections).toContainEqual(['INFORMATIONS SUPPLÉMENTAIRES', 'Clé chez le voisin', 'Sonner deux fois']);
   });
 
   it('signale des détails illisibles au lieu de les masquer', () => {
@@ -174,10 +181,11 @@ describe('courriel interne par numéro PE', () => {
 
 describe('courriel client par numéro PE', () => {
   it('mêmes détails, sans le bloc de coordonnées du client', () => {
-    const { subject, sections } = buildServiceAddressEmail(address(11111), 'client');
+    const { subject, title, sections } = buildServiceAddressEmail(address(11111), 'client');
     const text = textOf(sections);
 
     expect(subject).toBe('[PE-11111] Installation, Retrait — 200 Boulevard Lebeau, Montréal');
+    expect(title).toBe('PE-11111 — Installation, Retrait');
     expect(text).toContain('Commande n° 1042');
     expect(text).toContain('Adresse : 200 Boulevard Lebeau, Montréal H4N 1R4');
     expect(text).toContain('    Nom affiché : Ana Roy');

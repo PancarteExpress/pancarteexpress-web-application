@@ -62,6 +62,12 @@ export function ServicesSummary({
             </p>
           )}
 
+          {address.additionalInfo?.trim() && (
+            <p className={styles.muted}>
+              {t('additionalInfo.summary', { text: address.additionalInfo.trim() })}
+            </p>
+          )}
+
           <ul className={styles.services}>
             {address.services.map((service) => (
               <ServiceItem

@@ -99,7 +99,6 @@ export async function createOrder(payload: CheckoutPayload, user: CheckoutUser |
         // Facturation figée à la commande : invité → formulaire ; membre → compte du payeur (admin si facturé à l'équipe)
         companyName: account ? account.companyName : payload.contact.companyName || null,
         billingAddress: account ? account.billingAddress : payload.contact.billingAddress || null,
-        additionalInfo: payload.contact.additionalInfo || null,
         deliveryMode: payload.fulfillment?.method ?? null,
         deliveryStreet: shipping?.street ?? null,
         deliveryCity: shipping?.city ?? null,
@@ -197,6 +196,7 @@ const toServiceRequestCreate = (item: ServiceRequestItem): Prisma.ServiceRequest
         address.schedule?.delay === 'specificDate' && address.schedule.date
           ? new Date(`${address.schedule.date}T00:00:00Z`)
           : null,
+      additionalInfo: address.additionalInfo || null,
       ...(address.type === 'address'
         ? {
             streetNumber: address.streetNumber,

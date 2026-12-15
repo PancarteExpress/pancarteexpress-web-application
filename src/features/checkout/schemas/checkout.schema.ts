@@ -19,7 +19,6 @@ export const checkoutSchema = z
         // Invités : l'adresse de facturation est exigée au moment de l'envoi
         companyName: z.string().trim().max(GUEST_INFO_LIMITS.companyName, 'tooLong'),
         billingAddress: z.string().trim().max(GUEST_INFO_LIMITS.billingAddress, 'tooLong'),
-        additionalInfo: z.string().trim().max(GUEST_INFO_LIMITS.additionalInfo, 'tooLong'),
         deliveryMode: z.enum(['pickup', 'delivery']),
         shippingAddress: shippingAddressSchema.nullable(),
     })

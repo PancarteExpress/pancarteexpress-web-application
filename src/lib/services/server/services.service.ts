@@ -18,6 +18,7 @@ const adminAddressSelect = {
   postalCode: true,
   delay: true,
   requestedDate: true,
+  additionalInfo: true,
   attachments: { select: { id: true, fileName: true }, orderBy: { createdAt: "asc" } },
   services: { select: { id: true, type: true, status: true, details: true } },
 } satisfies Prisma.ServiceAddressSelect;
@@ -61,6 +62,7 @@ export interface AdminOrderAddress {
   delay: string;
   /** Pièces jointes, ouvertes par /api/attachments/[id] */
   attachments: { id: string; fileName: string }[];
+  additionalInfo: string | null;
   services: AdminOrderService[];
 }
 
@@ -124,6 +126,7 @@ export async function listServicesForAdmin(): Promise<AdminOrder[]> {
           description: a.kind === "terrain" ? a.description : null,
           delay: formatServiceDelay(a.delay, a.requestedDate),
           attachments: a.attachments,
+          additionalInfo: a.additionalInfo,
           services: a.services,
         })),
       ),

@@ -82,6 +82,7 @@ interface AddressStore {
   setAddressSchedule: (addressId: string, schedule: ScheduleFormValues) => void;
   addAttachment: (addressId: string, attachment: AttachmentInfo) => void;
   removeAttachment: (addressId: string, pathname: string) => void;
+  setAdditionalInfo: (addressId: string, text: string) => void;
   /** Fichiers en attente d'envoi, par adresse (non sauvegardés : perdus au rechargement) */
   pendingFiles: Record<string, PendingFile[]>;
   addPendingFiles: (addressId: string, files: PendingFile[]) => void;
@@ -203,6 +204,7 @@ export const useAddressStore = create<AddressStore>()(
               // Demande résidentielle envoyée au panier : la prochaine repart de « Standard 24 h »
               scheduleDraft: requestType === 'residential' ? undefined : a.scheduleDraft,
               attachments: undefined,
+              additionalInfo: undefined,
             }))
             // Adresse sans rien de l'autre type de demande : retirée, l'utilisateur la ressaisira
             .filter((a) => a.services.length > 0 || Object.keys(drafts[a.id] ?? {}).length > 0);
@@ -252,6 +254,11 @@ export const useAddressStore = create<AddressStore>()(
               ? { ...a, attachments: (a.attachments ?? []).filter((f) => f.pathname !== pathname) }
               : a,
           ),
+        })),
+
+      setAdditionalInfo: (addressId, text) =>
+        set((state) => ({
+          addresses: state.addresses.map((a) => (a.id === addressId ? { ...a, additionalInfo: text } : a)),
         })),
 
       saveService: (addressId, service) => {

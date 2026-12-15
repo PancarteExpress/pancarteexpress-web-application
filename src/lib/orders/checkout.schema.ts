@@ -1,7 +1,7 @@
 import * as z from 'zod';
 
 import { GUEST_INFO_LIMITS } from './guestInfo';
-import { MAX_QUANTITY, REQUEST_TYPES, SERVICE_DELAYS } from '@/lib/orders/constants';
+import { MAX_ADDITIONAL_INFO, MAX_QUANTITY, REQUEST_TYPES, SERVICE_DELAYS } from '@/lib/orders/constants';
 import { SERVICE_TYPES } from '@/lib/pricing/constants';
 import { isSelectableSpecificDate } from '@/features/services/utils/holidays';
 import { LARGE_FORMAT_SERVICES } from '@/features/services/constants/largeFormat';
@@ -54,7 +54,6 @@ export const checkoutContactSchema = z.object({
   // Invités : l'adresse de facturation est exigée par la route
   companyName: optionalText(GUEST_INFO_LIMITS.companyName),
   billingAddress: optionalText(GUEST_INFO_LIMITS.billingAddress),
-  additionalInfo: optionalText(GUEST_INFO_LIMITS.additionalInfo),
 });
 
 export const shippingAddressSchema = z.object({
@@ -124,6 +123,7 @@ const streetAddressSchema = z.object({
   /** Délai de l'adresse : obligatoire en résidentiel, null en grand format */
   schedule: scheduleSchema.nullable(),
   attachments: attachmentsSchema,
+  additionalInfo: optionalText(MAX_ADDITIONAL_INFO),
   services: servicesSchema,
 });
 
@@ -135,6 +135,7 @@ const terrainAddressSchema = z.object({
   /** Délai de l'adresse : obligatoire en résidentiel, null en grand format */
   schedule: scheduleSchema.nullable(),
   attachments: attachmentsSchema,
+  additionalInfo: optionalText(MAX_ADDITIONAL_INFO),
   services: servicesSchema,
 });
 

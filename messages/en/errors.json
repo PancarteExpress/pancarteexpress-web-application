@@ -7,6 +7,8 @@
   "noPassword": "This account has no password (Google sign-in).",
   "currentPasswordIncorrect": "The current password is incorrect.",
   "emailChangeNotAllowed": "Changing your email address is not allowed.",
+  "sameEmail": "This is already your current email address.",
+  "passwordRequired": "Choose a password: you will use it to sign in from now on.",
   "invalidCode": "Invalid or expired code.",
   "tooManyAttempts": "Too many attempts. Please request a new code.",
   "tooManyRequests": "Too many requests in a short time. Please try again in a few minutes.",

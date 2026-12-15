@@ -199,9 +199,23 @@ const PASSWORDS_MISMATCH = { message: "passwordsMismatch", path: ["confirmPasswo
 
 export const resetPasswordSchema = newPasswordFields.refine(passwordsMatch, PASSWORDS_MISMATCH);
 // API : le formulaire, plus le courriel et le code vérifiés à l'étape précédente
-export const resetPasswordRequestSchema = newPasswordFields
-  .extend({ email: emailSchema, code: codeSchema })
-  .refine(passwordsMatch, PASSWORDS_MISMATCH);
+export const resetPasswordRequestSchema = newPasswordFields.extend({ email: emailSchema, code: codeSchema }).refine(passwordsMatch, PASSWORDS_MISMATCH);
+
+// Changement de courriel : le code est envoyé à la nouvelle adresse.
+// Étape 1 : mot de passe actuel exigé par le serveur si le compte en a un (absent pour un compte Google).
+export const requestEmailChangeSchema = z.object({
+  newEmail: emailSchema,
+  currentPassword: z.string().min(1, "currentPasswordRequired").optional(),
+});
+
+// Étape 2 : nouveau mot de passe exigé par le serveur si le compte n'en a pas
+// (compte Google, délié de Google à cette étape).
+export const confirmEmailChangeSchema = z.object({
+  newEmail: emailSchema,
+  code: codeSchema,
+  password: passwordSchema.optional(),
+  confirmPassword: z.string().optional(),
+}).refine((d) => d.password === undefined || d.password === d.confirmPassword, PASSWORDS_MISMATCH);
 
 export type RegisterInput = z.infer<typeof registerSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;
@@ -210,3 +224,5 @@ export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;
 export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
 export type UpdateProfileInput = z.infer<typeof updateProfileSchema>;
 export type UpdatePasswordInput = z.infer<typeof updatePasswordSchema>;
+export type RequestEmailChangeInput = z.infer<typeof requestEmailChangeSchema>;
+export type ConfirmEmailChangeInput = z.infer<typeof confirmEmailChangeSchema>;

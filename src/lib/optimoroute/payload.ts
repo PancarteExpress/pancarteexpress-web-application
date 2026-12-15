@@ -28,10 +28,11 @@ export type OptimoPayloadInput = {
   address: OptimoAddressInput;
   /** Services de l'adresse avec leurs détails (type seul si illisibles) */
   services: NoteService[];
-  /** Prénom et nom du compte ; null pour un invité */
+  /** Prénom et nom du compte, ou de la commande pour un invité */
   accountName: string | null;
   /** Fichiers joints à l'adresse : **VOIR PHOTO** */
   hasAttachments: boolean;
+  additionalInfo?: string | null;
   customer: OptimoCustomer;
 };
  
@@ -94,6 +95,7 @@ export function buildOptimoPayload(input: OptimoPayloadInput): OptimoOrderPayloa
   // Même texte que l'aperçu du formulaire (mêmes arguments)
   const notes = buildAddressNotes(input.services, input.accountName, {
     terrain: input.address.kind === 'terrain' ? input.address.description : null,
+    additionalInfo: input.additionalInfo ?? null,
     hasAttachments: input.hasAttachments,
   });
 

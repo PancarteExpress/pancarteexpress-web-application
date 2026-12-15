@@ -17,6 +17,14 @@ describe('buildServiceNotes', () => {
 });
 
 describe('buildAddressNotes — pièces jointes', () => {
+  it('informations supplémentaires : [texte] sur une ligne, après **TERRAIN** et avant **VOIR PHOTO**', () => {
+    expect(buildAddressNotes(
+      [{ type: 'removal' }],
+      null,
+      { terrain: 'Lot 12', additionalInfo: '  Clé chez\n le voisin ', hasAttachments: true },
+    )).toBe('RECUP **TERRAIN** [Lot 12] [Clé chez le voisin] **VOIR PHOTO**');
+  });
+  
   it('**VOIR PHOTO** à la toute fin quand des fichiers sont joints', () => {
     expect(buildAddressNotes([{ type: 'installation' }, { type: 'removal' }], null, { hasAttachments: true }))
       .toBe('INSTALLATION + RECUP **VOIR PHOTO**');

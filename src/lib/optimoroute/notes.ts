@@ -78,9 +78,14 @@ export function buildAddressNotes(
   accountName: string | null,
   /**
    * terrain : description d'une adresse de type terrain, ajoutée à la fin : **TERRAIN** [description]
+   * * additionalInfo : informations supplémentaires du client, entre crochets, juste avant **VOIR PHOTO**
    * hasAttachments : fichiers joints à l'adresse, **VOIR PHOTO** à la toute fin
    */
-  { terrain = null, hasAttachments = false }: { terrain?: string | null; hasAttachments?: boolean } = {},
+  {
+    terrain = null,
+    additionalInfo = null,
+    hasAttachments = false,
+  }: { terrain?: string | null; additionalInfo?: string | null; hasAttachments?: boolean } = {},
 ): string {
   let account = accountName;
   const notes = SERVICE_NOTE_ORDER.flatMap((type) => {
@@ -114,8 +119,16 @@ export function buildAddressNotes(
     return [SERVICE_NOTE_LABELS[type]];
   }).join(' + ');
   if (!notes) return notes;
-  const description = terrain?.replace(/\s*\n\s*/g, ' ').trim();
-  return [notes, description ? `**TERRAIN** [${description}]` : '', hasAttachments ? '**VOIR PHOTO**' : '']
-    .filter(Boolean)
-    .join(' ');
+  // Texte libre sur une seule ligne : OptimoRoute affiche mal les retours à la ligne
+  const oneLine = (text: string | null) => text?.replace(/\s*\n\s*/g, ' ').trim();
+  const description = oneLine(terrain);
+  const info = oneLine(additionalInfo);
+  return [
+    notes,
+    description ? `**TERRAIN** [${description}]` : '',
+    info ? `[${info}]` : '',
+    hasAttachments ? '**VOIR PHOTO**' : '',
+  ]
+  .filter(Boolean)
+  .join(' ');
 }

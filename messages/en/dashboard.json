@@ -88,6 +88,20 @@
       "payerForTeam": "Optional. <br /> You pay for the whole team: invoices for all members are sent to the email below. If left blank, they are sent to {email}.",
       "billedToAdmin": "Your service requests are billed to your team administrator. This information will only be used if you leave the team or if the billing method changes."
     },
+    "emailChange": {
+      "edit": "Edit",
+      "newEmail": "New email address",
+      "sendCode": "Send code",
+      "sending": "Sending…",
+      "codeSent": "Code sent to {email}. It is valid for 15 minutes.",
+      "code": "Code received by email",
+      "resend": "Resend code",
+      "cancel": "Cancel",
+      "confirm": "Confirm",
+      "confirming": "Confirming…",
+      "googleWarning": "Your account will no longer be linked to Google: you will sign in with your email and a password you choose in the next step. If your new address is a Google account, you can use \"Sign in with Google\" again.",
+      "updated": "Email address updated."
+    },
     "profileInfo": "Profile Information",
     "profileUpdated": "Profile updated successfully",
     "passwordUpdated": "Password updated successfully",

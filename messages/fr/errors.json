@@ -7,6 +7,8 @@
   "noPassword": "Ce compte n'a pas de mot de passe (connexion avec Google).",
   "currentPasswordIncorrect": "Le mot de passe actuel est incorrect.",
   "emailChangeNotAllowed": "Le changement d'adresse courriel n'est pas permis.",
+  "sameEmail": "C'est déjà votre adresse courriel actuelle.",
+  "passwordRequired": "Choisissez un mot de passe : vous l'utiliserez désormais pour vous connecter.",
   "invalidCode": "Code invalide ou expiré.",
   "tooManyAttempts": "Trop de tentatives. Demandez un nouveau code.",
   "tooManyRequests": "Trop de demandes en peu de temps. Veuillez réessayer dans quelques minutes.",

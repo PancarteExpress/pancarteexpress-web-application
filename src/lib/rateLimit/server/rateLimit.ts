@@ -3,7 +3,7 @@ import { headers } from 'next/headers';
 import { createHash } from 'node:crypto';
 import { prisma } from '@/lib/prisma';
 
-export type RateLimitAction = 'contact' | 'register' | 'forgotPassword' | 'login' | 'orderLookup' | 'attachmentUpload' | 'memberSearch';
+export type RateLimitAction = 'contact' | 'register' | 'forgotPassword' | 'login' | 'orderLookup' | 'attachmentUpload' | 'memberSearch' | 'emailChange';
 
 interface Limit {
   max: number;

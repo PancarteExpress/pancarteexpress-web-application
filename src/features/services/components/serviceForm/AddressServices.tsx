@@ -218,6 +218,7 @@ export function AddressServices({ address, attachments }: {
               // Fichiers envoyés ou en attente d'envoi
               {
                 terrain: address.type === 'terrain' ? address.description : null,
+                additionalInfo: address.additionalInfo ?? null,
                 hasAttachments: (address.attachments?.length ?? 0) > 0 || previewPendingFiles > 0,
               },
             )}

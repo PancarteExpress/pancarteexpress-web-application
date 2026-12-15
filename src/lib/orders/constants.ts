@@ -7,6 +7,7 @@ import type { OrderStatus, Prisma, RequestType, ServiceDelay } from '@prisma/cli
 export const CARD_PAYMENTS_ENABLED = false;
 
 export const MAX_QUANTITY = 99;
+export const MAX_ADDITIONAL_INFO = 500;
 export const REQUEST_TYPES = ['residential', 'commercial'] as const satisfies readonly RequestType[];
 export const SERVICE_DELAYS = ['standard24h', 'urgent12h', 'sameDay', 'specificDate'] as const satisfies readonly ServiceDelay[];
 
