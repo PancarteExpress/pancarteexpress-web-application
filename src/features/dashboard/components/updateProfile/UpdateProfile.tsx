@@ -272,7 +272,7 @@ export default function UpdateProfile({ sessionUser, onClose }: UpdateProfilePro
             <div className={styles.formGroup}>
               <div className={styles.inputs}>
                 <label className="block text-sm font-medium">{t("firstName")}</label>
-                <input {...registerProfile("firstName")} type="text" className="w-full px-3 py-2 border rounded" />
+                <input {...registerProfile("firstName")} type="text" autoComplete="off" className="w-full px-3 py-2 border rounded" />
                 {profileErrors.firstName && (
                   <span className="text-red-500 text-sm">{tv(profileErrors.firstName.message)}</span>
                 )}
@@ -299,7 +299,7 @@ export default function UpdateProfile({ sessionUser, onClose }: UpdateProfilePro
                   })}
                   type="tel"
                   inputMode="tel"
-                  autoComplete="tel"
+                  autoComplete="off"
                   className="w-full px-3 py-2 border rounded"
                 />
                 {profileErrors.phoneNumber && (
@@ -323,7 +323,7 @@ export default function UpdateProfile({ sessionUser, onClose }: UpdateProfilePro
                   id="username"
                   {...registerProfile("username")}
                   type="text"
-                  autoComplete="username"
+                  autoComplete="off"
                   autoCapitalize="none"
                   spellCheck={false}
                 />
@@ -367,13 +367,11 @@ export default function UpdateProfile({ sessionUser, onClose }: UpdateProfilePro
               </div>
             </div>
 
-            <div className={styles.inputs}>
-              <EmailChange
-                currentEmail={sessionUser?.email ?? ""}
-                account={emailAccount}
-                onChanged={onEmailChanged}
-              />
-            </div>
+            <EmailChange
+              currentEmail={sessionUser?.email ?? ""}
+              account={emailAccount}
+              onChanged={onEmailChanged}
+            />
 
             <div className={styles.inputs}>
                 <label id="languageLabel">{t("language")}</label>
@@ -411,7 +409,7 @@ export default function UpdateProfile({ sessionUser, onClose }: UpdateProfilePro
                 id="billingEmail"
                 {...registerProfile("billingEmail")}
                 type="email"
-                autoComplete="email"
+                autoComplete="off"
                 placeholder={sessionUser?.email ?? ""}
                 aria-invalid={!!profileErrors.billingEmail}
                 aria-describedby="billingEmailHint"
@@ -472,7 +470,7 @@ export default function UpdateProfile({ sessionUser, onClose }: UpdateProfilePro
             <div className={styles.formGroup}>
               <div className={styles.inputs}>
                 <label className="block text-sm font-medium">{t("currentPassword")}</label>
-                <input {...registerPassword("currentPassword")} type="password" autoComplete="current-password" className="w-full px-3 py-2 border rounded" />
+                <input {...registerPassword("currentPassword")} type="password" autoComplete="new-password" className="w-full px-3 py-2 border rounded" />
                 {passwordErrors.currentPassword && (
                   <span className="text-red-500 text-sm">{tv(passwordErrors.currentPassword.message)}</span>
                 )}

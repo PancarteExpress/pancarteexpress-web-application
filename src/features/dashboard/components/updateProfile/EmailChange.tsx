@@ -168,7 +168,7 @@ export default function EmailChange({ currentEmail, account, onChanged }: EmailC
           <input
             id="newEmail"
             type="email"
-            autoComplete="email"
+            autoComplete="off"
             autoCapitalize="none"
             spellCheck={false}
             aria-invalid={!!requestErrors.newEmail}
@@ -185,7 +185,7 @@ export default function EmailChange({ currentEmail, account, onChanged }: EmailC
               <input
                 id="emailChangePassword"
                 type="password"
-                autoComplete="current-password"
+                autoComplete="new-password"
                 aria-invalid={!!requestErrors.currentPassword}
                 {...requestForm.register("currentPassword")}
               />
@@ -200,7 +200,7 @@ export default function EmailChange({ currentEmail, account, onChanged }: EmailC
               <input
                 id="emailCode"
                 inputMode="numeric"
-                autoComplete="one-time-code"
+                autoComplete="off"
                 maxLength={6}
                 aria-invalid={!!confirmErrors.code}
                 {...confirmForm.register("code")}
