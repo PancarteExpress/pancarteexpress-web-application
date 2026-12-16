@@ -242,10 +242,6 @@ export function SuperAdminDashboard({ users, groups, services }: SuperAdminDashb
         {/* ─── Gemini bot ─── */}
         {activeSection === 'gemini' && (
         <>
-        <div className={styles.topbar}>
-            <p className={styles.pageTitle}>Test — vérification des photos</p>
-            <p className={styles.pageSub}>Tâches terminées dans OptimoRoute, avec leurs photos (temporaire)</p>
-        </div>
  
         <div className={styles.tableCard}>
             <VerificationTestView />

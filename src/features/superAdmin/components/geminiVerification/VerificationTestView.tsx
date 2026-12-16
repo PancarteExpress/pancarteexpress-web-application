@@ -109,10 +109,6 @@ export function VerificationTestView() {
   return (
     <main className={styles.page}>
       <h1 className={styles.title}>Test — vérification des photos</h1>
-      <p className={styles.muted}>
-        Page temporaire. Lit les tâches terminées dans OptimoRoute (lecture seule). En local et sur la Preview,
-        seules les tâches <code>TEST-PE-…</code> apparaissent.
-      </p>
 
       <div className={styles.toolbar}>
         <button type="button" className={styles.button} onClick={poll} disabled={isPending}>
