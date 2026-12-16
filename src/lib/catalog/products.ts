@@ -78,7 +78,7 @@ const PRODUCT_LIST = [
   { slug: 'ancrage-metal-poteau-colonial', categories: ['anchors'], price: 2400, image: '/shop/anchors/anchors2.jpg', isActive: true },
   { slug: 'ancrage-poteau-aluminium-engel-volkers', categories: ['anchors'], price: 3500, image: '/shop/anchors/anchors4.jpg', isActive: true },
   { slug: 'ensemble-poteau-plastique-36-ancrage', categories: ['poles', 'anchors'], price: 6000, image: '/shop/poles/poles1.jpg', isActive: true },
-  //{ slug: 'ensemble-poteau-plastique-48-ancrage', categories: ['poles', 'anchors'], price: 6500, image: '/shop/poles/poles2.jpg', isActive: true },
+  { slug: 'ensemble-poteau-plastique-48-ancrage', categories: ['poles', 'anchors'], price: 6500, image: '/shop/poles/poles2.jpg', isActive: false },
   { slug: 'manchon-poteau-signalisation', categories: ['anchors', 'hardware'], price: 4500, image: '/shop/anchors/anchors7-1.jpg', gallery: ['/shop/anchors/anchors7-2.jpg'], isActive: true },
   { slug: 'tige-vissable-framd', categories: ['anchors'], price: 2500, image: '/shop/anchors/anchors8-1.jpg', gallery: ['/shop/anchors/anchors8-2.jpg', '/shop/anchors/anchors8-3.jpg'], isActive: true },
   { slug: 'tige-ancrage-framd', categories: ['anchors'], price: 1600, image: '/shop/anchors/anchors9-1.jpg', gallery: ['/shop/anchors/anchors9-2.jpg', '/shop/anchors/anchors9-3.jpg'],options: [{ key: 'pack', values: ['1', '6', '12'] }], 
@@ -90,7 +90,7 @@ const PRODUCT_LIST = [
 
   // Poteaux
   { slug: 'poteau-plastique-36-vis-nylon', categories: ['poles'], price: 3600, image: '/shop/poles/poles3.jpg', isActive: true },
-  //{ slug: 'poteau-plastique-48-vis-nylon', categories: ['poles'], price: 4100, image: '/shop/poles/poles4.jpg', isActive: true },
+  { slug: 'poteau-plastique-48-vis-nylon', categories: ['poles'], price: 4100, image: '/shop/poles/poles4.jpg', isActive: false },
   { slug: 'poteau-potence-colonial-ancrage', categories: ['poles'], price: 12500, image: '/shop/poles/poles5.jpg', options: [{ key: 'color', values: ['white', 'black'] }],
     variants: [
       { id: 'poteau-potence-colonial-ancrage-white', selection: { color: 'white' }, price: 12500 },
