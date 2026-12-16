@@ -10,6 +10,8 @@ import { FaUser } from "react-icons/fa";
 import { FaUserGroup } from "react-icons/fa6";
 import { GiSandsOfTime } from "react-icons/gi";
 import { IoConstructSharp } from "react-icons/io5";
+import { FaRobot } from "react-icons/fa6";
+
 import type { GroupStatus } from "@prisma/client";
 import { FilterSelect } from "./FilterSelect";
 import { ADMIN_LIST_ROLES, GROUP_STATUSES, type AdminListRole } from "../../constants/labels";
@@ -19,6 +21,7 @@ import { normalize } from "@/shared/utils/normalize";
 import type { AdminOrder  } from "@/lib/services/server/services.service";
 import { ServicesTable } from "../servicesTable/ServicesTable";
 import { formatAddressNumber } from "@/lib/services/addressNumber";
+import { VerificationTestView } from "../geminiVerification/VerificationTestView";
 
 interface SuperAdminDashboardProps {
   users: AdminUserRow[];
@@ -28,7 +31,7 @@ interface SuperAdminDashboardProps {
 
 export function SuperAdminDashboard({ users, groups, services }: SuperAdminDashboardProps) {
     const t = useTranslations("superAdmin");
-    const [activeSection, setActiveSection] = useState<'users' | 'teams' | 'services'>('users');
+    const [activeSection, setActiveSection] = useState<'users' | 'teams' | 'services' | 'gemini'>('users');
     const roleLabels: Record<AdminListRole, string> = { user: t("roles.user"), groupAdmin: t("roles.groupAdmin") };
     const groupStatusLabels: Record<GroupStatus, string> = {
         SOLO: t("groupStatuses.SOLO"),
@@ -96,6 +99,11 @@ export function SuperAdminDashboard({ users, groups, services }: SuperAdminDashb
             <div className={`${styles.navItem} ${activeSection === 'services' ? styles.active : ''}`}
                 onClick={() => setActiveSection('services')}>
                 <IoConstructSharp size={20} style={{color : '#D8E8F8'}} /> {t("nav.services")}
+            </div>
+            
+            <div className={`${styles.navItem} ${activeSection === 'gemini' ? styles.active : ''}`}
+                onClick={() => setActiveSection('gemini')}>
+                <FaRobot size={20} style={{color : '#D8E8F8'}} /> test
             </div>
         </nav>
       </div>
@@ -227,6 +235,20 @@ export function SuperAdminDashboard({ users, groups, services }: SuperAdminDashb
             ) : (
                 <ServicesTable orders={filteredServices} />
             )}
+        </div>
+        </>
+        )}
+        
+        {/* ─── Gemini bot ─── */}
+        {activeSection === 'gemini' && (
+        <>
+        <div className={styles.topbar}>
+            <p className={styles.pageTitle}>Test — vérification des photos</p>
+            <p className={styles.pageSub}>Tâches terminées dans OptimoRoute, avec leurs photos (temporaire)</p>
+        </div>
+ 
+        <div className={styles.tableCard}>
+            <VerificationTestView />
         </div>
         </>
         )}
