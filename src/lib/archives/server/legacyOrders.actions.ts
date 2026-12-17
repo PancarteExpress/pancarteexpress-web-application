@@ -10,7 +10,7 @@ import {
   type LegacyOrderSummary,
   type SendLegacyOrdersInput,
 } from "../legacyOrder.schema";
-import { getLegacyOrder, getLegacyOrders, searchLegacyOrders } from "./legacyOrders.service";
+import { getLegacyOrder, getLegacyOrders, markLegacyOrdersSent, searchLegacyOrders } from "./legacyOrders.service";
 import { sendLegacyOrdersEmail } from "./legacyOrders.email";
 
 export type SearchLegacyOrdersResult =
@@ -19,7 +19,7 @@ export type SearchLegacyOrdersResult =
 
 export type GetLegacyOrderResult = { ok: true; order: LegacyOrderDetail } | { ok: false; error: string };
 
-export type SendLegacyOrdersResult = { ok: true; count: number } | { ok: false; error: string };
+export type SendLegacyOrdersResult = { ok: true; count: number; sentAt: string } | { ok: false; error: string };
 
 /** Même règle que toActionError : seules les ActionError sont montrées à l'écran. */
 function actionFailure(e: unknown): { ok: false; error: string } {
@@ -81,10 +81,18 @@ export async function sendLegacyOrdersAction(input: SendLegacyOrdersInput): Prom
       throw new ActionError("Le courriel n'a pas pu être envoyé. Réessaie dans un instant.");
     }
 
+    // « Archive envoyée » : le courriel est déjà parti, un échec ici ne doit pas faire croire à un envoi raté
+    let sentAt = new Date();
+    try {
+      sentAt = await markLegacyOrdersSent(ids, email);
+    } catch (err) {
+      console.error("[archives] Marquage « archive envoyée » échoué", err);
+    }
+
     // Trace minimale (sans données de clients) : qui a envoyé quoi, à quelle adresse
     console.info(`[archives] ${orders.length} commande(s) envoyée(s) à ${email} par ${session.user?.email ?? "superAdmin"}`);
 
-    return { ok: true, count: orders.length };
+    return { ok: true, count: orders.length, sentAt: sentAt.toISOString() };
   } catch (e) {
     return actionFailure(e);
   }

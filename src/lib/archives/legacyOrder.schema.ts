@@ -24,15 +24,9 @@ export const legacyItemSchema = z.object({
   details: z.array(z.object({ label: z.string(), value: z.string() })),
 });
 
-export const legacyFeeSchema = z.object({
-  type: z.enum(["fee", "shipping", "coupon"]),
-  name: z.string(),
-  totalCents: z.number().nullable(),
-});
-
 export type LegacyAddress = z.infer<typeof legacyAddressSchema>;
-export type LegacyItem = z.infer<typeof legacyItemSchema>;
-export type LegacyFee = z.infer<typeof legacyFeeSchema>;
+/** Article tel qu'affiché : sans prix (les prix de l'ancien site n'étaient pas les prix facturés). */
+export type LegacyItem = Omit<z.infer<typeof legacyItemSchema>, "totalCents" | "taxCents">;
 
 /** Statuts WooCommerce → clé de traduction (superAdmin.archives.statuses). */
 export const LEGACY_STATUS_KEYS = {
@@ -53,18 +47,17 @@ export type LegacyOrderSummary = {
   companyName: string | null;
   billingEmail: string | null;
   accountEmail: string | null;
-  totalCents: number | null;
+  /** Dernier envoi du PDF (ISO 8601) ; null si l'archive n'a jamais été envoyée */
+  lastSentAt: string | null;
+  /** Adresse du dernier envoi */
+  lastSentTo: string | null;
 };
 
 export type LegacyOrderDetail = LegacyOrderSummary & {
-  taxCents: number | null;
-  shippingCents: number | null;
-  paymentMethod: string | null;
   customerNote: string | null;
   billing: LegacyAddress | null;
   shipping: LegacyAddress | null;
   items: LegacyItem[];
-  fees: LegacyFee[];
 };
 
 export const legacySearchSchema = z.string().trim().min(2).max(100);

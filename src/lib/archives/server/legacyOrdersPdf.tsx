@@ -1,7 +1,6 @@
 import "server-only";
 import path from "node:path";
 import { Document, Font, Image, Page, StyleSheet, Text, View, renderToBuffer } from "@react-pdf/renderer";
-import { formatCents } from "@/lib/pricing/money";
 import { LOGO_FILE } from "@/lib/email/constants";
 import { CONTACT } from "@/shared/constants/contact";
 import { LEGACY_STATUS_KEYS, type LegacyAddress, type LegacyOrderDetail } from "../legacyOrder.schema";
@@ -21,14 +20,8 @@ const LABELS = {
     account: "Compte",
     items: "Articles",
     noItems: "Aucun article",
-    quantity: "Quantité",
     billing: "Adresse de facturation",
     shipping: "Adresse de livraison",
-    amounts: "Montants",
-    shippingCost: "Livraison",
-    taxes: "Taxes",
-    total: "Total",
-    payment: "Paiement",
     note: "Note du client",
     page: (p: number, t: number) => `Page ${p} / ${t}`,
     statuses: { completed: "Terminée", cancelled: "Annulée", processing: "En traitement", onHold: "En attente" },
@@ -42,14 +35,8 @@ const LABELS = {
     account: "Account",
     items: "Items",
     noItems: "No items",
-    quantity: "Quantity",
     billing: "Billing address",
     shipping: "Shipping address",
-    amounts: "Amounts",
-    shippingCost: "Shipping",
-    taxes: "Taxes",
-    total: "Total",
-    payment: "Payment",
     note: "Customer note",
     page: (p: number, t: number) => `Page ${p} / ${t}`,
     statuses: { completed: "Completed", cancelled: "Cancelled", processing: "Processing", onHold: "On hold" },
@@ -89,16 +76,12 @@ const styles = StyleSheet.create({
   itemBorder: { borderTopWidth: 1, borderTopColor: "#EEF4FB" },
   itemHead: { flexDirection: "row", justifyContent: "space-between", marginBottom: 4 },
   itemName: { fontFamily: "Helvetica-Bold", color: DARK, flex: 1, paddingRight: 8 },
-  itemQty: { width: 80 },
-  itemPrice: { width: 80, textAlign: "right" },
   detail: { flexDirection: "row", marginBottom: 2 },
   detailLabel: { width: "38%", fontFamily: "Helvetica-Bold", color: MUTED, paddingRight: 8 },
   detailValue: { width: "62%" },
   columns: { flexDirection: "row" },
   column: { flex: 1 },
   columnGap: { width: 10 },
-  totalRow: { flexDirection: "row", justifyContent: "space-between", marginBottom: 2, width: 260 },
-  grandTotal: { fontFamily: "Helvetica-Bold", color: DARK, borderTopWidth: 1, borderTopColor: LINE, paddingTop: 3, marginTop: 2 },
   footer: { position: "absolute", bottom: 20, left: 40, right: 40, flexDirection: "row", justifyContent: "space-between", fontSize: 8, color: MUTED },
 });
 
@@ -131,7 +114,6 @@ function addressLines(a: LegacyAddress): string[] {
 
 function OrderPages({ order, locale }: { order: LegacyOrderDetail; locale: PdfLocale }) {
   const L = LABELS[locale];
-  const money = (cents: number | null) => (cents == null ? "-" : pdfText(formatCents(cents, locale)));
   const statusKey = (LEGACY_STATUS_KEYS as Record<string, keyof typeof L.statuses | undefined>)[order.status];
   const status = statusKey ? L.statuses[statusKey] : order.status;
 
@@ -164,8 +146,6 @@ function OrderPages({ order, locale }: { order: LegacyOrderDetail; locale: PdfLo
           <View key={i} style={i > 0 ? [styles.item, styles.itemBorder] : styles.item}>
             <View style={styles.itemHead} minPresenceAhead={40}>
               <Text style={styles.itemName}>{pdfText(item.name)}</Text>
-              <Text style={styles.itemQty}>{pdfText(`${L.quantity} : ${item.quantity}`)}</Text>
-              <Text style={styles.itemPrice}>{money(item.totalCents)}</Text>
             </View>
             {item.details.map((d, j) => (
               <View key={j} style={styles.detail} wrap={false}>
@@ -198,36 +178,6 @@ function OrderPages({ order, locale }: { order: LegacyOrderDetail; locale: PdfLo
           )}
         </View>
       )}
-
-      <View style={styles.block} wrap={false}>
-        <Text style={styles.blockTitle}>{pdfText(L.amounts)}</Text>
-        {order.fees.map((fee, i) => (
-          <View key={i} style={styles.totalRow}>
-            <Text>{pdfText(fee.name)}</Text>
-            <Text>{money(fee.totalCents)}</Text>
-          </View>
-        ))}
-        {order.shippingCents != null && order.shippingCents !== 0 && (
-          <View style={styles.totalRow}>
-            <Text>{pdfText(L.shippingCost)}</Text>
-            <Text>{money(order.shippingCents)}</Text>
-          </View>
-        )}
-        <View style={styles.totalRow}>
-          <Text>{pdfText(L.taxes)}</Text>
-          <Text>{money(order.taxCents)}</Text>
-        </View>
-        <View style={[styles.totalRow, styles.grandTotal]}>
-          <Text>{pdfText(L.total)}</Text>
-          <Text>{money(order.totalCents)}</Text>
-        </View>
-        {order.paymentMethod && (
-          <View style={styles.totalRow}>
-            <Text>{pdfText(L.payment)}</Text>
-            <Text>{pdfText(order.paymentMethod)}</Text>
-          </View>
-        )}
-      </View>
 
       {order.customerNote && (
         <View style={styles.block}>

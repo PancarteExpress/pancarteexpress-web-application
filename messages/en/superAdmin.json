@@ -19,12 +19,15 @@
     "intro": "Run a search to show orders.",
     "noResults": "No order matches this search.",
     "resultsCount": "{total, plural, =1 {1 order} other {# orders}}",
+    "archiveSent": "Sent on {date}",
+    "archiveNotSent": "Not sent",
     "columns": {
       "number": "No.",
       "date": "Date",
       "client": "Customer",
       "email": "Email",
-      "status": "Status",
+      "status": "Status before migration",
+      "archive": "Archive sent",
       "total": "Total"
     },
     "statuses": {
@@ -52,7 +55,10 @@
       "payment": "Payment",
       "note": "Customer note",
       "select": "Select for sending",
-      "unselect": "Remove from selection"
+      "unselect": "Remove from selection",
+      "statusBeforeMigration": "Status before migration: {status}",
+      "archiveSent": "Archive sent on {date} to {email}",
+      "archiveNotSent": "Archive not sent"
     },
     "shown": "{shown} shown of {total}",
     "loadMore": "Show 50 more",

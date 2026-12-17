@@ -19,12 +19,15 @@
     "intro": "Lance une recherche pour afficher les commandes.",
     "noResults": "Aucune commande ne correspond à cette recherche.",
     "resultsCount": "{total, plural, =1 {1 commande} other {# commandes}}",
+    "archiveSent": "Envoyée le {date}",
+    "archiveNotSent": "Non envoyée",
     "columns": {
       "number": "N°",
       "date": "Date",
       "client": "Client",
       "email": "Courriel",
-      "status": "Statut",
+      "status": "Statut avant migration",
+      "archive": "Archive envoyée",
       "total": "Total"
     },
     "statuses": {
@@ -52,7 +55,10 @@
       "payment": "Paiement",
       "note": "Note du client",
       "select": "Sélectionner pour l'envoi",
-      "unselect": "Retirer de la sélection"
+      "unselect": "Retirer de la sélection",
+      "statusBeforeMigration": "Statut avant migration : {status}",
+      "archiveSent": "Archive envoyée le {date} à {email}",
+      "archiveNotSent": "Archive non envoyée"
     },
     "shown": "{shown} affichées sur {total}",
     "loadMore": "Afficher 50 de plus",

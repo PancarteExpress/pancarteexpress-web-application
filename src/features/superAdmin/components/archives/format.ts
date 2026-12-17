@@ -1,5 +1,4 @@
 import { useTranslations } from "next-intl";
-import { formatCents } from "@/lib/pricing/money";
 import { LEGACY_STATUS_KEYS } from "@/lib/archives/legacyOrder.schema";
 import type { Locale } from "@/shared/constants/locales";
 
@@ -18,10 +17,6 @@ export function formatLegacyDate(iso: string, locale: Locale, withTime: boolean)
     dateFormatters.set(key, formatter);
   }
   return formatter.format(new Date(iso));
-}
-
-export function formatLegacyMoney(cents: number | null, locale: Locale): string {
-  return cents == null ? "—" : formatCents(cents, locale);
 }
 
 /** Libellé traduit d'un statut WooCommerce ; un statut inconnu s'affiche tel quel. */

@@ -449,6 +449,8 @@ model LegacyOrder {
   shipping      Json?                         /// adresse de livraison, si différente
   items         Json                          /// [{ name, quantity, totalCents, details: [{ label, value }] }]
   fees          Json?                         /// frais et livraison facturés
+  lastSentAt    DateTime?                     /// dernier envoi du PDF (« Archive envoyée »)
+  lastSentTo    String?                       /// adresse du dernier envoi
   importedAt    DateTime @default(now())
 
   @@index([accountEmail])

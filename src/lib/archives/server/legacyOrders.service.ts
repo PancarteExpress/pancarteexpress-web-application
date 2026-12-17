@@ -4,7 +4,6 @@ import * as z from "zod";
 import { prisma } from "@/lib/prisma";
 import {
   legacyAddressSchema,
-  legacyFeeSchema,
   legacyItemSchema,
   type LegacyOrderDetail,
   type LegacyOrderSummary,
@@ -23,27 +22,34 @@ const summarySelect = {
   companyName: true,
   billingEmail: true,
   accountEmail: true,
-  totalCents: true,
+  lastSentAt: true,
+  lastSentTo: true,
 } satisfies Prisma.LegacyOrderSelect;
 
 const detailSelect = {
   ...summarySelect,
-  taxCents: true,
-  shippingCents: true,
-  paymentMethod: true,
   customerNote: true,
   billing: true,
   shipping: true,
   items: true,
-  fees: true,
 } satisfies Prisma.LegacyOrderSelect;
 
 type SummaryRow = Prisma.LegacyOrderGetPayload<{ select: typeof summarySelect }>;
 type DetailRow = Prisma.LegacyOrderGetPayload<{ select: typeof detailSelect }>;
 
+/** Seulement les champs prévus : jamais de colonne en trop (ex. les prix dans items). Dates en texte ISO. */
 const toSummary = (row: SummaryRow): LegacyOrderSummary => ({
-  ...row,
+  id: row.id,
+  orderNumber: row.orderNumber,
   placedAt: row.placedAt.toISOString(),
+  status: row.status,
+  wasMember: row.wasMember,
+  customerName: row.customerName,
+  companyName: row.companyName,
+  billingEmail: row.billingEmail,
+  accountEmail: row.accountEmail,
+  lastSentAt: row.lastSentAt?.toISOString() ?? null,
+  lastSentTo: row.lastSentTo,
 });
 
 function toDetail(row: DetailRow): LegacyOrderDetail {
@@ -51,18 +57,14 @@ function toDetail(row: DetailRow): LegacyOrderDetail {
   const billing = legacyAddressSchema.safeParse(row.billing);
   const shipping = legacyAddressSchema.safeParse(row.shipping);
   const items = z.array(legacyItemSchema).safeParse(row.items);
-  const fees = z.array(legacyFeeSchema).safeParse(row.fees);
 
   return {
     ...toSummary(row),
-    taxCents: row.taxCents,
-    shippingCents: row.shippingCents,
-    paymentMethod: row.paymentMethod,
     customerNote: row.customerNote,
     billing: billing.success ? billing.data : null,
     shipping: shipping.success ? shipping.data : null,
-    items: items.success ? items.data : [],
-    fees: fees.success ? fees.data : [],
+    // Prix retirés : ceux de l'ancien site n'étaient pas les prix facturés
+    items: items.success ? items.data.map(({ name, quantity, details }) => ({ name, quantity, details })) : [],
   };
 }
 
@@ -116,4 +118,14 @@ export async function getLegacyOrders(ids: string[]): Promise<LegacyOrderDetail[
     orderBy: [{ placedAt: "desc" }, { id: "asc" }],
   });
   return rows.map(toDetail);
+}
+
+/** Marque les commandes comme « Archive envoyée » (date et adresse du dernier envoi). */
+export async function markLegacyOrdersSent(ids: string[], email: string): Promise<Date> {
+  const sentAt = new Date();
+  await prisma.legacyOrder.updateMany({
+    where: { id: { in: ids } },
+    data: { lastSentAt: sentAt, lastSentTo: email },
+  });
+  return sentAt;
 }

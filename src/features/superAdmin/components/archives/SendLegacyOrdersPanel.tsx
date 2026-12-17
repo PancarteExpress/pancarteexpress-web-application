@@ -6,12 +6,14 @@ import { sendLegacyOrdersAction } from "@/lib/archives/server/legacyOrders.actio
 import { LEGACY_SEND_MAX, type LegacyOrderSummary } from "@/lib/archives/legacyOrder.schema";
 import styles from "./LegacyArchives.module.css";
 
+export type SentResult = { notice: string; ids: string[]; sentAt: string; sentTo: string };
+
 interface SendLegacyOrdersPanelProps {
   selected: LegacyOrderSummary[];
   onRemove: (id: string) => void;
   onClear: () => void;
   /** Appelé après un envoi réussi (le panneau disparaît ensuite, la sélection étant vidée) */
-  onSent: (notice: string) => void;
+  onSent: (result: SentResult) => void;
 }
 
 type Status = { kind: "error"; text: string } | null;
@@ -63,7 +65,12 @@ export function SendLegacyOrdersPanel({ selected, onRemove, onClear, onSent }: S
           message: message.trim() || undefined,
         });
         if (res.ok) {
-          onSent(t("sent", { count: res.count, email: trimmedEmail }));
+          onSent({
+            notice: t("sent", { count: res.count, email: trimmedEmail }),
+            ids: selected.map((o) => o.id),
+            sentAt: res.sentAt,
+            sentTo: trimmedEmail,
+          });
           onClear();
         } else {
           setStatus({ kind: "error", text: res.error });

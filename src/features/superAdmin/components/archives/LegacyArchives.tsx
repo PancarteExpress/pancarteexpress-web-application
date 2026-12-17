@@ -13,8 +13,8 @@ import {
   type LegacyOrderSummary,
 } from "@/lib/archives/legacyOrder.schema";
 import { LegacyOrderView } from "./LegacyOrderView";
-import { SendLegacyOrdersPanel } from "./SendLegacyOrdersPanel";
-import { formatLegacyDate, formatLegacyMoney, useLegacyStatusLabel } from "./format";
+import { SendLegacyOrdersPanel, type SentResult } from "./SendLegacyOrdersPanel";
+import { formatLegacyDate, useLegacyStatusLabel } from "./format";
 import styles from "./LegacyArchives.module.css";
 
 type SearchState = { query: string; orders: LegacyOrderSummary[]; total: number };
@@ -117,6 +117,16 @@ export function LegacyArchives() {
     });
   };
 
+  // Après un envoi : « Archive envoyée » mis à jour tout de suite, sans relancer la recherche
+  const handleSent = ({ notice: text, ids, sentAt, sentTo }: SentResult) => {
+    const sent = new Set(ids);
+    const mark = <T extends LegacyOrderSummary>(o: T): T =>
+      sent.has(o.id) ? { ...o, lastSentAt: sentAt, lastSentTo: sentTo } : o;
+    setNotice(text);
+    setSearch((prev) => (prev ? { ...prev, orders: prev.orders.map(mark) } : prev));
+    setOrder((prev) => (prev ? mark(prev) : prev));
+  };
+
   const sendPanel = (
     <>
       {notice && (
@@ -129,7 +139,7 @@ export function LegacyArchives() {
           selected={[...selected.values()]}
           onRemove={remove}
           onClear={() => setSelected(new Map())}
-          onSent={setNotice}
+          onSent={handleSent}
         />
       )}
     </>
@@ -207,7 +217,7 @@ export function LegacyArchives() {
                   <th>{t("columns.client")}</th>
                   <th>{t("columns.email")}</th>
                   <th>{t("columns.status")}</th>
-                  <th className={styles.amount}>{t("columns.total")}</th>
+                  <th>{t("columns.archive")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -250,7 +260,15 @@ export function LegacyArchives() {
                       <td>
                         <span className={styles.status}>{statusLabel(o.status)}</span>
                       </td>
-                      <td className={styles.amount}>{formatLegacyMoney(o.totalCents, locale)}</td>
+                      <td>
+                        {o.lastSentAt ? (
+                          <span className={styles.sent} title={o.lastSentTo ?? undefined}>
+                            {t("archiveSent", { date: formatLegacyDate(o.lastSentAt, locale, false) })}
+                          </span>
+                        ) : (
+                          <span className={styles.notSent}>{t("archiveNotSent")}</span>
+                        )}
+                      </td>
                     </tr>
                   );
                 })}

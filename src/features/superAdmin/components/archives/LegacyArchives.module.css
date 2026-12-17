@@ -129,11 +129,6 @@
   word-break: break-all;
 }
 
-.amount {
-  text-align: right;
-  white-space: nowrap;
-}
-
 .status,
 .pill {
   display: inline-block;
@@ -148,6 +143,29 @@
 
 .status {
   background: #E8F1FB;
+}
+
+/* « Archive envoyée » */
+.sent,
+.notSent {
+  display: inline-block;
+  border-radius: 20px;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.sent {
+  background: #ECFDF3;
+  border: 1px solid #ABEFC6;
+  color: #067647;
+}
+
+.notSent {
+  background: #fff;
+  border: 1px solid #E3ECF7;
+  color: #5F7FA8;
 }
 
 /* ─── Fiche de commande ─── */
@@ -275,31 +293,6 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
-}
-
-.totals {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  max-width: 420px;
-}
-
-.totals > div {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.totals dt {
-  color: #5F7FA8;
-  font-weight: 600;
-}
-
-.grandTotal {
-  font-weight: 900;
-  color: #092E5B;
-  border-top: 1px solid #E3ECF7;
-  padding-top: 4px;
 }
 
 .note {

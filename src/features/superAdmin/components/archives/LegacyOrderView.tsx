@@ -4,7 +4,7 @@ import { Fragment, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { useAppLocale } from "@/shared/hooks/useAppLocale";
 import type { LegacyAddress, LegacyOrderDetail } from "@/lib/archives/legacyOrder.schema";
-import { formatLegacyDate, formatLegacyMoney, useLegacyStatusLabel } from "./format";
+import { formatLegacyDate, useLegacyStatusLabel } from "./format";
 import styles from "./LegacyArchives.module.css";
 
 interface LegacyOrderViewProps {
@@ -57,7 +57,6 @@ export function LegacyOrderView({ order, onBack, isSelected, canSelect, onToggle
   const t = useTranslations("superAdmin.archives.order");
   const locale = useAppLocale();
   const statusLabel = useLegacyStatusLabel();
-  const money = (cents: number | null) => formatLegacyMoney(cents, locale);
 
   return (
     <div className={styles.order}>
@@ -78,9 +77,16 @@ export function LegacyOrderView({ order, onBack, isSelected, canSelect, onToggle
         </div>
         <h2 className={styles.orderTitle}>{t("title", { number: order.orderNumber })}</h2>
         <div className={styles.pills}>
-          <span className={styles.status}>{statusLabel(order.status)}</span>
+          <span className={styles.status}>{t("statusBeforeMigration", { status: statusLabel(order.status) })}</span>
           <span className={styles.pill}>{order.wasMember ? t("member") : t("guest")}</span>
           <span className={styles.pill}>{formatLegacyDate(order.placedAt, locale, true)}</span>
+          {order.lastSentAt ? (
+            <span className={styles.sent}>
+              {t("archiveSent", { date: formatLegacyDate(order.lastSentAt, locale, true), email: order.lastSentTo ?? "—" })}
+            </span>
+          ) : (
+            <span className={styles.notSent}>{t("archiveNotSent")}</span>
+          )}
         </div>
         {order.accountEmail && order.accountEmail !== order.billingEmail && (
           <p className={styles.sub}>
@@ -98,10 +104,6 @@ export function LegacyOrderView({ order, onBack, isSelected, canSelect, onToggle
               <li key={i} className={styles.item}>
                 <div className={styles.itemHead}>
                   <span className={styles.itemName}>{item.name}</span>
-                  <span>
-                    {t("quantity")} : {item.quantity}
-                  </span>
-                  <span className={styles.amount}>{money(item.totalCents)}</span>
                 </div>
                 {item.details.length > 0 && (
                   <dl className={styles.details}>
@@ -141,37 +143,6 @@ export function LegacyOrderView({ order, onBack, isSelected, canSelect, onToggle
           </Block>
         )}
       </div>
-
-      <Block title={t("totals")}>
-        <dl className={styles.totals}>
-          {order.fees.map((fee, i) => (
-            <div key={i}>
-              <dt>{fee.name}</dt>
-              <dd>{money(fee.totalCents)}</dd>
-            </div>
-          ))}
-          {order.shippingCents != null && order.shippingCents !== 0 && (
-            <div>
-              <dt>{t("shippingCost")}</dt>
-              <dd>{money(order.shippingCents)}</dd>
-            </div>
-          )}
-          <div>
-            <dt>{t("taxes")}</dt>
-            <dd>{money(order.taxCents)}</dd>
-          </div>
-          <div className={styles.grandTotal}>
-            <dt>{t("total")}</dt>
-            <dd>{money(order.totalCents)}</dd>
-          </div>
-          {order.paymentMethod && (
-            <div>
-              <dt>{t("payment")}</dt>
-              <dd>{order.paymentMethod}</dd>
-            </div>
-          )}
-        </dl>
-      </Block>
 
       {order.customerNote && (
         <Block title={t("note")}>
