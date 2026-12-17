@@ -6,10 +6,6 @@ import styles from "./SuperAdminDashboard.module.css";
 import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 
-import { FaUser } from "react-icons/fa";
-import { FaUserGroup } from "react-icons/fa6";
-import { GiSandsOfTime } from "react-icons/gi";
-import { IoConstructSharp } from "react-icons/io5";
 import type { GroupStatus } from "@prisma/client";
 import { FilterSelect } from "./FilterSelect";
 import { ADMIN_LIST_ROLES, GROUP_STATUSES, type AdminListRole } from "../../constants/labels";
@@ -20,6 +16,13 @@ import type { AdminOrder  } from "@/lib/services/server/services.service";
 import { ServicesTable } from "../servicesTable/ServicesTable";
 import { formatAddressNumber } from "@/lib/services/addressNumber";
 
+import { FaUser } from "react-icons/fa";
+import { FaUserGroup } from "react-icons/fa6";
+import { GiSandsOfTime } from "react-icons/gi";
+import { IoConstructSharp } from "react-icons/io5";
+import { FaArchive } from "react-icons/fa";
+import { LegacyArchives } from "../archives/LegacyArchives";
+
 interface SuperAdminDashboardProps {
   users: AdminUserRow[];
   groups: AdminGroupRow[];
@@ -28,7 +31,7 @@ interface SuperAdminDashboardProps {
 
 export function SuperAdminDashboard({ users, groups, services }: SuperAdminDashboardProps) {
     const t = useTranslations("superAdmin");
-    const [activeSection, setActiveSection] = useState<'users' | 'teams' | 'services'>('users');
+    const [activeSection, setActiveSection] = useState<'users' | 'teams' | 'services' | 'archives'>('users');
     const roleLabels: Record<AdminListRole, string> = { user: t("roles.user"), groupAdmin: t("roles.groupAdmin") };
     const groupStatusLabels: Record<GroupStatus, string> = {
         SOLO: t("groupStatuses.SOLO"),
@@ -88,6 +91,7 @@ export function SuperAdminDashboard({ users, groups, services }: SuperAdminDashb
                 onClick={() => setActiveSection('users')}>
                 <FaUser size={20} style={{color : '#D8E8F8'}} /> {t("nav.users")}
             </div>
+            
             <div className={`${styles.navItem} ${activeSection === 'teams' ? styles.active : ''}`}
                 onClick={() => setActiveSection('teams')}>
                 <FaUserGroup size={20} style={{color : '#D8E8F8'}} /> {t("nav.teams")}
@@ -96,6 +100,11 @@ export function SuperAdminDashboard({ users, groups, services }: SuperAdminDashb
             <div className={`${styles.navItem} ${activeSection === 'services' ? styles.active : ''}`}
                 onClick={() => setActiveSection('services')}>
                 <IoConstructSharp size={20} style={{color : '#D8E8F8'}} /> {t("nav.services")}
+            </div>
+            
+            <div className={`${styles.navItem} ${activeSection === 'archives' ? styles.active : ''}`}
+                onClick={() => setActiveSection('archives')}>
+                <FaArchive size={20} style={{color : '#D8E8F8'}} /> {t("nav.archives")}
             </div>
         </nav>
       </div>
@@ -227,6 +236,20 @@ export function SuperAdminDashboard({ users, groups, services }: SuperAdminDashb
             ) : (
                 <ServicesTable orders={filteredServices} />
             )}
+        </div>
+        </>
+        )}
+        
+        {/* ─── Archives ─── */}
+        {activeSection === 'archives' && (
+        <>       
+        <div className={styles.topbar}>
+            <p className={styles.pageTitle}>{t("archives.title")}</p>
+            <p className={styles.pageSub}>{t("archives.subtitle")}</p>
+        </div>
+
+        <div className={styles.tableCard}>
+            <LegacyArchives />
         </div>
         </>
         )}

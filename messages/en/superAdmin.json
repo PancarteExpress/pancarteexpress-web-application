@@ -4,7 +4,83 @@
   "nav": {
     "users": "Users",
     "teams": "Teams",
-    "services": "Service requests"
+    "services": "Service requests",
+    "archives": "Archives" 
+  },
+  "archives": {
+    "title": "Old site archives",
+    "subtitle": "Orders from the old WooCommerce site, read-only",
+    "listTitle": "Find an order",
+    "searchPlaceholder": "Order number, name, company or email…",
+    "searchButton": "Search",
+    "searching": "Searching…",
+    "tooShort": "Enter at least 2 characters.",
+    "loadError": "This order could not be opened. Try again.",
+    "intro": "Run a search to show orders.",
+    "noResults": "No order matches this search.",
+    "resultsCount": "{total, plural, =1 {1 order} other {# orders}}",
+    "columns": {
+      "number": "No.",
+      "date": "Date",
+      "client": "Customer",
+      "email": "Email",
+      "status": "Status",
+      "total": "Total"
+    },
+    "statuses": {
+      "completed": "Completed",
+      "cancelled": "Cancelled",
+      "processing": "Processing",
+      "onHold": "On hold"
+    },
+    "order": {
+      "back": "Back to results",
+      "title": "Order #{number}",
+      "loading": "Opening…",
+      "member": "Member account",
+      "guest": "Guest",
+      "account": "Account",
+      "items": "Items",
+      "noItems": "No items",
+      "quantity": "Quantity",
+      "billing": "Billing address",
+      "shipping": "Shipping address",
+      "totals": "Amounts",
+      "shippingCost": "Shipping",
+      "taxes": "Taxes",
+      "total": "Total",
+      "payment": "Payment",
+      "note": "Customer note",
+      "select": "Select for sending",
+      "unselect": "Remove from selection"
+    },
+    "shown": "{shown} shown of {total}",
+    "loadMore": "Show 50 more",
+    "loadingMore": "Loading…",
+    "selectAllShown": "Select all shown orders",
+    "selectOrder": "Select order #{number}",
+    "send": {
+      "title": "{count, plural, =1 {1 order selected} other {# orders selected}} (maximum {max})",
+      "full": "Selection full ({max} orders)",
+      "clear": "Clear selection",
+      "remove": "Remove order #{number}",
+      "email": "Send to",
+      "suggestions": "Addresses from the orders:",
+      "language": "Language of the PDF and email",
+      "languages": {
+        "fr": "French",
+        "en": "English"
+      },
+      "message": "Message (optional)",
+      "submit": "Send the PDF",
+      "confirm": "{count, plural, =1 {Send 1 order} other {Send # orders}} to {email}?",
+      "confirmButton": "Confirm sending",
+      "cancel": "Cancel",
+      "sending": "Sending…",
+      "invalidEmail": "Enter a valid email address.",
+      "sent": "{count, plural, =1 {1 order sent} other {# orders sent}} to {email}.",
+      "failed": "Sending failed. Try again."
+    }
   },
   "users": {
     "title": "Users",

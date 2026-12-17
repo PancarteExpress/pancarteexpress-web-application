@@ -4,7 +4,83 @@
   "nav": {
     "users": "Utilisateurs",
     "teams": "Équipes",
-    "services": "Demandes de services"
+    "services": "Demandes de services",
+    "archives": "Archives" 
+  },
+  "archives": {
+    "title": "Archives de l'ancien site",
+    "subtitle": "Commandes de l'ancien site WooCommerce, en lecture seule",
+    "listTitle": "Rechercher une commande",
+    "searchPlaceholder": "N° de commande, nom, entreprise ou courriel…",
+    "searchButton": "Rechercher",
+    "searching": "Recherche…",
+    "tooShort": "Entre au moins 2 caractères.",
+    "loadError": "Impossible d'ouvrir cette commande. Réessaie.",
+    "intro": "Lance une recherche pour afficher les commandes.",
+    "noResults": "Aucune commande ne correspond à cette recherche.",
+    "resultsCount": "{total, plural, =1 {1 commande} other {# commandes}}",
+    "columns": {
+      "number": "N°",
+      "date": "Date",
+      "client": "Client",
+      "email": "Courriel",
+      "status": "Statut",
+      "total": "Total"
+    },
+    "statuses": {
+      "completed": "Terminée",
+      "cancelled": "Annulée",
+      "processing": "En traitement",
+      "onHold": "En attente"
+    },
+    "order": {
+      "back": "Retour aux résultats",
+      "title": "Commande n°{number}",
+      "loading": "Ouverture…",
+      "member": "Compte membre",
+      "guest": "Invité",
+      "account": "Compte",
+      "items": "Articles",
+      "noItems": "Aucun article",
+      "quantity": "Quantité",
+      "billing": "Adresse de facturation",
+      "shipping": "Adresse de livraison",
+      "totals": "Montants",
+      "shippingCost": "Livraison",
+      "taxes": "Taxes",
+      "total": "Total",
+      "payment": "Paiement",
+      "note": "Note du client",
+      "select": "Sélectionner pour l'envoi",
+      "unselect": "Retirer de la sélection"
+    },
+    "shown": "{shown} affichées sur {total}",
+    "loadMore": "Afficher 50 de plus",
+    "loadingMore": "Chargement…",
+    "selectAllShown": "Sélectionner toutes les commandes affichées",
+    "selectOrder": "Sélectionner la commande n°{number}",
+    "send": {
+      "title": "{count, plural, =1 {1 commande sélectionnée} other {# commandes sélectionnées}} (maximum {max})",
+      "full": "Sélection pleine ({max} commandes)",
+      "clear": "Vider la sélection",
+      "remove": "Retirer la commande n°{number}",
+      "email": "Envoyer à l'adresse",
+      "suggestions": "Adresses des commandes :",
+      "language": "Langue du PDF et du courriel",
+      "languages": {
+        "fr": "Français",
+        "en": "Anglais"
+      },
+      "message": "Message (facultatif)",
+      "submit": "Envoyer le PDF",
+      "confirm": "{count, plural, =1 {Envoyer 1 commande} other {Envoyer # commandes}} à {email} ?",
+      "confirmButton": "Confirmer l'envoi",
+      "cancel": "Annuler",
+      "sending": "Envoi…",
+      "invalidEmail": "Entre une adresse courriel valide.",
+      "sent": "{count, plural, =1 {1 commande envoyée} other {# commandes envoyées}} à {email}.",
+      "failed": "L'envoi a échoué. Réessaie."
+    }
   },
   "users": {
     "title": "Utilisateurs",
