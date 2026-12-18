@@ -457,3 +457,12 @@ model LegacyOrder {
   @@index([billingEmail])
   @@index([placedAt])
 }
+
+/// Réglages du site modifiables par le superAdmin (une seule ligne, id = 1)
+model SiteSetting {
+  id                  Int      @id @default(1)
+  announcementVisible Boolean  @default(false)
+  announcementTextFr  String   @default("")
+  announcementTextEn  String   @default("")
+  updatedAt           DateTime @updatedAt
+}

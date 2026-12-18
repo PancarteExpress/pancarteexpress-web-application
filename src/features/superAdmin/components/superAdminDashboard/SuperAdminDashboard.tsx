@@ -21,17 +21,23 @@ import { FaUserGroup } from "react-icons/fa6";
 import { GiSandsOfTime } from "react-icons/gi";
 import { IoConstructSharp } from "react-icons/io5";
 import { FaArchive } from "react-icons/fa";
+import { IoMdSettings } from "react-icons/io";
+
 import { LegacyArchives } from "../archives/LegacyArchives";
+import { SiteSettings } from "@/lib/siteSettings/siteSettings.types";
+import { AnnouncementToggle } from "../configuration/AnnouncementToggle";
+import { AnnouncementTextForm } from "../configuration/AnnouncementTextForm";
 
 interface SuperAdminDashboardProps {
   users: AdminUserRow[];
   groups: AdminGroupRow[];
   services: AdminOrder [];
+  siteSettings: SiteSettings;
 }
 
-export function SuperAdminDashboard({ users, groups, services }: SuperAdminDashboardProps) {
+export function SuperAdminDashboard({ users, groups, services, siteSettings }: SuperAdminDashboardProps) {
     const t = useTranslations("superAdmin");
-    const [activeSection, setActiveSection] = useState<'users' | 'teams' | 'services' | 'archives'>('users');
+    const [activeSection, setActiveSection] = useState<'users' | 'teams' | 'services' | 'archives' | 'configuration'>('users');
     const roleLabels: Record<AdminListRole, string> = { user: t("roles.user"), groupAdmin: t("roles.groupAdmin") };
     const groupStatusLabels: Record<GroupStatus, string> = {
         SOLO: t("groupStatuses.SOLO"),
@@ -87,6 +93,9 @@ export function SuperAdminDashboard({ users, groups, services }: SuperAdminDashb
         </div>
 
         <nav className={styles.nav}>
+
+            <label>Gestion des utilisateurs</label>
+
             <div className={`${styles.navItem} ${activeSection === 'users' ? styles.active : ''}`}
                 onClick={() => setActiveSection('users')}>
                 <FaUser size={20} style={{color : '#D8E8F8'}} /> {t("nav.users")}
@@ -96,6 +105,8 @@ export function SuperAdminDashboard({ users, groups, services }: SuperAdminDashb
                 onClick={() => setActiveSection('teams')}>
                 <FaUserGroup size={20} style={{color : '#D8E8F8'}} /> {t("nav.teams")}
             </div>
+
+            <label>Gestion des demandes de services</label>
             
             <div className={`${styles.navItem} ${activeSection === 'services' ? styles.active : ''}`}
                 onClick={() => setActiveSection('services')}>
@@ -105,6 +116,11 @@ export function SuperAdminDashboard({ users, groups, services }: SuperAdminDashb
             <div className={`${styles.navItem} ${activeSection === 'archives' ? styles.active : ''}`}
                 onClick={() => setActiveSection('archives')}>
                 <FaArchive size={20} style={{color : '#D8E8F8'}} /> {t("nav.archives")}
+            </div>
+
+             <div className={`${styles.navItem} ${activeSection === 'configuration' ? styles.active : ''}`}
+                onClick={() => setActiveSection('configuration')}>
+                <IoMdSettings size={20} style={{color : '#D8E8F8'}} /> Configuration
             </div>
         </nav>
       </div>
@@ -253,9 +269,26 @@ export function SuperAdminDashboard({ users, groups, services }: SuperAdminDashb
         </div>
         </>
         )}
+        
+        {/* ─── configuration ─── */}
+        {activeSection === 'configuration' && (
+        <>       
+        <div className={styles.topbar}>
+            <p className={styles.pageTitle}>Configurer le visuel du site</p>
+            <p className={styles.pageSub}>Les changements effectuees ici se reflete directement sur l'ecran des utilisateurs</p>
+        </div>
+
+        <div className={styles.tableCard}>
+            <AnnouncementToggle initialVisible={siteSettings.announcementVisible} />
+            <AnnouncementTextForm
+                initialFr={siteSettings.announcementTextFr}
+                initialEn={siteSettings.announcementTextEn}
+            />
+        </div>
+        </>
+        )}
       </div>
-    </main>
-    
+    </main>   
     </>
   );
 }

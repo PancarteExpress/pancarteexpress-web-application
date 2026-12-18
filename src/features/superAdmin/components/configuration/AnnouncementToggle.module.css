@@ -1,0 +1,164 @@
+.row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 18px;
+}
+
+.info {
+  flex: 1;
+  min-width: 0;
+}
+
+.title {
+  font-family: var(--font-title), sans-serif;
+  font-weight: 900;
+  color: #092E5B;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+}
+
+.desc {
+  margin-top: 4px;
+  color: #5F7FA8;
+  font-size: .95rem;
+}
+
+.error {
+  margin-top: 6px;
+  color: #B42318;
+  font-weight: 700;
+  font-size: .9rem;
+}
+
+.statusOn,
+.statusOff {
+  flex: none;
+  border-radius: 20px;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.statusOn {
+  background: #ECFDF3;
+  border: 1px solid #ABEFC6;
+  color: #067647;
+}
+
+.statusOff {
+  background: #fff;
+  border: 1px solid #E3ECF7;
+  color: #5F7FA8;
+}
+
+.switch {
+  flex: none;
+  position: relative;
+  width: 48px;
+  height: 26px;
+  padding: 0;
+  border: none;
+  border-radius: 13px;
+  background: #C5D8EF;
+  cursor: pointer;
+  transition: background .2s;
+}
+
+.switchOn {
+  background: #0E4D9A;
+}
+
+.switch:disabled {
+  opacity: .6;
+  cursor: default;
+}
+
+.switch:focus-visible {
+  outline: 2px solid #0E4D9A;
+  outline-offset: 3px;
+}
+
+.knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform .2s;
+}
+
+.switchOn .knob {
+  transform: translateX(22px);
+}
+
+.textForm {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 0 18px 18px;
+  border-top: 1px solid #EEF4FB;
+  padding-top: 16px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-weight: 700;
+  color: #092E5B;
+}
+
+.input {
+  padding: 8px 12px;
+  border: 2px solid #C5D8EF;
+  border-radius: 10px;
+  font-size: 1rem;
+  font-family: var(--font-text), sans-serif;
+  font-weight: 400;
+  color: #1A1A2E;
+  background: #F8FAFD;
+  outline: none;
+}
+
+.input:focus {
+  border-color: #0E4D9A;
+  background: #fff;
+}
+
+.counter {
+  font-weight: 400;
+  font-size: .8rem;
+  color: #5F7FA8;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.saveButton {
+  padding: 8px 18px;
+  border: none;
+  border-radius: 10px;
+  background: #0E4D9A;
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.saveButton:disabled {
+  opacity: .5;
+  cursor: default;
+}
+
+.success {
+  color: #067647;
+  font-weight: 700;
+  font-size: .9rem;
+}

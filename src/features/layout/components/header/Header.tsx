@@ -19,8 +19,13 @@ import { IoMenuOutline } from "react-icons/io5";
 import { IoCartOutline } from "react-icons/io5";
 import { FaPaperPlane } from "react-icons/fa";
 import { IoClose } from "react-icons/io5";
+import { MdCampaign } from "react-icons/md";
 
-export default function Header() {
+interface HeaderProps {
+  announcementText: string | null
+}
+
+export default function Header({ announcementText }: HeaderProps) {
 
     const t = useTranslations('header');
     const [isOpen, setIsOpen] = useState(false);
@@ -44,6 +49,17 @@ export default function Header() {
                     </div>
                 </div>
             </div>
+            
+           {announcementText && (
+                <div className={styles.middleHeader} role="region" aria-label="Annonce">
+                    <div className={styles.container}>
+                        <span className={styles.annIcon} aria-hidden="true">
+                            <MdCampaign size={18} />
+                        </span>
+                        <p className={styles.annText}>{announcementText}</p>
+                    </div>
+                </div>
+            )}
 
             <div className={styles.bottomHeader}>
                 <div className={styles.container}>
