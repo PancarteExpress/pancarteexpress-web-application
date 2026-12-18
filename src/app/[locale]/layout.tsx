@@ -13,6 +13,8 @@ import { SITE_URL } from '@/lib/siteUrl';
 import Header from '@/features/layout/components/header/Header';
 import StorageOwnerSync from '@/features/layout/components/storageOwnerSync/StorageOwnerSync';
 import { ContactInfoGate } from '@/features/auth/components/contactInfoGate/ContactInfoGate';
+import { getSiteSettings } from "@/lib/siteSettings/server/siteSettings.service";
+import { getAnnouncementText } from "@/lib/siteSettings/siteSettings.types";
 
 const montserrat = Montserrat({ subsets: ['latin'], display: 'swap', variable: '--font-title' });
 const inter = Inter({ subsets: ['latin'], display: 'swap', variable: '--font-text' });
@@ -44,6 +46,7 @@ export default async function LocaleLayout({
   const { locale } = await params;
   if (!hasLocale(LOCALES, locale)) notFound();
   const messages = await getMessages();
+  const announcementText = getAnnouncementText(await getSiteSettings(), locale);
 
   return (
     <html
@@ -55,7 +58,7 @@ export default async function LocaleLayout({
         <SessionProvider>
           <StorageOwnerSync />
           <NextIntlClientProvider messages={messages} locale={locale}>
-            <Header/>
+            <Header announcementText={announcementText} />
             {children}
             <ContactInfoGate />
           </NextIntlClientProvider>

@@ -426,3 +426,43 @@ model RateLimitAttempt {
 
   @@index([action, key, createdAt])
 }
+
+/// Archive des commandes de l'ancien site WooCommerce. Visible par le superAdmin seulement.
+/// Aucun lien avec User : la suppression d'un compte ne touche pas l'archive.
+model LegacyOrder {
+  id            String   @id @default(cuid())
+  wcOrderId     Int      @unique              /// ID WordPress (évite les doublons à l'import)
+  orderNumber   String                        /// numéro affiché dans les courriels WooCommerce
+  placedAt      DateTime
+  status        String                        /// wc-completed, wc-cancelled, wc-processing, wc-on-hold
+  wasMember     Boolean                       /// « Ce client possède un compte membre »
+  accountEmail  String?                       /// courriel du compte WordPress (titulaire), en minuscules
+  customerName  String?                       /// prénom + nom de facturation
+  companyName   String?
+  billingEmail  String?                       /// en minuscules
+  totalCents    Int?
+  taxCents      Int?
+  shippingCents Int?
+  paymentMethod String?
+  customerNote  String?  @db.Text
+  billing       Json                          /// adresse de facturation complète
+  shipping      Json?                         /// adresse de livraison, si différente
+  items         Json                          /// [{ name, quantity, totalCents, details: [{ label, value }] }]
+  fees          Json?                         /// frais et livraison facturés
+  lastSentAt    DateTime?                     /// dernier envoi du PDF (« Archive envoyée »)
+  lastSentTo    String?                       /// adresse du dernier envoi
+  importedAt    DateTime @default(now())
+
+  @@index([accountEmail])
+  @@index([billingEmail])
+  @@index([placedAt])
+}
+
+/// Réglages du site modifiables par le superAdmin (une seule ligne, id = 1)
+model SiteSetting {
+  id                  Int      @id @default(1)
+  announcementVisible Boolean  @default(false)
+  announcementTextFr  String   @default("")
+  announcementTextEn  String   @default("")
+  updatedAt           DateTime @updatedAt
+}

@@ -5,6 +5,7 @@ import { requireRolePage } from "@/lib/auth/guard";
 import { listGroupsForAdmin } from "@/lib/groups/server/groups.service";
 import { listServicesForAdmin } from "@/lib/services/server/services.service";
 import { listUsersForAdmin } from "@/lib/users/server/user.service";
+import { getSiteSettings } from "@/lib/siteSettings/server/siteSettings.service";
 
 interface SuperAdminPageProps {
   params: Promise<{ locale: string }>;
@@ -21,11 +22,12 @@ export default async function SuperAdminPage({ params }: SuperAdminPageProps) {
   const { locale } = await params;
   await requireRolePage(["superAdmin"], locale);
 
-  const [users, groups, services] = await Promise.all([
+  const [users, groups, services, siteSettings] = await Promise.all([
     listUsersForAdmin(),
     listGroupsForAdmin(),
     listServicesForAdmin(),
+    getSiteSettings(),
   ]);
 
-  return <SuperAdminDashboard users={users} groups={groups} services={services} />;
+  return <SuperAdminDashboard users={users} groups={groups} services={services} siteSettings={siteSettings} />;
 }

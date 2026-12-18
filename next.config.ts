@@ -14,6 +14,7 @@ const nextConfig: NextConfig = {
   async redirects() {
     return legacyRedirects();
   },
+  serverExternalPackages: ['@react-pdf/renderer'],
 };
 
 export default withNextIntl(nextConfig);
