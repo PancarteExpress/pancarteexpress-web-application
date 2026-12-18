@@ -46,7 +46,6 @@ export default async function LocaleLayout({
   const { locale } = await params;
   if (!hasLocale(LOCALES, locale)) notFound();
   const messages = await getMessages();
-  const { announcementVisible } = await getSiteSettings();
   const announcementText = getAnnouncementText(await getSiteSettings(), locale);
 
   return (

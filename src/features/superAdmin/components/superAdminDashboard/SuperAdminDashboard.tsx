@@ -275,15 +275,12 @@ export function SuperAdminDashboard({ users, groups, services, siteSettings }: S
         <>       
         <div className={styles.topbar}>
             <p className={styles.pageTitle}>Configurer le visuel du site</p>
-            <p className={styles.pageSub}>Les changements effectuees ici se reflete directement sur l'ecran des utilisateurs</p>
+            <p className={styles.pageSub}>Les changements effectuees ici se reflete directement sur l ecran des utilisateurs</p>
         </div>
 
         <div className={styles.tableCard}>
             <AnnouncementToggle initialVisible={siteSettings.announcementVisible} />
-            <AnnouncementTextForm
-                initialFr={siteSettings.announcementTextFr}
-                initialEn={siteSettings.announcementTextEn}
-            />
+            <AnnouncementTextForm initialFr={siteSettings.announcementTextFr} initialEn={siteSettings.announcementTextEn}/>
         </div>
         </>
         )}
