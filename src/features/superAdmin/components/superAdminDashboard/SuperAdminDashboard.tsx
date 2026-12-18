@@ -117,7 +117,7 @@ export function SuperAdminDashboard({ users, groups, services, siteSettings }: S
 
             <div className={`${styles.navItem} ${activeSection === 'gemini' ? styles.active : ''}`}
                 onClick={() => setActiveSection('gemini')}>
-                <FaRobot size={20} style={{color : '#D8E8F8'}} /> Gemini
+                <FaRobot size={20} style={{color : '#D8E8F8'}} /> Analyse des fins services
             </div>
             
             <div className={`${styles.navItem} ${activeSection === 'archives' ? styles.active : ''}`}
@@ -283,8 +283,8 @@ export function SuperAdminDashboard({ users, groups, services, siteSettings }: S
         {activeSection === 'gemini' && (
         <>       
         <div className={styles.topbar}>
-            <p className={styles.pageTitle}>Configurer le visuel du site</p>
-            <p className={styles.pageSub}>Les changements effectuees ici se reflete directement sur l ecran des utilisateurs</p>
+            <p className={styles.pageTitle}>Analyse des fins services</p>
+            <p className={styles.pageSub}>On utilise ici un agent AI pour faire un premier tri entre les services réussis et ceux à vérifier</p>
         </div>
 
         <div className={styles.tableCard}>
@@ -297,7 +297,7 @@ export function SuperAdminDashboard({ users, groups, services, siteSettings }: S
         {activeSection === 'configuration' && (
         <>       
         <div className={styles.topbar}>
-            <p className={styles.pageTitle}>Configurer le visuel du site</p>
+            <p className={styles.pageTitle}>Configuration</p>
             <p className={styles.pageSub}>Les changements effectuees ici se reflete directement sur l ecran des utilisateurs</p>
         </div>
 

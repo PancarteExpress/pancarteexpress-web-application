@@ -43,20 +43,19 @@
 }
 
 .container .sidebar nav {
-  margin: 20px 5vw;
+  margin: 20px;
   display: grid; 
   grid-template-columns: 1fr;
   gap: 10px;
 }
 
 .container .sidebar nav .navItem {
-  padding: 15px;
+  padding: 11px;
   border: 1px solid #D8E8F8;
   border-radius: 10px;
 
   display: flex;
-  align-items: center;
-  justify-content: center;
+  justify-content: left;
   gap: 10px;
   cursor: pointer;
 }
@@ -67,15 +66,15 @@
 
 .container .sidebar nav .active {
 
-  padding: 15px;
   border: none;
   background-color: #0E4D9A;
-  font-weight: 900;
+  font-weight: 700;
+  border: 1px solid #D8E8F8;
 }
 
 .container .main {
   display: flex;
-  flex: 3;
+  flex: 5;
   flex-direction: column;
   
   gap: 20px;
@@ -83,6 +82,8 @@
 
   padding-top: 50px;
   padding-bottom: 20px;
+
+  
 }
 
 .container .main .topbar {
