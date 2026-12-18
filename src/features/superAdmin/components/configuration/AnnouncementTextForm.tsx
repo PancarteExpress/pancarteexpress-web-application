@@ -86,7 +86,7 @@ export function AnnouncementTextForm({ initialFr, initialEn }: AnnouncementTextF
         )}
       </div>
 
-      {!saved.fr && <p className={styles.desc}>Sans texte français, la bande reste masquée même si elle est activée.</p>}
+      {!saved.fr && <p className={styles.desc}>Sans texte, la bande reste masquée même si elle est activée.</p>}
     </form>
   );
 }
