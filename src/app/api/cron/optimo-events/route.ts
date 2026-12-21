@@ -1,42 +1,27 @@
 import { NextResponse } from 'next/server';
 import { isCronAuthorized } from '@/lib/cron/server/cronAuth';
-import { fetchCompletedTasks } from '@/lib/optimoroute/server/completedTasks';
- 
+import { syncCompletedTasks } from '@/lib/verification/server/syncCompletedTasks';
+
 /**
- * Vérification IA, étape « lecture » : tâches terminées dans OptimoRoute, avec leurs photos.
- *
- * PAS ENCORE PLANIFIÉE dans vercel.json : sans curseur en base (SyncCursor), la route ne sait pas
- * où elle s'était arrêtée. D'ici là, on l'appelle à la main, avec ?after_tag=<tag> pour reprendre :
- *   curl -H "Authorization: Bearer $CRON_SECRET" "https://<preview>/api/cron/optimo-events?after_tag=..."
- *
- * Ne renvoie ni ne journalise les URL des photos (jetons temporaires) : seulement leur nombre.
+ * Cron Vercel, chaque minute (vercel.json) : enregistre dans ServiceVerification
+ * les tâches OptimoRoute terminées depuis le dernier passage (curseur dans SyncCursor).
+ * Vercel n'exécute les crons que sur le déploiement de Production.
  */
 export async function GET(request: Request) {
   if (!isCronAuthorized(request)) {
     return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
   }
- 
-  const afterTag = new URL(request.url).searchParams.get('after_tag') ?? undefined;
-  const result = await fetchCompletedTasks(afterTag);
- 
+
+  const result = await syncCompletedTasks();
+
   if (!result.ok) {
-    // Le tag ne doit pas avancer : les mêmes événements seront relus au prochain passage
-    console.error('[optimo-events] Échec', result.error);
-    return NextResponse.json({ error: 'optimoFailed', detail: result.error }, { status: 502 });
+    // Le curseur n'a pas avancé pour le lot en échec : il sera relu au prochain passage
+    console.error('[optimo-events] Échec', result);
+    return NextResponse.json({ error: 'optimoFailed', detail: result.error, saved: result.saved }, { status: 502 });
   }
- 
-  const summary = {
-    tag: result.tag,
-    remainingEvents: result.remainingEvents,
-    tasks: result.tasks.map((task) => ({
-      orderNo: task.orderNo,
-      status: task.status,
-      completedAt: task.completedAt,
-      photoCount: task.photos.length,
-      error: task.error,
-    })),
-  };
-  console.info('[optimo-events] Terminé', { ...summary, tasks: summary.tasks.length });
-  return NextResponse.json(summary);
+
+  if (result.saved > 0 || result.skipped > 0 || result.remainingEvents > 0) {
+    console.info('[optimo-events]', result);
+  }
+  return NextResponse.json(result);
 }
- 
