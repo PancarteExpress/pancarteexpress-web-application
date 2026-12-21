@@ -297,6 +297,7 @@ model ServiceAddress {
 
   services Service[]
   attachments ServiceAttachment[]
+  verifications ServiceVerification[]
 
   optimoSyncStatus OptimoSyncStatus @default(PENDING)
   optimoRouteId    String?
@@ -465,4 +466,84 @@ model SiteSetting {
   announcementTextFr  String   @default("")
   announcementTextEn  String   @default("")
   updatedAt           DateTime @updatedAt
+}
+
+// ─── Vérification IA des photos de fin de service ───
+
+/// Traitement de l'analyse IA d'une tâche
+enum VerificationStatus {
+  PENDING /// tâche terminée enregistrée, analyse à faire
+  PROCESSING /// réservée par une exécution du cron (verrou)
+  DONE /// analyse terminée, verdict disponible
+  ERROR /// échec de l'analyse ; relancée plus tard (nextAttemptAt)
+}
+
+enum VerificationVerdict {
+  PASS
+  FAIL
+  UNCERTAIN
+}
+
+/// Une tâche OptimoRoute terminée par un employé, et sa vérification.
+/// Les photos ne sont PAS stockées : liens frais redemandés à OptimoRoute (get_completion_details) à l'affichage.
+model ServiceVerification {
+  id                 String          @id @default(cuid())
+  /// Identifiant interne OptimoRoute : seule clé sûre (un orderNo peut exister en double dans OptimoRoute)
+  optimoId           String          @unique
+  /// Numéro de tâche tel qu'OptimoRoute l'a renvoyé : « PE-11320 », « PE-11320-R »
+  orderNo            String
+  addressNumber      Int
+  /// null si le numéro PE n'existe pas dans cette base (ex. base de dev) ou si l'adresse a été supprimée
+  serviceAddressId   String?
+  serviceAddress     ServiceAddress? @relation(fields: [serviceAddressId], references: [id], onDelete: SetNull)
+  isOpenHouseRemoval Boolean         @default(false)
+
+  // Données OptimoRoute, rafraîchies à chaque nouvel événement « success » de la tâche
+  optimoStatus   String?
+  completedAt    DateTime?
+  note           String?   @db.Text
+  /// Distance (m) entre l'employé et l'adresse à la fin du service
+  distanceMeters Float?
+  photoCount     Int       @default(0)
+  /// Erreur de get_completion_details pour cette tâche (ex. ERR_ORD_NOT_FOUND)
+  fetchError     String?
+
+  // Analyse IA (étape suivante)
+  status        VerificationStatus   @default(PENDING)
+  attempts      Int                  @default(0)
+  nextAttemptAt DateTime             @default(now())
+  lockedAt      DateTime?
+  lastError     String?
+  verdict       VerificationVerdict?
+  confidence    Float?
+  summary       String?              @db.Text
+  /// [{ criterion, expected, observed, ok }], validé par Zod
+  findings      Json?
+  model         String?
+  promptVersion String?
+  inputTokens   Int?
+  outputTokens  Int?
+  analyzedAt    DateTime?
+
+  // Décision du superAdmin
+  /// PASS ou FAIL seulement (validé par Zod)
+  reviewVerdict VerificationVerdict?
+  reviewNote    String?
+  reviewedAt    DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([completedAt])
+  @@index([status, nextAttemptAt])
+  @@index([verdict, reviewedAt])
+  @@index([serviceAddressId])
+  @@index([addressNumber])
+}
+
+/// Curseur de lecture d'une source externe. key = « optimo-events » : dernier tag de get_events.
+model SyncCursor {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
 }

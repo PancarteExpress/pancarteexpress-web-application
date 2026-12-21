@@ -1,0 +1,149 @@
+/* TEMPORAIRE — section « test » du tableau de bord superAdmin */
+
+.panel {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.muted {
+  color: #5F7FA8;
+  font-size: 13px;
+}
+
+.error {
+  color: #B42318;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.task {
+  background: #fff;
+  border: 1px solid #D8E8F8;
+  border-radius: 10px;
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.taskHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.orderNo {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #092E5B;
+}
+
+.pill,
+.badge {
+  border-radius: 20px;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.pill {
+  background: #F4F8FD;
+  border: 1px solid #D8E8F8;
+  color: #092E5B;
+}
+
+.badgeOk {
+  background: #ECFDF3;
+  border: 1px solid #ABEFC6;
+  color: #067647;
+}
+
+.badgeBad {
+  background: #FEF3F2;
+  border: 1px solid #FECDCA;
+  color: #B42318;
+}
+
+.badgeInfo {
+  background: #F4F8FD;
+  border: 1px solid #C5D8EF;
+  color: #0E4D9A;
+}
+
+.badgeUnknown {
+  background: #F2F4F7;
+  border: 1px solid #D0D5DD;
+  color: #475467;
+}
+
+.note {
+  font-size: 14px;
+  color: #092E5B;
+}
+
+.photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.photoLink {
+  display: block;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid #D8E8F8;
+}
+
+.photo {
+  display: block;
+  width: 220px;
+  height: 165px;
+  object-fit: cover;
+}
+
+.analyzeButton {
+  margin-left: auto;
+  border-radius: 8px;
+  padding: 5px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  background: #0E4D9A;
+  color: #fff;
+  border: 1px solid #0E4D9A;
+}
+
+.analyzeButton:disabled {
+  opacity: .6;
+  cursor: default;
+}
+
+.analysis {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  background: #F4F8FD;
+  border-radius: 8px;
+}
+
+.findings {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.findingOk {
+  color: #067647;
+}
+
+.findingBad {
+  color: #B42318;
+}

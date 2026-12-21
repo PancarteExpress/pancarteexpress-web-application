@@ -1,0 +1,96 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const authMock = vi.hoisted(() => vi.fn());
+const listVerificationsForAdmin = vi.hoisted(() => vi.fn());
+const getOptimoCompletionDetails = vi.hoisted(() => vi.fn());
+
+vi.mock("server-only", () => ({}));
+vi.mock("@/app/auth", () => ({ auth: authMock }));
+vi.mock("./verification.service", () => ({ listVerificationsForAdmin }));
+
+const analyzeVerification = vi.hoisted(() => vi.fn());
+vi.mock("./analyzeVerification", () => ({ analyzeVerification }));
+
+vi.mock("@/lib/optimoroute/server/client", () => ({ getOptimoCompletionDetails, MAX_COMPLETION_ORDERS: 500 }));
+
+const { listVerificationsAction, getVerificationPhotosAction, analyzeVerificationAction } = await import("./verification.actions");
+
+const nonSuperAdminSessions = [null, { user: { id: "u1", role: "groupAdmin" } }, { user: { id: "u1", role: "user" } }];
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  authMock.mockResolvedValue({ user: { id: "sa", role: "superAdmin" } });
+});
+
+describe("listVerificationsAction", () => {
+  it.each(nonSuperAdminSessions)("refuse tout autre rôle que superAdmin (%o)", async (session) => {
+    authMock.mockResolvedValue(session);
+    await expect(listVerificationsAction()).resolves.toEqual({ ok: false, error: "Non autorisé." });
+    expect(listVerificationsForAdmin).not.toHaveBeenCalled();
+  });
+
+  it("renvoie la liste", async () => {
+    const rows = [{ id: "v1", orderNo: "PE-1" }];
+    listVerificationsForAdmin.mockResolvedValue(rows);
+    await expect(listVerificationsAction()).resolves.toEqual({ ok: true, verifications: rows });
+  });
+});
+
+describe("getVerificationPhotosAction", () => {
+  it.each(nonSuperAdminSessions)("refuse tout autre rôle que superAdmin (%o)", async (session) => {
+    authMock.mockResolvedValue(session);
+    await expect(getVerificationPhotosAction(["a"])).resolves.toEqual({ ok: false, error: "Non autorisé." });
+    expect(getOptimoCompletionDetails).not.toHaveBeenCalled();
+  });
+
+  it.each([[[]], [["x".repeat(65)]], [Array.from({ length: 501 }, (_, i) => `id-${i}`)], ["pas un tableau"]])(
+    "refuse des identifiants invalides (%#)",
+    async (ids) => {
+      await expect(getVerificationPhotosAction(ids as string[])).resolves.toEqual({ ok: false, error: "Données invalides." });
+      expect(getOptimoCompletionDetails).not.toHaveBeenCalled();
+    },
+  );
+
+  it("demande par id, sans doublon, et renvoie les photos par tâche", async () => {
+    getOptimoCompletionDetails.mockResolvedValue({
+      ok: true,
+      orders: [
+        { id: "a", success: true, data: { status: "success", form: { images: [{ url: "https://x.test/1.jpg", type: "image/jpeg" }] } } },
+        { id: "b", success: true, data: { status: "success", form: null } },
+        { id: "c", success: false, code: "ERR_ORD_NOT_FOUND" },
+      ],
+    });
+
+    const result = await getVerificationPhotosAction(["a", "b", "c", "a"]);
+
+    expect(getOptimoCompletionDetails).toHaveBeenCalledWith([{ id: "a" }, { id: "b" }, { id: "c" }]);
+    expect(result).toEqual({
+      ok: true,
+      photos: { a: [{ url: "https://x.test/1.jpg", type: "image/jpeg" }], b: [] },
+    });
+  });
+
+  it("renvoie l'erreur d'OptimoRoute", async () => {
+    getOptimoCompletionDetails.mockResolvedValue({ ok: false, error: "fetch failed" });
+    await expect(getVerificationPhotosAction(["a"])).resolves.toEqual({ ok: false, error: "fetch failed" });
+  });
+});
+
+describe("analyzeVerificationAction", () => {
+  it.each(nonSuperAdminSessions)("refuse tout autre rôle que superAdmin (%o)", async (session) => {
+    authMock.mockResolvedValue(session);
+    await expect(analyzeVerificationAction("v1")).resolves.toEqual({ ok: false, error: "Non autorisé." });
+    expect(analyzeVerification).not.toHaveBeenCalled();
+  });
+
+  it.each(["", "x".repeat(65)])("refuse un identifiant invalide (« %s »)", async (id) => {
+    await expect(analyzeVerificationAction(id)).resolves.toEqual({ ok: false, error: "Données invalides." });
+    expect(analyzeVerification).not.toHaveBeenCalled();
+  });
+
+  it("lance l'analyse et renvoie son résultat", async () => {
+    analyzeVerification.mockResolvedValue({ ok: true, verdict: "PASS", usedAi: true });
+    await expect(analyzeVerificationAction("v1")).resolves.toEqual({ ok: true, verdict: "PASS", usedAi: true });
+    expect(analyzeVerification).toHaveBeenCalledWith("v1");
+  });
+});

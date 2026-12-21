@@ -1,3 +1,5 @@
+import { parseAddressNumber } from "@/lib/services/addressNumber";
+
 /**
  * Seul le déploiement de production envoie des tâches « réelles ».
  * Local (VERCEL_ENV absent) et Preview : tâches marquées TEST, numéro préfixé.
@@ -16,4 +18,21 @@ export function taskOrderNo(orderNo: string): string {
 /** Avertissement en tête hors prod ; le reste est identique à l'aperçu */
 export function taskNotes(notes: string): string {
   return isProductionDeploy() ? notes : `${TEST_NOTE}\n${notes}`;
+}
+
+/**
+ * Inverse de taskOrderNo : décode un numéro de tâche OptimoRoute de CET environnement.
+ * Prod : « PE-11320 » ou « PE-11320-R ». Hors prod : seulement « TEST-PE-… ».
+ * null pour tout le reste (anciennes tâches WooCommerce, tâches de l'autre environnement) :
+ * la clé API étant la même partout, une Preview ne doit jamais traiter une vraie tâche.
+ */
+export function parseTaskOrderNo(
+  taskNo: string,
+): { addressNumber: number; isOpenHouseRemoval: boolean } | null {
+  const prefix = isProductionDeploy() ? "" : TEST_PREFIX;
+  if (!taskNo.startsWith(prefix)) return null;
+  const match = /^PE-(\d+)(-R)?$/.exec(taskNo.slice(prefix.length));
+  if (!match) return null;
+  const addressNumber = parseAddressNumber(match[1]);
+  return addressNumber === null ? null : { addressNumber, isOpenHouseRemoval: match[2] !== undefined };
 }
