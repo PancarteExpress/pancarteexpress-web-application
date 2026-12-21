@@ -12,58 +12,10 @@
   font-size: 13px;
 }
 
-.toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-  margin: 20px 10px;
-}
-
-.button,
-.secondary {
-  border-radius: 8px;
-  padding: 9px 16px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.button {
-  background: #0E4D9A;
-  color: #fff;
-  border: 1px solid #0E4D9A;
-}
-
-.secondary {
-  background: #fff;
-  color: #0E4D9A;
-  border: 1px solid #C5D8EF;
-}
-
-.button:disabled,
-.secondary:disabled {
-  opacity: .6;
-  cursor: default;
-}
-
 .error {
   color: #B42318;
   font-weight: 600;
   font-size: 14px;
-}
-
-.entry {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding-top: 14px;
-  border-top: 1px solid #E3ECF7;
-}
-
-.entryTitle {
-  font-size: 1rem;
-  font-weight: 700;
-  color: #092E5B;
 }
 
 .task {
@@ -116,6 +68,12 @@
   color: #B42318;
 }
 
+.badgeInfo {
+  background: #F4F8FD;
+  border: 1px solid #C5D8EF;
+  color: #0E4D9A;
+}
+
 .badgeUnknown {
   background: #F2F4F7;
   border: 1px solid #D0D5DD;
@@ -147,19 +105,45 @@
   object-fit: cover;
 }
 
-.raw summary {
-  cursor: pointer;
-  color: #0E4D9A;
-  font-size: 13px;
+.analyzeButton {
+  margin-left: auto;
+  border-radius: 8px;
+  padding: 5px 12px;
+  font-size: 12px;
   font-weight: 600;
+  cursor: pointer;
+  background: #0E4D9A;
+  color: #fff;
+  border: 1px solid #0E4D9A;
 }
 
-.raw pre {
-  margin-top: 8px;
-  max-height: 400px;
-  overflow: auto;
+.analyzeButton:disabled {
+  opacity: .6;
+  cursor: default;
+}
+
+.analysis {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
   background: #F4F8FD;
   border-radius: 8px;
-  padding: 12px;
-  font-size: 12px;
+}
+
+.findings {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.findingOk {
+  color: #067647;
+}
+
+.findingBad {
+  color: #B42318;
 }
