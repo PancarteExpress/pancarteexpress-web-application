@@ -92,8 +92,6 @@ function VerificationCard({
       <header className={styles.taskHead}>
         <span className={styles.orderNo}>{v.orderNo ?? "Sans numéro"}</span>
         {v.addressNumber === null && <span className={styles.pill}>Saisie dans OptimoRoute</span>}
-
-        <span className={styles.orderNo}>{v.orderNo}</span>
         {v.isOpenHouseRemoval && <span className={styles.pill}>Retrait visite libre</span>}
         
         <span className={styles.pill}>Terminée : {formatDate(v.completedAt)}</span>
