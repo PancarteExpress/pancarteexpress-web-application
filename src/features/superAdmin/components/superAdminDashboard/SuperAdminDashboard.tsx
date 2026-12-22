@@ -29,6 +29,7 @@ import { LegacyArchives } from "../archives/LegacyArchives";
 import { AnnouncementToggle } from "../configuration/AnnouncementToggle";
 import { AnnouncementTextForm } from "../configuration/AnnouncementTextForm";
 import { SiteSettings } from "@/lib/siteSettings/siteSettings.types";
+import { color } from "framer-motion";
 
 interface SuperAdminDashboardProps {
   users: AdminUserRow[];
@@ -125,8 +126,6 @@ export function SuperAdminDashboard({ users, groups, services, siteSettings }: S
                 <FaArchive size={20} style={{color : '#D8E8F8'}} /> {t("nav.archives")}
             </div>
             
-            
-
             <div className={`${styles.navItem} ${activeSection === 'configuration' ? styles.active : ''}`}
                 onClick={() => setActiveSection('configuration')}>
                 <IoMdSettings size={20} style={{color : '#D8E8F8'}} /> Configuration
@@ -284,6 +283,7 @@ export function SuperAdminDashboard({ users, groups, services, siteSettings }: S
         <>       
         <div className={styles.topbar}>
             <p className={styles.pageTitle}>Analyse des fins services</p>
+            <span style={{color : 'red', fontWeight: "700"}}>* CETTE FONCTIONNALITÉS EST ENCORE EN DÉVELOPPEMENT *</span>
             <p className={styles.pageSub}>On utilise ici un agent AI pour faire un premier tri entre les services réussis et ceux à vérifier</p>
         </div>
 
