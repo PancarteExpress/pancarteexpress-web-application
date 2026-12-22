@@ -92,10 +92,9 @@ function VerificationCard({
       <header className={styles.taskHead}>
         <span className={styles.orderNo}>{v.orderNo}</span>
         {v.isOpenHouseRemoval && <span className={styles.pill}>Retrait visite libre</span>}
-        <span className={styles.pill}>Statut : {v.optimoStatus ?? "—"}</span>
         <span className={styles.pill}>Terminée : {formatDate(v.completedAt)}</span>
         <DistanceBadge meters={v.distanceMeters} />
-                <AnalysisBadge verification={v} />
+        <AnalysisBadge verification={v} />
         <button
           type="button"
           className={styles.analyzeButton}
