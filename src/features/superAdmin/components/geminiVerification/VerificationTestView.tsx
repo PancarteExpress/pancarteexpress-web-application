@@ -90,9 +90,14 @@ function VerificationCard({
   return (
     <article className={styles.task}>
       <header className={styles.taskHead}>
+        <span className={styles.orderNo}>{v.orderNo ?? "Sans numéro"}</span>
+        {v.addressNumber === null && <span className={styles.pill}>Saisie dans OptimoRoute</span>}
+
         <span className={styles.orderNo}>{v.orderNo}</span>
         {v.isOpenHouseRemoval && <span className={styles.pill}>Retrait visite libre</span>}
+        
         <span className={styles.pill}>Terminée : {formatDate(v.completedAt)}</span>
+        
         <DistanceBadge meters={v.distanceMeters} />
         <AnalysisBadge verification={v} />
         <button
@@ -122,7 +127,7 @@ function VerificationCard({
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={photo.url}
-                alt={`Photo ${i + 1} de ${v.orderNo}`}
+                alt={`Photo ${i + 1} de ${v.orderNo ?? "la tâche"}`}
                 className={styles.photo}
                 referrerPolicy="no-referrer"
                 loading="lazy"
@@ -133,7 +138,7 @@ function VerificationCard({
       )}
 
       <p className={styles.muted}>
-        Numéro PE : {v.addressNumber} · id OptimoRoute : {v.optimoId}
+        Numéro PE : {v.addressNumber ?? "—"} · id OptimoRoute : {v.optimoId}
       </p>
     </article>
   );

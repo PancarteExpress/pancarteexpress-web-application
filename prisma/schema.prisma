@@ -490,9 +490,11 @@ model ServiceVerification {
   id                 String          @id @default(cuid())
   /// Identifiant interne OptimoRoute : seule clé sûre (un orderNo peut exister en double dans OptimoRoute)
   optimoId           String          @unique
-  /// Numéro de tâche tel qu'OptimoRoute l'a renvoyé : « PE-11320 », « PE-11320-R »
-  orderNo            String
-  addressNumber      Int
+  /// Numéro de tâche tel qu'OptimoRoute l'a renvoyé : « PE-11320 », « PE-11320-R », ou numéro libre
+  /// d'une tâche saisie à la main dans OptimoRoute (« 51794 NOTE ») ; null si vide
+  orderNo            String?
+  /// Numéro PE ; null pour une tâche qui ne vient pas du site
+  addressNumber      Int?
   /// null si le numéro PE n'existe pas dans cette base (ex. base de dev) ou si l'adresse a été supprimée
   serviceAddressId   String?
   serviceAddress     ServiceAddress? @relation(fields: [serviceAddressId], references: [id], onDelete: SetNull)

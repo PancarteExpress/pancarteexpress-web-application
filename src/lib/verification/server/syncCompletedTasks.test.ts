@@ -94,6 +94,21 @@ describe('syncCompletedTasks', () => {
     expect(prismaMock.serviceVerification.upsert.mock.calls[0][0].create.serviceAddressId).toBeNull();
   });
 
+  it('tâche saisie dans OptimoRoute (sans numéro PE) : enregistrée sans lien, sans recherche d’adresse', async () => {
+    fetchCompletedTasks.mockResolvedValue(
+      batch([task({ optimoId: 'id-9', orderNo: '51794 NOTE', addressNumber: null })], 'tag-2'),
+    );
+    const result = await syncCompletedTasks();
+    expect(result).toMatchObject({ ok: true, saved: 1 });
+    expect(prismaMock.serviceAddress.findMany).not.toHaveBeenCalled();
+    expect(prismaMock.serviceVerification.upsert.mock.calls[0][0].create).toMatchObject({
+      optimoId: 'id-9',
+      orderNo: '51794 NOTE',
+      addressNumber: null,
+      serviceAddressId: null,
+    });
+  });
+
   it('ne touche jamais aux champs de l’analyse IA', async () => {
     fetchCompletedTasks.mockResolvedValue(batch([task()], 'tag-2'));
     await syncCompletedTasks();

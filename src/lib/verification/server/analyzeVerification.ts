@@ -34,6 +34,7 @@ Règles :
 const verificationForAnalysisSelect = {
   id: true,
   optimoId: true,
+  addressNumber: true,
   isOpenHouseRemoval: true,
   serviceAddress: {
     select: {
@@ -81,6 +82,15 @@ export async function analyzeVerification(id: string): Promise<AnalysisResult> {
     });
 
     // Cas réglés sans IA (gratuits)
+    if (row.addressNumber === null) {
+      return await saveVerdict(id, {
+        verdict: 'UNCERTAIN',
+        confidence: 0,
+        summary: 'Tâche saisie directement dans OptimoRoute (pas de demande sur le site) : comparaison impossible pour l’instant.',
+        findings: [],
+      });
+    }
+
     if (!row.serviceAddress) {
       return await saveVerdict(id, {
         verdict: 'UNCERTAIN',

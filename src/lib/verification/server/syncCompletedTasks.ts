@@ -36,11 +36,15 @@ export async function syncCompletedTasks(): Promise<SyncCompletedTasksResult> {
     const tasks = result.tasks.filter((t): t is CompletedTask & { optimoId: string } => t.optimoId !== null);
     skipped += result.tasks.length - tasks.length;
 
-    const addressIdByNumber = await findAddressIds(tasks.map((t) => t.addressNumber));
+    const addressIdByNumber = await findAddressIds(
+      tasks.flatMap((t) => (t.addressNumber === null ? [] : [t.addressNumber])),
+    );
 
     await prisma.$transaction([
       ...tasks.map((task) => {
-        const data = toOptimoFields(task, addressIdByNumber.get(task.addressNumber) ?? null);
+        // Tâche hors site (saisie à la main dans OptimoRoute) : aucune demande à relier
+        const serviceAddressId = task.addressNumber === null ? null : (addressIdByNumber.get(task.addressNumber) ?? null);
+        const data = toOptimoFields(task, serviceAddressId);
         return prisma.serviceVerification.upsert({
           where: { optimoId: task.optimoId },
           create: { optimoId: task.optimoId, ...data },

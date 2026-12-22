@@ -36,3 +36,14 @@ export function parseTaskOrderNo(
   const addressNumber = parseAddressNumber(match[1]);
   return addressNumber === null ? null : { addressNumber, isOpenHouseRemoval: match[2] !== undefined };
 }
+
+/**
+ * Tâche OptimoRoute à traiter dans CET environnement, quel que soit son numéro.
+ * Prod : toutes sauf les « TEST-… », y compris les tâches saisies à la main par l'équipe
+ * (« 51794 NOTE », numéro vide…), qui ne viennent pas du site.
+ * Hors prod : seulement les « TEST-… », pour qu'une Preview ne lise jamais une vraie tâche (même clé API).
+ */
+export function isOwnEnvironmentTask(taskNo: string | null | undefined): boolean {
+  const isTest = taskNo?.startsWith(TEST_PREFIX) ?? false;
+  return isProductionDeploy() ? !isTest : isTest;
+}

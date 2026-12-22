@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { parseTaskOrderNo, taskNotes, taskOrderNo } from './environment';
+import { parseTaskOrderNo, taskNotes, taskOrderNo, isOwnEnvironmentTask } from './environment';
 
 describe('marquage des tâches hors prod', () => {
   afterEach(() => vi.unstubAllEnvs());
@@ -43,5 +43,28 @@ describe('parseTaskOrderNo', () => {
   it.each(['58812', 'pe-11320', 'PE-', 'PE-11320-X', 'PE-11320 ', 'PE-99999999999'])('rejette « %s »', (taskNo) => {
     vi.stubEnv('VERCEL_ENV', 'production');
     expect(parseTaskOrderNo(taskNo)).toBeNull();
+  });
+});
+
+describe('isOwnEnvironmentTask', () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it.each(['PE-11320', 'PE-11320-R', '51794 NOTE', 'NACELLE', '', null, undefined])(
+    'production : accepte toute tâche hors TEST (« %s »)',
+    (taskNo) => {
+      vi.stubEnv('VERCEL_ENV', 'production');
+      expect(isOwnEnvironmentTask(taskNo)).toBe(true);
+    },
+  );
+
+  it('production : refuse les tâches TEST', () => {
+    vi.stubEnv('VERCEL_ENV', 'production');
+    expect(isOwnEnvironmentTask('TEST-PE-11320')).toBe(false);
+  });
+
+  it.each(['preview', ''])('hors prod (VERCEL_ENV = « %s ») : seulement les tâches TEST', (env) => {
+    vi.stubEnv('VERCEL_ENV', env);
+    expect(isOwnEnvironmentTask('TEST-PE-11320')).toBe(true);
+    for (const taskNo of ['PE-11320', '51794 NOTE', '', null]) expect(isOwnEnvironmentTask(taskNo)).toBe(false);
   });
 });

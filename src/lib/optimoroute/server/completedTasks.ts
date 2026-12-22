@@ -1,6 +1,6 @@
 import 'server-only';
 import { OPTIMO_SUCCESS, type OptimoCompletion, type OptimoEvent } from '../completion.schema';
-import { parseTaskOrderNo } from '../environment';
+import { isOwnEnvironmentTask, parseTaskOrderNo } from '../environment';
 import { getOptimoCompletionDetails, getOptimoEvents, type OptimoOrderRef } from './client';
 
 export type CompletedTaskPhoto = { url: string; type: string | null };
@@ -9,10 +9,12 @@ export type CompletedTaskPhoto = { url: string; type: string | null };
 export type CompletedTask = {
   /** Identifiant interne OptimoRoute (orderId de l'événement) : seule clé sûre, un orderNo pouvant être en double */
   optimoId: string | null;
-  /** Numéro OptimoRoute tel quel : « PE-11320 », « PE-11320-R », « TEST-PE-11320 » */
-  orderNo: string;
-  /** Numéro PE de la ServiceAddress (11320) */
-  addressNumber: number;
+  /**
+   * Numéro OptimoRoute tel quel, null si vide
+   */
+  orderNo: string | null;
+  /** Numéro PE de la ServiceAddress (11320) ; null pour une tâche qui ne vient pas du site */
+  addressNumber: number | null;
   /** Tâche « PE-n-R » : retrait du lundi après une visite libre */
   isOpenHouseRemoval: boolean;
   /** data.status de get_completion_details (en principe « success ») ; null si introuvable */
@@ -42,8 +44,9 @@ export type CompletedTasksResult =
   | { ok: false; error: string };
 
 /**
- * Lit les nouveaux événements d'OptimoRoute et renvoie les tâches terminées avec succès,
- * de CET environnement seulement (voir parseTaskOrderNo), avec leurs photos.
+ * Lit les nouveaux événements d'OptimoRoute et renvoie TOUTES les tâches terminées avec succès
+ * (« Completed »), de CET environnement seulement (voir isOwnEnvironmentTask), avec leurs photos.
+ * Les tâches « PE-… » du site sont décodées (numéro PE, retrait -R) ; les autres gardent leur numéro libre.
  *
  * Tout ou rien : si un des deux appels échoue, on renvoie une erreur et l'appelant
  * ne doit PAS avancer son tag ; les mêmes événements seront relus au prochain passage.
@@ -54,22 +57,21 @@ export async function fetchCompletedTasks(afterTag?: string): Promise<CompletedT
 
   // Dernier événement « success » par tâche (les événements peuvent arriver dans le désordre).
   // Clé : l'id OptimoRoute ; à défaut, le numéro (deux tâches peuvent partager un même numéro).
-  const successByTask = new Map<string, OptimoEvent & { orderNo: string }>();
+  const successByTask = new Map<string, OptimoEvent>();
   for (const event of events.events) {
-    if (event.event !== OPTIMO_SUCCESS || !event.orderNo) continue;
-    if (!parseTaskOrderNo(event.orderNo)) continue;
-    const task = { ...event, orderNo: event.orderNo };
-    const key = taskKey(task);
+    if (event.event !== OPTIMO_SUCCESS || !isOwnEnvironmentTask(event.orderNo)) continue;
+    const key = taskKey(event);
+    if (!key) continue; // ni id ni numéro : impossible d'interroger OptimoRoute
     const previous = successByTask.get(key);
-    if (!previous || (task.unixTimestamp ?? 0) >= (previous.unixTimestamp ?? 0)) {
-      successByTask.set(key, task);
+    if (!previous || (event.unixTimestamp ?? 0) >= (previous.unixTimestamp ?? 0)) {
+      successByTask.set(key, event);
     }
   }
 
   const taskEvents = [...successByTask.values()];
   const refs = taskEvents.map((event): OptimoOrderRef => {
     const id = optimoIdOf(event);
-    return id ? { id } : { orderNo: event.orderNo };
+    return id ? { id } : { orderNo: event.orderNo! }; // taskKey garantit un numéro sans id
   });
   const details = await getOptimoCompletionDetails(refs);
   if (!details.ok) return { ok: false, error: `get_completion_details : ${details.error}` };
@@ -82,15 +84,15 @@ export async function fetchCompletedTasks(afterTag?: string): Promise<CompletedT
   }
 
   const tasks = taskEvents.map((event): CompletedTask => {
-    const parsed = parseTaskOrderNo(event.orderNo)!; // déjà filtré plus haut
-    const completion = completionByKey.get(taskKey(event));
+    const parsed = event.orderNo ? parseTaskOrderNo(event.orderNo) : null; // null : tâche hors site
+    const completion = completionByKey.get(taskKey(event)!);
     const data = completion?.success ? completion.data : null;
 
     return {
       optimoId: optimoIdOf(event),
-      orderNo: event.orderNo,
-      addressNumber: parsed.addressNumber,
-      isOpenHouseRemoval: parsed.isOpenHouseRemoval,
+      orderNo: event.orderNo || null,
+      addressNumber: parsed?.addressNumber ?? null,
+      isOpenHouseRemoval: parsed?.isOpenHouseRemoval ?? false,
       status: data?.status ?? null,
       completedAt: data?.endTime?.utcTime ?? event.utcTime ?? null,
       note: data?.form?.note ?? null,
@@ -120,6 +122,7 @@ function optimoIdOf(event: OptimoEvent): string | null {
   return event.orderId ?? event.id ?? null;
 }
 
-function taskKey(event: OptimoEvent & { orderNo: string }): string {
-  return optimoIdOf(event) ?? event.orderNo;
+/** Clé d'une tâche : son id OptimoRoute, sinon son numéro ; null si elle n'a ni l'un ni l'autre */
+function taskKey(event: OptimoEvent): string | null {
+  return optimoIdOf(event) ?? (event.orderNo || null);
 }

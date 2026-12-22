@@ -19,6 +19,7 @@ const { analyzeVerification } = await import('./analyzeVerification');
 const row = {
   id: 'v1',
   optimoId: 'opt-1',
+  addressNumber: 11320,
   isOpenHouseRemoval: false,
   serviceAddress: { addressNumber: 11320, services: [] },
 };
@@ -91,6 +92,14 @@ describe('analyzeVerification', () => {
     expect(getOptimoCompletionDetails).not.toHaveBeenCalled();
     expect(askGemini).not.toHaveBeenCalled();
     expect(lastUpdate()).toMatchObject({ status: 'DONE', verdict: 'UNCERTAIN', model: null, promptVersion: null });
+  });
+
+  it('tâche saisie dans OptimoRoute (sans numéro PE) : incertain, sans IA', async () => {
+    prismaMock.serviceVerification.findUniqueOrThrow.mockResolvedValue({ ...row, addressNumber: null, serviceAddress: null });
+    expect(await analyzeVerification('v1')).toEqual({ ok: true, verdict: 'UNCERTAIN', usedAi: false });
+    expect(getOptimoCompletionDetails).not.toHaveBeenCalled();
+    expect(askGemini).not.toHaveBeenCalled();
+    expect(lastUpdate().summary).toContain('saisie directement dans OptimoRoute');
   });
 
   it('aucune photo : incertain, sans IA', async () => {

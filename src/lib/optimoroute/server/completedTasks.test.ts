@@ -163,6 +163,37 @@ describe('fetchCompletedTasks', () => {
     ]);
   });
 
+  it('production : accepte aussi les tâches saisies à la main dans OptimoRoute', async () => {
+    vi.stubEnv('VERCEL_ENV', 'production');
+    getOptimoEvents.mockResolvedValue({
+      ok: true,
+      tag: 't',
+      remainingEvents: 0,
+      events: [
+        { event: 'success', orderNo: 'PE-11500', orderId: 'a', unixTimestamp: 1 },
+        { event: 'success', orderNo: '51794 NOTE', orderId: 'b', unixTimestamp: 2 },
+        { event: 'success', orderNo: '', orderId: 'c', unixTimestamp: 3 }, // numéro vide
+        { event: 'success', orderNo: 'TEST-PE-1', orderId: 'd', unixTimestamp: 4 }, // tâche de test : ignorée
+        { event: 'start_service', orderNo: '60417', orderId: 'e', unixTimestamp: 5 }, // pas encore terminée
+        { event: 'success', unixTimestamp: 6 }, // ni id ni numéro : ignorée
+      ],
+    });
+    getOptimoCompletionDetails.mockResolvedValue({
+      ok: true,
+      orders: [completion({ id: 'a' }), completion({ id: 'b' }), completion({ id: 'c' }, [])],
+    });
+
+    const result = await fetchCompletedTasks();
+    if (!result.ok) throw new Error(result.error);
+
+    expect(getOptimoCompletionDetails).toHaveBeenCalledWith([{ id: 'a' }, { id: 'b' }, { id: 'c' }]);
+    expect(result.tasks.map((t) => [t.optimoId, t.orderNo, t.addressNumber, t.isOpenHouseRemoval, t.error])).toEqual([
+      ['a', 'PE-11500', 11500, false, null],
+      ['b', '51794 NOTE', null, false, null],
+      ['c', null, null, false, null],
+    ]);
+  });
+
   it('aucune tâche terminée : pas d’appel aux détails inutile, tag avancé', async () => {
     getOptimoEvents.mockResolvedValue({ ok: true, tag: 't2', remainingEvents: 0, events: [{ event: 'on_duty' }] });
     getOptimoCompletionDetails.mockResolvedValue({ ok: true, orders: [] });
