@@ -503,6 +503,8 @@ model ServiceVerification {
   // Données OptimoRoute, rafraîchies à chaque nouvel événement « success » de la tâche
   optimoStatus   String?
   completedAt    DateTime?
+  /// Notes de la tâche, écrites à sa création (par le site ou par l'employé de bureau) : get_orders
+  orderNotes     String?   @db.Text
   note           String?   @db.Text
   /// Distance (m) entre l'employé et l'adresse à la fin du service
   distanceMeters Float?

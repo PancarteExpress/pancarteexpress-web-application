@@ -2,11 +2,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('server-only', () => ({}));
 
-const { getOptimoEvents, getOptimoCompletionDetails } = vi.hoisted(() => ({
+const { getOptimoEvents, getOptimoCompletionDetails, getOptimoOrders } = vi.hoisted(() => ({
   getOptimoEvents: vi.fn(),
   getOptimoCompletionDetails: vi.fn(),
+  getOptimoOrders: vi.fn(),
 }));
-vi.mock('./client', () => ({ getOptimoEvents, getOptimoCompletionDetails }));
+vi.mock('./client', () => ({ getOptimoEvents, getOptimoCompletionDetails, getOptimoOrders }));
 
 import { fetchCompletedTasks } from './completedTasks';
 
@@ -26,12 +27,16 @@ function completion(ref: { orderNo: string } | { id: string }, images = [photo(1
   };
 }
 
-beforeEach(() => vi.stubEnv('VERCEL_ENV', 'preview'));
+beforeEach(() => {
+  vi.stubEnv('VERCEL_ENV', 'preview');
+  getOptimoOrders.mockResolvedValue({ ok: true, orders: [] }); // sans notes par défaut
+});
 
 afterEach(() => {
   vi.unstubAllEnvs();
   getOptimoEvents.mockReset();
   getOptimoCompletionDetails.mockReset();
+  getOptimoOrders.mockReset();
 });
 
 describe('fetchCompletedTasks', () => {
@@ -72,6 +77,7 @@ describe('fetchCompletedTasks', () => {
         isOpenHouseRemoval: false,
         status: 'success',
         completedAt: '2026-12-16T15:00:00',
+        orderNotes: null,
         note: 'Fait',
         distanceMeters: 8.5,
         photos: [
@@ -192,6 +198,55 @@ describe('fetchCompletedTasks', () => {
       ['b', '51794 NOTE', null, false, null],
       ['c', null, null, false, null],
     ]);
+  });
+
+  it('notes de la tâche (get_orders) : lues par id, distinctes de la note du chauffeur', async () => {
+  vi.stubEnv('VERCEL_ENV', 'production');
+  getOptimoEvents.mockResolvedValue({
+    ok: true,
+    tag: 't',
+    remainingEvents: 0,
+    events: [
+      { event: 'success', orderNo: '51794 NOTE', orderId: 'a', unixTimestamp: 1 },
+      { event: 'success', orderNo: 'PE-11500', orderId: 'b', unixTimestamp: 2 },
+      { event: 'success', orderNo: 'PE-11501', orderId: 'c', unixTimestamp: 3 },
+    ],
+  });
+  getOptimoCompletionDetails.mockResolvedValue({
+    ok: true,
+    orders: [completion({ id: 'a' }), completion({ id: 'b' }), completion({ id: 'c' })],
+  });
+  getOptimoOrders.mockResolvedValue({
+    ok: true,
+    orders: [
+      { id: 'a', success: true, data: { notes: '  Installer pancarte RE/MAX\nCôté gauche  ' } },
+      { id: 'b', success: true, data: { notes: '   ' } }, // vide
+      { id: 'c', success: false, code: 'ERR_ORD_NOT_FOUND' },
+    ],
+  });
+
+  const result = await fetchCompletedTasks();
+  if (!result.ok) throw new Error(result.error);
+
+  expect(getOptimoOrders).toHaveBeenCalledWith([{ id: 'a' }, { id: 'b' }, { id: 'c' }]);
+  expect(result.tasks.map((t) => [t.optimoId, t.orderNotes, t.note])).toEqual([
+      ['a', 'Installer pancarte RE/MAX\nCôté gauche', 'Fait'],
+      ['b', null, 'Fait'],
+      ['c', null, 'Fait'],
+    ]);
+  });
+
+  it('échec de get_orders : erreur (le tag ne doit pas avancer)', async () => {
+    getOptimoEvents.mockResolvedValue({
+      ok: true,
+      tag: 't2',
+      remainingEvents: 0,
+      events: [{ event: 'success', orderNo: 'TEST-PE-1', orderId: 'a' }],
+    });
+    getOptimoCompletionDetails.mockResolvedValue({ ok: true, orders: [completion({ id: 'a' })] });
+    getOptimoOrders.mockResolvedValue({ ok: false, error: 'fetch failed' });
+
+    expect(await fetchCompletedTasks('t1')).toEqual({ ok: false, error: 'get_orders : fetch failed' });
   });
 
   it('aucune tâche terminée : pas d’appel aux détails inutile, tag avancé', async () => {

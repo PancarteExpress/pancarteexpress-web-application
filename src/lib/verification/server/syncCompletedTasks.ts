@@ -89,6 +89,7 @@ function toOptimoFields(task: CompletedTask, serviceAddressId: string | null) {
     isOpenHouseRemoval: task.isOpenHouseRemoval,
     optimoStatus: task.status,
     completedAt: parseOptimoUtc(task.completedAt),
+    orderNotes: task.orderNotes,
     note: task.note,
     distanceMeters: task.distanceMeters,
     photoCount: task.photos.length,

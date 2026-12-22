@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
  
 vi.mock('server-only', () => ({}));
  
-import { getOptimoCompletionDetails, getOptimoEvents, MAX_COMPLETION_ORDERS } from './client';
+import { getOptimoCompletionDetails, getOptimoEvents, MAX_COMPLETION_ORDERS, getOptimoOrders } from './client';
  
 const fetchMock = vi.fn();
  
@@ -177,4 +177,44 @@ describe('getOptimoCompletionDetails', () => {
     expect(await getOptimoCompletionDetails([{ id: 'x' }])).toEqual({ ok: false, error: 'AUTH_KEY_UNKNOWN : Clé inconnue' });
   });
 });
- 
+
+describe('getOptimoOrders', () => {
+  it('demande les tâches par id en POST et renvoie leurs notes', async () => {
+    respond({
+      success: false, // une tâche en erreur met success = false à la racine
+      orders: [
+        { id: 'a', success: true, data: { id: 'a', orderNo: '51794 NOTE', notes: 'Installer pancarte' } },
+        { id: 'b', success: false, code: 'ERR_ORD_NOT_FOUND' },
+      ],
+    });
+
+    const result = await getOptimoOrders([{ id: 'a' }, { id: 'b' }]);
+
+    const url = calledUrl();
+    expect(url.pathname).toBe('/v1/get_orders');
+    expect(url.searchParams.get('key')).toBe('cle-test');
+    const init = fetchMock.mock.calls[0][1] as RequestInit;
+    expect(init.method).toBe('POST');
+    expect(JSON.parse(init.body as string)).toEqual({ orders: [{ id: 'a' }, { id: 'b' }] });
+    expect(result).toMatchObject({
+      ok: true,
+      orders: [{ id: 'a', data: { notes: 'Installer pancarte' } }, { id: 'b', code: 'ERR_ORD_NOT_FOUND' }],
+    });
+  });
+
+  it('liste vide : aucun appel', async () => {
+    expect(await getOptimoOrders([])).toEqual({ ok: true, orders: [] });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it(`refuse plus de ${MAX_COMPLETION_ORDERS} références`, async () => {
+    const refs = Array.from({ length: MAX_COMPLETION_ORDERS + 1 }, (_, i) => ({ id: `id-${i}` }));
+    expect((await getOptimoOrders(refs)).ok).toBe(false);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('erreur globale : sans liste', async () => {
+    respond({ success: false, code: 'AUTH_KEY_UNKNOWN', message: 'Clé inconnue' });
+    expect(await getOptimoOrders([{ id: 'a' }])).toEqual({ ok: false, error: 'AUTH_KEY_UNKNOWN : Clé inconnue' });
+  });
+});

@@ -13,6 +13,7 @@ const adminVerificationSelect = {
   isOpenHouseRemoval: true,
   optimoStatus: true,
   completedAt: true,
+  orderNotes: true,
   note: true,
   distanceMeters: true,
   photoCount: true,

@@ -83,6 +83,7 @@
 .note {
   font-size: 14px;
   color: #092E5B;
+  white-space: pre-line;
 }
 
 .photos {

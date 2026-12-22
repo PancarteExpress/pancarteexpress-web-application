@@ -91,7 +91,7 @@ function VerificationCard({
     <article className={styles.task}>
       <header className={styles.taskHead}>
         <span className={styles.orderNo}>{v.orderNo ?? "Sans numéro"}</span>
-        {v.addressNumber === null && <span className={styles.pill}>Saisie dans OptimoRoute</span>}
+        {v.addressNumber === null && <span className={styles.pill}>Saisie manuellement dans OptimoRoute</span>}
         {v.isOpenHouseRemoval && <span className={styles.pill}>Retrait visite libre</span>}
         
         <span className={styles.pill}>Terminée : {formatDate(v.completedAt)}</span>
@@ -111,7 +111,16 @@ function VerificationCard({
       <AnalysisDetails verification={v} />
 
       {v.fetchError && <p className={styles.error}>{v.fetchError}</p>}
-      {v.note && <p className={styles.note}>Note : {v.note}</p>}
+            {v.orderNotes && (
+        <p className={styles.note}>
+          <strong>Notes de la tâche :</strong> {v.orderNotes}
+        </p>
+      )}
+      {v.note && (
+        <p className={styles.note}>
+          <strong>Notes prises lors de l&apos;exécution du service :</strong> {v.note}
+        </p>
+      )}
 
       {v.photoCount === 0 || photos?.length === 0 ? (
         <p className={styles.muted}>Aucune photo.</p>

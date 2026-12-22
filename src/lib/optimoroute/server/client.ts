@@ -5,8 +5,10 @@ import type { IsoDate } from '../calendar';
 import {
   optimoCompletionResponseSchema,
   optimoEventsResponseSchema,
+  optimoOrdersResponseSchema,
   type OptimoCompletion,
   type OptimoEvent,
+  type OptimoOrder,
 } from '../completion.schema';
  
 const BASE_URL = 'https://api.optimoroute.com/v1';
@@ -156,3 +158,24 @@ export async function getOptimoCompletionDetails(
   return { ok: true, orders: result.data.orders };
 }
  
+/**
+ * Tâches telles qu'elles ont été créées (get_orders) : sert à lire leurs notes de création,
+ * écrites par le site ou par l'employé de bureau. Mêmes règles que getOptimoCompletionDetails :
+ * au plus 500 références, une entrée en échec n'invalide pas les autres.
+ */
+export async function getOptimoOrders(refs: OptimoOrderRef[]): Promise<OptimoRead<{ orders: OptimoOrder[] }>> {
+  if (refs.length === 0) return { ok: true, orders: [] };
+  if (refs.length > MAX_COMPLETION_ORDERS) {
+    return { ok: false, error: `Au plus ${MAX_COMPLETION_ORDERS} tâches par appel` };
+  }
+
+  const result = await readOptimo(
+    'get_orders',
+    {},
+    optimoOrdersResponseSchema,
+    { orders: refs },
+    (data) => data.orders.length === 0,
+  );
+  if (!result.ok) return result;
+  return { ok: true, orders: result.data.orders };
+}

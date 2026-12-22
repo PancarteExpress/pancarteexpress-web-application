@@ -1,7 +1,7 @@
 import 'server-only';
 import { OPTIMO_SUCCESS, type OptimoCompletion, type OptimoEvent } from '../completion.schema';
 import { isOwnEnvironmentTask, parseTaskOrderNo } from '../environment';
-import { getOptimoCompletionDetails, getOptimoEvents, type OptimoOrderRef } from './client';
+import { getOptimoCompletionDetails, getOptimoEvents, getOptimoOrders, type OptimoOrderRef } from './client';
 
 export type CompletedTaskPhoto = { url: string; type: string | null };
 
@@ -21,6 +21,9 @@ export type CompletedTask = {
   status: string | null;
   /** Heure de fin (UTC, ISO 8601) : endTime de la complétion, sinon heure de l'événement */
   completedAt: string | null;
+  /** Notes de la tâche, écrites à sa création (par le site ou par l'employé de bureau) */
+  orderNotes: string | null;
+  /** Note du chauffeur, prise à la fin du service (preuve de livraison) */
   note: string | null;
   /** Distance (m) entre l'employé et l'adresse à la fin du service (sinon au début) ; null si inconnue */
   distanceMeters: number | null;
@@ -76,11 +79,21 @@ export async function fetchCompletedTasks(afterTag?: string): Promise<CompletedT
   const details = await getOptimoCompletionDetails(refs);
   if (!details.ok) return { ok: false, error: `get_completion_details : ${details.error}` };
 
+  const orders = await getOptimoOrders(refs);
+  if (!orders.ok) return { ok: false, error: `get_orders : ${orders.error}` };
+
   // Chaque entrée de la réponse reprend la clé utilisée dans la requête (id ou orderNo)
   const completionByKey = new Map<string, OptimoCompletion>();
   for (const completion of details.orders) {
     const key = completion.id ?? completion.orderNo;
     if (key) completionByKey.set(key, completion);
+  }
+
+  const notesByKey = new Map<string, string>();
+  for (const order of orders.orders) {
+    const key = order.id ?? order.orderNo;
+    const notes = order.success ? order.data?.notes?.trim() : null;
+    if (key && notes) notesByKey.set(key, notes);
   }
 
   const tasks = taskEvents.map((event): CompletedTask => {
@@ -95,6 +108,7 @@ export async function fetchCompletedTasks(afterTag?: string): Promise<CompletedT
       isOpenHouseRemoval: parsed?.isOpenHouseRemoval ?? false,
       status: data?.status ?? null,
       completedAt: data?.endTime?.utcTime ?? event.utcTime ?? null,
+      orderNotes: notesByKey.get(taskKey(event)!) ?? null,
       note: data?.form?.note ?? null,
       distanceMeters: data?.endPosition?.distanceToLocation ?? data?.startPosition?.distanceToLocation ?? null,
       photos: (data?.form?.images ?? []).map((img) => ({ url: img.url, type: img.type ?? null })),

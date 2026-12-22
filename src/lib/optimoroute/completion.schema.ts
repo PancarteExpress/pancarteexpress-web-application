@@ -88,5 +88,30 @@ export const optimoCompletionResponseSchema = z.looseObject({
   message: z.string().nullish(),
 });
 
+/** get_orders : la tâche telle que créée (par le site ou à la main) ; notes = notes de la tâche, pas celles du chauffeur */
+const orderDataSchema = z.looseObject({
+  orderNo: z.string().nullish(),
+  id: z.string().nullish(),
+  notes: z.string().nullish(),
+});
+
+/** Une entrée par tâche demandée ; data absent si success = false (ex. ERR_ORD_NOT_FOUND) */
+export const optimoOrderSchema = z.looseObject({
+  orderNo: z.string().nullish(),
+  id: z.string().nullish(),
+  success: z.boolean(),
+  code: z.string().nullish(),
+  message: z.string().nullish(),
+  data: orderDataSchema.nullish(),
+});
+
+export const optimoOrdersResponseSchema = z.looseObject({
+  success: z.boolean(),
+  orders: z.array(optimoOrderSchema).default([]),
+  code: z.string().nullish(),
+  message: z.string().nullish(),
+});
+
+export type OptimoOrder = z.infer<typeof optimoOrderSchema>;
 export type OptimoEvent = z.infer<typeof optimoEventSchema>;
 export type OptimoCompletion = z.infer<typeof optimoCompletionSchema>;
