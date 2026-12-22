@@ -4,7 +4,7 @@
 }
 
 .container .sidebar {
-  flex: 1;
+  flex: 30%;
   background-color: #092E5B;
   color: white;
   border-radius: 10px;
@@ -74,7 +74,7 @@
 
 .container .main {
   display: flex;
-  flex: 5;
+  flex: 70%;
   flex-direction: column;
   
   gap: 20px;
