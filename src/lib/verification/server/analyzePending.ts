@@ -23,7 +23,7 @@ export function isAutoAnalysisEnabled(): boolean {
 }
 
 /**
- * Analyse automatiquement les tâches en attente, les plus anciennes d'abord : nouvelles (PENDING),
+ * Analyse automatiquement les tâches en attente, les plus récentes d'abord : nouvelles (PENDING),
  * en erreur à réessayer (ERROR, nextAttemptAt passé, moins de MAX_AUTO_ATTEMPTS essais)
  * et « en cours » abandonnées (PROCESSING trop ancien).
  * Une à la fois : analyzeVerification réserve elle-même chaque tâche, donc deux passages du cron
@@ -42,7 +42,7 @@ export async function analyzePendingVerifications(now = new Date()): Promise<Ana
       ],
     },
     select: { id: true },
-    orderBy: [{ completedAt: { sort: 'asc', nulls: 'last' } }, { createdAt: 'asc' }],
+    orderBy: [{ completedAt: { sort: 'desc', nulls: 'last' } }, { createdAt: 'desc' }],
     take: MAX_ANALYSES_PER_RUN,
   });
 

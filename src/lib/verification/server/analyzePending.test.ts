@@ -29,7 +29,7 @@ describe('analyzePendingVerifications', () => {
     expect(analyzeVerification).not.toHaveBeenCalled();
   });
 
-  it('cherche les nouvelles, les erreurs à réessayer et les analyses abandonnées, les plus anciennes d’abord', async () => {
+  it('cherche les nouvelles, les erreurs à réessayer et les analyses abandonnées, les plus récentes d’abord', async () => {
     prismaMock.serviceVerification.findMany.mockResolvedValue([]);
     await analyzePendingVerifications(NOW);
 
@@ -42,7 +42,7 @@ describe('analyzePendingVerifications', () => {
         ],
       },
       select: { id: true },
-      orderBy: [{ completedAt: { sort: 'asc', nulls: 'last' } }, { createdAt: 'asc' }],
+      orderBy: [{ completedAt: { sort: 'desc', nulls: 'last' } }, { createdAt: 'desc' }],
       take: MAX_ANALYSES_PER_RUN,
     });
   });
