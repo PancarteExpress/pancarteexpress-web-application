@@ -8,7 +8,7 @@ import { downloadPhotos } from './photoDownload';
 import { askGemini } from './geminiClient';
 
 /** Une analyse restée « en cours » plus longtemps est considérée comme abandonnée (plantage, délai dépassé) */
-const STALE_LOCK_MS = 5 * 60_000;
+export const STALE_LOCK_MS = 5 * 60_000;
 /** Délai avant de réessayer une analyse en erreur (cron, étape B) */
 const RETRY_DELAY_MS = 15 * 60_000;
 
