@@ -21,8 +21,8 @@ afterEach(() => vi.unstubAllEnvs());
 
 describe('analyzePendingVerifications', () => {
   it.each([undefined, '', 'false', '1', 'TRUE'])('interrupteur coupé (« %s ») : rien n’est lu ni analysé', async (value) => {
-    if (value === undefined) vi.unstubAllEnvs();
-    else vi.stubEnv('AI_AUTO_ANALYSIS_ENABLED', value);
+    // undefined : variable absente, même si elle est définie dans le terminal qui lance les tests
+    vi.stubEnv('AI_AUTO_ANALYSIS_ENABLED', value);
 
     expect(await analyzePendingVerifications(NOW)).toEqual({ enabled: false, analyzed: 0, failed: 0, withoutAi: 0 });
     expect(prismaMock.serviceVerification.findMany).not.toHaveBeenCalled();
@@ -35,6 +35,7 @@ describe('analyzePendingVerifications', () => {
 
     expect(prismaMock.serviceVerification.findMany).toHaveBeenCalledWith({
       where: {
+        reviewedAt: null,
         OR: [
           { status: 'PENDING' },
           { status: 'ERROR', nextAttemptAt: { lte: NOW }, attempts: { lt: MAX_AUTO_ATTEMPTS } },

@@ -35,6 +35,8 @@ export async function analyzePendingVerifications(now = new Date()): Promise<Ana
 
   const candidates = await prisma.serviceVerification.findMany({
     where: {
+      // Une tâche confirmée par un humain n'est plus jamais réanalysée automatiquement
+      reviewedAt: null,
       OR: [
         { status: 'PENDING' },
         { status: 'ERROR', nextAttemptAt: { lte: now }, attempts: { lt: MAX_AUTO_ATTEMPTS } },

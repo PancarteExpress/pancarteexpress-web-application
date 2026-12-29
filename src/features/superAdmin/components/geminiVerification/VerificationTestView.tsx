@@ -1,9 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
-import type { AdminVerification } from "@/lib/verification/server/verification.service";
+import type { AdminVerification, VerificationListFilter } from "@/lib/verification/server/verification.service";
 import {
-  analyzeVerificationAction,
+  confirmVerificationAction,
   getVerificationPhotosAction,
   listVerificationsAction,
   type VerificationPhoto,
@@ -76,16 +76,17 @@ function AnalysisDetails({ verification }: { verification: AdminVerification }) 
 function VerificationCard({
   verification,
   photos,
-  onAnalyze,
+  onConfirm,
 }: {
   verification: AdminVerification;
   /** undefined = liens pas encore reçus d'OptimoRoute */
   photos: VerificationPhoto[] | undefined;
-  onAnalyze: (id: string) => Promise<void>;
+  onConfirm: (id: string) => Promise<void>;
 }) {
   const v = verification;
-  const [isAnalyzing, startAnalysis] = useTransition();
-  const busy = isAnalyzing || v.status === "PROCESSING";
+  const [isConfirming, startConfirm] = useTransition();
+  // L'IA a répondu : un verdict, ou une panne (considérée comme une réponse)
+  const aiAnswered = v.status === "DONE" || v.status === "ERROR";
 
   return (
     <article className={styles.task}>
@@ -98,14 +99,21 @@ function VerificationCard({
         
         <DistanceBadge meters={v.distanceMeters} />
         <AnalysisBadge verification={v} />
-        <button
-          type="button"
-          className={styles.analyzeButton}
-          disabled={busy}
-          onClick={() => startAnalysis(() => onAnalyze(v.id))}
-        >
-          {busy ? "Analyse en cours…" : v.status === "DONE" ? "Réanalyser" : "Analyser"}
-        </button>
+        {v.reviewedAt ? (
+          <span className={`${styles.badge} ${styles.badgeInfo} ${styles.reviewed}`}>
+            Confirmé : {formatDate(v.reviewedAt)}
+          </span>
+        ) : (
+          <button
+            type="button"
+            className={styles.confirmButton}
+            disabled={!aiAnswered || isConfirming}
+            title={aiAnswered ? undefined : "Disponible après la réponse de l'IA"}
+            onClick={() => startConfirm(() => onConfirm(v.id))}
+          >
+            {isConfirming ? "Confirmation…" : "Confirmer"}
+          </button>
+        )}
       </header>
 
       <AnalysisDetails verification={v} />
@@ -151,7 +159,8 @@ function VerificationCard({
   );
 }
 
-export function VerificationTestView() {
+/** Liste des tâches d'un onglet : toConfirm = « Analyse Gemini » ; confirmed = « Confirmation » */
+function VerificationList({ filter }: { filter: VerificationListFilter }) {
   const [verifications, setVerifications] = useState<AdminVerification[] | null>(null);
   const [photos, setPhotos] = useState<Record<string, VerificationPhoto[]>>({});
   const [lastReadAt, setLastReadAt] = useState<Date | null>(null);
@@ -166,7 +175,7 @@ export function VerificationTestView() {
     if (loading.current) return;
     loading.current = true;
     try {
-      const list = await listVerificationsAction();
+      const list = await listVerificationsAction(filter);
       if (!list.ok) {
         setError(list.error);
         return;
@@ -191,13 +200,13 @@ export function VerificationTestView() {
     } finally {
       loading.current = false;
     }
-  }, []);
+  }, [filter]);
 
-    const analyze = useCallback(
+  const confirm = useCallback(
     async (id: string) => {
-      const result = await analyzeVerificationAction(id);
-      if (!result.ok) setError(`Analyse : ${result.error}`);
-      await load(); // affiche le verdict (ou l'erreur) enregistré en base
+      const result = await confirmVerificationAction(id);
+      if (!result.ok) setError(`Confirmation : ${result.error}`);
+      await load(); // affiche la confirmation (ou la nouvelle analyse) enregistrée en base
     },
     [load],
   );
@@ -218,24 +227,68 @@ export function VerificationTestView() {
   }, [load]);
 
   return (
-    <div className={styles.panel}>
-      <p className={styles.muted}>
+    <>
+      {filter === 'toConfirm' && <p className={styles.muted}>
         Mise à jour automatique toutes les {REFRESH_MS / 1000} s · Dernière lecture :{" "}
         {lastReadAt ? lastReadAt.toLocaleTimeString("fr-CA") : "—"}
         {verifications && ` · ${verifications.length} tâche(s)`}
-      </p>
+      </p>}
 
       {error && <p className={styles.error}>Échec : {error}</p>}
 
       {verifications === null ? (
         <p className={styles.muted}>Chargement…</p>
       ) : verifications.length === 0 ? (
-        <p className={styles.muted}>Aucune tâche terminée enregistrée pour l&apos;instant.</p>
+        <p className={styles.muted}>
+          {filter === "confirmed" ? "Aucune tâche confirmée pour l'instant." : "Aucune tâche à confirmer pour l'instant."}
+        </p>
       ) : (
         verifications.map((v) => (
-          <VerificationCard key={v.id} verification={v} photos={photos[v.optimoId]} onAnalyze={analyze} />
+          <VerificationCard key={v.id} verification={v} photos={photos[v.optimoId]} onConfirm={confirm} />
         ))
       )}
+    </>
+  );
+}
+
+export function VerificationTestView() {
+  const [tab, setTab] = useState<"gemini" | "confirmation">("gemini");
+
+  return (
+    <div className={styles.panel}>
+      <fieldset className={styles.fieldset}>
+        <div className={styles.radioGroup}>
+          <label className={styles.radioLabel}>
+            <input
+              className={styles.radioInput}
+              type="radio"
+              name="verificationTab"
+              value="gemini"
+              checked={tab === "gemini"}
+              onChange={() => setTab("gemini")}
+            />
+            <span className={styles.radioButton} style={{ borderRadius: "10px 0 0 10px" }}>
+              Analyse Gemini
+            </span>
+          </label>
+          <label className={styles.radioLabel}>
+            <input
+              className={styles.radioInput}
+              type="radio"
+              name="verificationTab"
+              value="confirmation"
+              checked={tab === "confirmation"}
+              onChange={() => setTab("confirmation")}
+            />
+            <span className={styles.radioButton} style={{ borderRadius: "0 10px 10px 0" }}>
+              Confirmation
+            </span>
+          </label>
+        </div>
+      </fieldset>
+
+      {/* key : chaque onglet repart d'une liste vide et relit sa propre liste */}
+      <VerificationList key={tab} filter={tab === "confirmation" ? "confirmed" : "toConfirm"} />
     </div>
   );
 }

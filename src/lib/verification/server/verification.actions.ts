@@ -3,18 +3,33 @@
 import * as z from "zod";
 import { ActionError, requireSuperAdminAction } from "@/lib/auth/actionGuard";
 import { getOptimoCompletionDetails, MAX_COMPLETION_ORDERS } from "@/lib/optimoroute/server/client";
-import { listVerificationsForAdmin, type AdminVerification } from "./verification.service";
+import {
+  listVerificationsForAdmin,
+  markVerificationReviewed,
+  VERIFICATION_LIST_FILTERS,
+  type AdminVerification,
+  type MarkReviewedResult,
+  type VerificationListFilter,
+} from "./verification.service";
 import { analyzeVerification, type AnalysisResult } from "./analyzeVerification";
 
 type Result<T> = ({ ok: true } & T) | { ok: false; error: string };
 
 export type VerificationPhoto = { url: string; type: string | null };
 
-/** SuperAdmin : dernières tâches terminées enregistrées par le cron (relu toutes les 30 s par la vue) */
-export async function listVerificationsAction(): Promise<Result<{ verifications: AdminVerification[] }>> {
+const listFilterSchema = z.enum(VERIFICATION_LIST_FILTERS);
+
+/** SuperAdmin : dernières tâches terminées, à confirmer ou confirmées (relu toutes les 30 s par la vue) */
+export async function listVerificationsAction(
+  filter: VerificationListFilter = "toConfirm",
+): Promise<Result<{ verifications: AdminVerification[] }>> {
   try {
     await requireSuperAdminAction();
-    return { ok: true, verifications: await listVerificationsForAdmin() };
+
+    const parsed = listFilterSchema.safeParse(filter);
+    if (!parsed.success) throw new ActionError("Données invalides.");
+
+    return { ok: true, verifications: await listVerificationsForAdmin(parsed.data) };
   } catch (e) {
     return toError(e);
   }
@@ -61,6 +76,28 @@ export async function analyzeVerificationAction(id: string): Promise<AnalysisRes
     if (!parsed.success) throw new ActionError("Données invalides.");
 
     return await analyzeVerification(parsed.data);
+  } catch (e) {
+    return toError(e);
+  }
+}
+
+const reviewErrors: Record<Exclude<MarkReviewedResult, "ok">, string> = {
+  notFound: "Tâche introuvable.",
+  notAnalyzed: "L'IA n'a pas encore répondu pour cette tâche.",
+  alreadyReviewed: "Cette tâche est déjà confirmée.",
+  changed: "L'analyse vient de changer : vérifie la nouvelle réponse avant de confirmer.",
+};
+
+/** SuperAdmin : confirme la réponse de l'IA (bouton « Confirmer ») ; l'annulation se fera dans une autre vue */
+export async function confirmVerificationAction(id: string): Promise<Result<object>> {
+  try {
+    await requireSuperAdminAction();
+
+    const parsed = verificationIdSchema.safeParse(id);
+    if (!parsed.success) throw new ActionError("Données invalides.");
+
+    const result = await markVerificationReviewed(parsed.data);
+    return result === "ok" ? { ok: true } : { ok: false, error: reviewErrors[result] };
   } catch (e) {
     return toError(e);
   }

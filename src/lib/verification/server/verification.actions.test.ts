@@ -2,18 +2,23 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const authMock = vi.hoisted(() => vi.fn());
 const listVerificationsForAdmin = vi.hoisted(() => vi.fn());
+const markVerificationReviewed = vi.hoisted(() => vi.fn());
 const getOptimoCompletionDetails = vi.hoisted(() => vi.fn());
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/app/auth", () => ({ auth: authMock }));
-vi.mock("./verification.service", () => ({ listVerificationsForAdmin }));
+vi.mock("./verification.service", () => ({
+  listVerificationsForAdmin,
+  markVerificationReviewed,
+  VERIFICATION_LIST_FILTERS: ["toConfirm", "confirmed"],
+}));
 
 const analyzeVerification = vi.hoisted(() => vi.fn());
 vi.mock("./analyzeVerification", () => ({ analyzeVerification }));
 
 vi.mock("@/lib/optimoroute/server/client", () => ({ getOptimoCompletionDetails, MAX_COMPLETION_ORDERS: 500 }));
 
-const { listVerificationsAction, getVerificationPhotosAction, analyzeVerificationAction } = await import("./verification.actions");
+const { listVerificationsAction, getVerificationPhotosAction, analyzeVerificationAction, confirmVerificationAction } = await import("./verification.actions");
 
 const nonSuperAdminSessions = [null, { user: { id: "u1", role: "groupAdmin" } }, { user: { id: "u1", role: "user" } }];
 
@@ -29,10 +34,22 @@ describe("listVerificationsAction", () => {
     expect(listVerificationsForAdmin).not.toHaveBeenCalled();
   });
 
-  it("renvoie la liste", async () => {
+  it("renvoie la liste à confirmer par défaut", async () => {
     const rows = [{ id: "v1", orderNo: "PE-1" }];
     listVerificationsForAdmin.mockResolvedValue(rows);
     await expect(listVerificationsAction()).resolves.toEqual({ ok: true, verifications: rows });
+    expect(listVerificationsForAdmin).toHaveBeenCalledWith("toConfirm");
+  });
+
+  it("renvoie les tâches confirmées", async () => {
+    listVerificationsForAdmin.mockResolvedValue([]);
+    await expect(listVerificationsAction("confirmed")).resolves.toEqual({ ok: true, verifications: [] });
+    expect(listVerificationsForAdmin).toHaveBeenCalledWith("confirmed");
+  });
+
+  it("refuse un filtre inconnu", async () => {
+    await expect(listVerificationsAction("tout" as never)).resolves.toEqual({ ok: false, error: "Données invalides." });
+    expect(listVerificationsForAdmin).not.toHaveBeenCalled();
   });
 });
 
@@ -92,5 +109,34 @@ describe("analyzeVerificationAction", () => {
     analyzeVerification.mockResolvedValue({ ok: true, verdict: "PASS", usedAi: true });
     await expect(analyzeVerificationAction("v1")).resolves.toEqual({ ok: true, verdict: "PASS", usedAi: true });
     expect(analyzeVerification).toHaveBeenCalledWith("v1");
+  });
+});
+
+describe("confirmVerificationAction", () => {
+  it.each(nonSuperAdminSessions)("refuse tout autre rôle que superAdmin (%o)", async (session) => {
+    authMock.mockResolvedValue(session);
+    await expect(confirmVerificationAction("v1")).resolves.toEqual({ ok: false, error: "Non autorisé." });
+    expect(markVerificationReviewed).not.toHaveBeenCalled();
+  });
+
+  it.each(["", "x".repeat(65)])("refuse un identifiant invalide (« %s »)", async (id) => {
+    await expect(confirmVerificationAction(id)).resolves.toEqual({ ok: false, error: "Données invalides." });
+    expect(markVerificationReviewed).not.toHaveBeenCalled();
+  });
+
+  it("confirme la tâche", async () => {
+    markVerificationReviewed.mockResolvedValue("ok");
+    await expect(confirmVerificationAction("v1")).resolves.toEqual({ ok: true });
+    expect(markVerificationReviewed).toHaveBeenCalledWith("v1");
+  });
+
+  it.each([
+    ["notFound", "Tâche introuvable."],
+    ["notAnalyzed", "L'IA n'a pas encore répondu pour cette tâche."],
+    ["alreadyReviewed", "Cette tâche est déjà confirmée."],
+    ["changed", "L'analyse vient de changer : vérifie la nouvelle réponse avant de confirmer."],
+  ])("refus « %s » : message clair", async (reason, error) => {
+    markVerificationReviewed.mockResolvedValue(reason);
+    await expect(confirmVerificationAction("v1")).resolves.toEqual({ ok: false, error });
   });
 });
