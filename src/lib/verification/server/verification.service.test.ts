@@ -62,12 +62,12 @@ describe('markVerificationReviewed', () => {
 });
 
 describe('listVerificationsForAdmin', () => {
-  it('à confirmer : pas encore confirmées, les dernières terminées d’abord', async () => {
+  it('à confirmer : pas encore confirmées, les plus anciennes d’abord', async () => {
     await listVerificationsForAdmin('toConfirm');
     expect(prismaMock.serviceVerification.findMany).toHaveBeenCalledWith(
       expect.objectContaining({
         where: { reviewedAt: null },
-        orderBy: [{ completedAt: { sort: 'desc', nulls: 'last' } }, { createdAt: 'desc' }],
+        orderBy: [{ completedAt: { sort: 'asc', nulls: 'last' } }, { createdAt: 'asc' }],
         take: 100,
       }),
     );

@@ -39,11 +39,12 @@ export function listVerificationsForAdmin(filter: VerificationListFilter = 'toCo
   return prisma.serviceVerification.findMany({
     where: { reviewedAt: filter === 'confirmed' ? { not: null } : null },
     select: adminVerificationSelect,
+    // À confirmer : les plus anciennes d'abord (aucune ne sort de la liste sans avoir été confirmée)
     // Confirmées : les dernières confirmations d'abord
     orderBy:
       filter === 'confirmed'
         ? [{ reviewedAt: 'desc' }, { createdAt: 'desc' }]
-        : [{ completedAt: { sort: 'desc', nulls: 'last' } }, { createdAt: 'desc' }],
+        : [{ completedAt: { sort: 'asc', nulls: 'last' } }, { createdAt: 'asc' }],
     take: VERIFICATION_LIST_LIMIT,
   });
 }
