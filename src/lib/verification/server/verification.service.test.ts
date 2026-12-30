@@ -83,4 +83,13 @@ describe('listVerificationsForAdmin', () => {
       }),
     );
   });
+
+  it('recherche : partie du numéro, sans tenir compte de la casse', async () => {
+    await listVerificationsForAdmin('confirmed', 'pe-117');
+    expect(prismaMock.serviceVerification.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { reviewedAt: { not: null }, orderNo: { contains: 'pe-117', mode: 'insensitive' } },
+      }),
+    );
+  });
 });

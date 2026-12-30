@@ -35,9 +35,16 @@ export type AdminVerification = Prisma.ServiceVerificationGetPayload<{ select: t
 export const VERIFICATION_LIST_FILTERS = ['toConfirm', 'confirmed'] as const;
 export type VerificationListFilter = (typeof VERIFICATION_LIST_FILTERS)[number];
 
-export function listVerificationsForAdmin(filter: VerificationListFilter = 'toConfirm'): Promise<AdminVerification[]> {
+/** search : partie du numéro de tâche (« 11713 », « PE-11713 », « 51794 NOTE »), sans tenir compte de la casse */
+export function listVerificationsForAdmin(
+  filter: VerificationListFilter = 'toConfirm',
+  search = '',
+): Promise<AdminVerification[]> {
   return prisma.serviceVerification.findMany({
-    where: { reviewedAt: filter === 'confirmed' ? { not: null } : null },
+    where: {
+      reviewedAt: filter === 'confirmed' ? { not: null } : null,
+      ...(search ? { orderNo: { contains: search, mode: 'insensitive' } } : {}),
+    },
     select: adminVerificationSelect,
     // À confirmer : les plus anciennes d'abord (aucune ne sort de la liste sans avoir été confirmée)
     // Confirmées : les dernières confirmations d'abord

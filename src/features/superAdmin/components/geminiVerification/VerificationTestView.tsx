@@ -10,6 +10,7 @@ import {
 } from "@/lib/verification/server/verification.actions";
 import { aiVerdictSchema } from "@/lib/verification/verdict.schema";
 import styles from "./VerificationTestView.module.css";
+import { VERIFICATION_SEARCH_MAX } from "@/lib/verification/searchLimits";
 
 /* TEMPORAIRE — section « gemini » du tableau de bord superAdmin ; textes en dur, à retirer ensuite */
 
@@ -92,13 +93,18 @@ function VerificationCard({
     <article className={styles.task}>
       <header className={styles.taskHead}>
         <span className={styles.orderNo}>{v.orderNo ?? "Sans numéro"}</span>
-        {v.addressNumber === null && <span className={styles.pill}>Saisie manuellement dans OptimoRoute</span>}
+        
         {v.isOpenHouseRemoval && <span className={styles.pill}>Retrait visite libre</span>}
         
         <span className={styles.pill}>Terminée : {formatDate(v.completedAt)}</span>
         
         <DistanceBadge meters={v.distanceMeters} />
         <AnalysisBadge verification={v} />
+        <span className={styles.pill}>
+          {v.addressNumber === null
+            ? "Formulaire introuvable : service analysée d'après les notes"
+            : "Formulaire trouvé : service analysée d'après le formulaire"}
+        </span>
         {v.reviewedAt ? (
           <span className={`${styles.badge} ${styles.badgeInfo} ${styles.reviewed}`}>
             Confirmé : {formatDate(v.reviewedAt)}
@@ -160,7 +166,7 @@ function VerificationCard({
 }
 
 /** Liste des tâches d'un onglet : toConfirm = « Analyse Gemini » ; confirmed = « Confirmation » */
-function VerificationList({ filter }: { filter: VerificationListFilter }) {
+function VerificationList({ filter, search }: { filter: VerificationListFilter; search: string }) {
   const [verifications, setVerifications] = useState<AdminVerification[] | null>(null);
   const [photos, setPhotos] = useState<Record<string, VerificationPhoto[]>>({});
   const [lastReadAt, setLastReadAt] = useState<Date | null>(null);
@@ -175,7 +181,7 @@ function VerificationList({ filter }: { filter: VerificationListFilter }) {
     if (loading.current) return;
     loading.current = true;
     try {
-      const list = await listVerificationsAction(filter);
+      const list = await listVerificationsAction(filter, search);
       if (!list.ok) {
         setError(list.error);
         return;
@@ -200,7 +206,7 @@ function VerificationList({ filter }: { filter: VerificationListFilter }) {
     } finally {
       loading.current = false;
     }
-  }, [filter]);
+  }, [filter, search]);
 
   const confirm = useCallback(
     async (id: string) => {
@@ -232,6 +238,7 @@ function VerificationList({ filter }: { filter: VerificationListFilter }) {
         Mise à jour automatique toutes les {REFRESH_MS / 1000} s · Dernière lecture :{" "}
         {lastReadAt ? lastReadAt.toLocaleTimeString("fr-CA") : "—"}
         {verifications && ` · ${verifications.length} tâche(s)`}
+        {verifications && search && ` pour « ${search} »`}
       </p>}
 
       {error && <p className={styles.error}>Échec : {error}</p>}
@@ -240,7 +247,11 @@ function VerificationList({ filter }: { filter: VerificationListFilter }) {
         <p className={styles.muted}>Chargement…</p>
       ) : verifications.length === 0 ? (
         <p className={styles.muted}>
-          {filter === "confirmed" ? "Aucune tâche confirmée pour l'instant." : "Aucune tâche à confirmer pour l'instant."}
+          {search
+            ? `Aucune tâche trouvée pour « ${search} ».`
+            : filter === "confirmed"
+              ? "Aucune tâche confirmée pour l'instant."
+              : "Aucune tâche à confirmer pour l'instant."}
         </p>
       ) : (
         verifications.map((v) => (
@@ -251,8 +262,19 @@ function VerificationList({ filter }: { filter: VerificationListFilter }) {
   );
 }
 
+/** Délai après la dernière frappe avant de lancer la recherche */
+const SEARCH_DELAY_MS = 300;
+
 export function VerificationTestView() {
   const [tab, setTab] = useState<"gemini" | "confirmation">("gemini");
+  // query : ce qui est tapé ; search : la recherche lancée, après SEARCH_DELAY_MS sans frappe
+  const [query, setQuery] = useState("");
+  const [search, setSearch] = useState("");
+
+  useEffect(() => {
+    const timer = setTimeout(() => setSearch(query.trim()), SEARCH_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [query]);
 
   return (
     <div className={styles.panel}>
@@ -285,10 +307,24 @@ export function VerificationTestView() {
             </span>
           </label>
         </div>
+
+        <input
+          type="search"
+          className={styles.search}
+          aria-label="Rechercher un numéro de tâche"
+          placeholder="Rechercher un numéro (ex. 11713, PE-11713)"
+          maxLength={VERIFICATION_SEARCH_MAX}
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
       </fieldset>
 
-      {/* key : chaque onglet repart d'une liste vide et relit sa propre liste */}
-      <VerificationList key={tab} filter={tab === "confirmation" ? "confirmed" : "toConfirm"} />
+      {/* key : chaque onglet et chaque recherche repart d'une liste vide et relit sa propre liste */}
+      <VerificationList
+        key={`${tab}:${search}`}
+        filter={tab === "confirmation" ? "confirmed" : "toConfirm"}
+        search={search}
+      />
     </div>
   );
 }

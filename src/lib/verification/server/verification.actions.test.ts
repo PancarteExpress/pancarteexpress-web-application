@@ -28,6 +28,20 @@ beforeEach(() => {
 });
 
 describe("listVerificationsAction", () => {
+    it("recherche par numéro, espaces retirés", async () => {
+    listVerificationsForAdmin.mockResolvedValue([]);
+    await listVerificationsAction("toConfirm", "  PE-11713 ");
+    expect(listVerificationsForAdmin).toHaveBeenCalledWith("toConfirm", "PE-11713");
+  });
+
+  it("refuse une recherche trop longue", async () => {
+    await expect(listVerificationsAction("toConfirm", "x".repeat(51))).resolves.toEqual({
+      ok: false,
+      error: "Données invalides.",
+    });
+    expect(listVerificationsForAdmin).not.toHaveBeenCalled();
+  });
+  
   it.each(nonSuperAdminSessions)("refuse tout autre rôle que superAdmin (%o)", async (session) => {
     authMock.mockResolvedValue(session);
     await expect(listVerificationsAction()).resolves.toEqual({ ok: false, error: "Non autorisé." });
@@ -38,13 +52,13 @@ describe("listVerificationsAction", () => {
     const rows = [{ id: "v1", orderNo: "PE-1" }];
     listVerificationsForAdmin.mockResolvedValue(rows);
     await expect(listVerificationsAction()).resolves.toEqual({ ok: true, verifications: rows });
-    expect(listVerificationsForAdmin).toHaveBeenCalledWith("toConfirm");
+    expect(listVerificationsForAdmin).toHaveBeenCalledWith("toConfirm", "");
   });
 
   it("renvoie les tâches confirmées", async () => {
     listVerificationsForAdmin.mockResolvedValue([]);
     await expect(listVerificationsAction("confirmed")).resolves.toEqual({ ok: true, verifications: [] });
-    expect(listVerificationsForAdmin).toHaveBeenCalledWith("confirmed");
+    expect(listVerificationsForAdmin).toHaveBeenCalledWith("confirmed", "");
   });
 
   it("refuse un filtre inconnu", async () => {

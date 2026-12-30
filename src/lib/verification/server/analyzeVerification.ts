@@ -2,10 +2,11 @@ import 'server-only';
 import type { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { getOptimoCompletionDetails } from '@/lib/optimoroute/server/client';
-import { aiVerdictJsonSchema, aiVerdictSchema, PROMPT_VERSION, type AiVerdict } from '../verdict.schema';
+import { aiVerdictJsonSchema, aiVerdictSchema, NOTES_PROMPT_VERSION, PROMPT_VERSION, type AiVerdict } from '../verdict.schema';
 import { describeExpectedService } from './expectedService';
 import { downloadPhotos } from './photoDownload';
 import { askGemini } from './geminiClient';
+import { maskContactInfo, NOTES_INSTRUCTIONS } from './notesGlossary';
 
 /** Une analyse restée « en cours » plus longtemps est considérée comme abandonnée (plantage, délai dépassé) */
 export const STALE_LOCK_MS = 5 * 60_000;
@@ -36,6 +37,7 @@ const verificationForAnalysisSelect = {
   optimoId: true,
   addressNumber: true,
   isOpenHouseRemoval: true,
+  orderNotes: true,
   serviceAddress: {
     select: {
       addressNumber: true,
@@ -81,8 +83,8 @@ export async function analyzeVerification(id: string): Promise<AnalysisResult> {
       select: verificationForAnalysisSelect,
     });
 
-    // Cas réglés sans IA (gratuits)
-    if (row.addressNumber === null) {
+    const notes = row.orderNotes?.trim() || null;
+    if (row.addressNumber === null && !notes) {
       return await saveVerdict(id, {
         verdict: 'UNCERTAIN',
         confidence: 0,
@@ -91,7 +93,7 @@ export async function analyzeVerification(id: string): Promise<AnalysisResult> {
       });
     }
 
-    if (!row.serviceAddress) {
+    if (!row.serviceAddress && !notes) {
       return await saveVerdict(id, {
         verdict: 'UNCERTAIN',
         confidence: 0,
@@ -120,10 +122,21 @@ export async function analyzeVerification(id: string): Promise<AnalysisResult> {
     const download = await downloadPhotos(urls);
     if (!download.ok) return await saveError(id, download.error);
 
-    const expected = describeExpectedService(row.serviceAddress, row.isOpenHouseRemoval);
+    const photosLine = `PHOTOS DE L'EMPLOYÉ : ${download.photos.length} photo(s) jointe(s).`;
+    const request = row.serviceAddress
+      ? {
+          instructions: VERIFICATION_INSTRUCTIONS,
+          prompt: `DEMANDE DU CLIENT\n\n${describeExpectedService(row.serviceAddress, row.isOpenHouseRemoval)}\n\n${photosLine}`,
+          promptVersion: PROMPT_VERSION,
+        }
+      : {
+          instructions: `${VERIFICATION_INSTRUCTIONS}\n\n${NOTES_INSTRUCTIONS}`,
+          prompt: `NOTES DE LA TÂCHE (aucun formulaire du client)\n\n${maskContactInfo(notes ?? '')}\n\n${photosLine}`,
+          promptVersion: NOTES_PROMPT_VERSION,
+        };
     const gemini = await askGemini({
-      instructions: VERIFICATION_INSTRUCTIONS,
-      prompt: `DEMANDE DU CLIENT\n\n${expected}\n\nPHOTOS DE L'EMPLOYÉ : ${download.photos.length} photo(s) jointe(s).`,
+      instructions: request.instructions,
+      prompt: request.prompt,
       photos: download.photos,
       responseJsonSchema: aiVerdictJsonSchema,
     });
@@ -132,7 +145,7 @@ export async function analyzeVerification(id: string): Promise<AnalysisResult> {
     const parsed = aiVerdictSchema.safeParse(safeJson(gemini.text));
     if (!parsed.success) return await saveError(id, 'Gemini : réponse hors du format attendu');
 
-    return await saveVerdict(id, parsed.data, gemini);
+    return await saveVerdict(id, parsed.data, { ...gemini, promptVersion: request.promptVersion });
   } catch (err) {
     return await saveError(id, err instanceof Error ? err.message.slice(0, 500) : 'Erreur inattendue');
   }
@@ -141,7 +154,7 @@ export async function analyzeVerification(id: string): Promise<AnalysisResult> {
 async function saveVerdict(
   id: string,
   verdict: AiVerdict,
-  ai?: { model: string; inputTokens: number | null; outputTokens: number | null },
+  ai?: { model: string; promptVersion: string; inputTokens: number | null; outputTokens: number | null },
 ): Promise<AnalysisResult> {
   await prisma.serviceVerification.update({
     where: { id },
@@ -152,7 +165,7 @@ async function saveVerdict(
       summary: verdict.summary,
       findings: verdict.findings,
       model: ai?.model ?? null,
-      promptVersion: ai ? PROMPT_VERSION : null,
+      promptVersion: ai?.promptVersion ?? null,
       inputTokens: ai?.inputTokens ?? null,
       outputTokens: ai?.outputTokens ?? null,
       analyzedAt: new Date(),

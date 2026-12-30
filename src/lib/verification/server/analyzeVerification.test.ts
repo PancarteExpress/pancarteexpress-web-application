@@ -21,6 +21,7 @@ const row = {
   optimoId: 'opt-1',
   addressNumber: 11320,
   isOpenHouseRemoval: false,
+  orderNotes: null,
   serviceAddress: { addressNumber: 11320, services: [] },
 };
 const verdict = {
@@ -86,7 +87,7 @@ describe('analyzeVerification', () => {
     expect(await analyzeVerification('v9')).toEqual({ ok: false, error: 'Vérification introuvable.' });
   });
 
-  it('numéro PE absent de la base : incertain, sans IA', async () => {
+  it('numéro PE absent de la base, sans notes : incertain, sans IA', async () => {
     prismaMock.serviceVerification.findUniqueOrThrow.mockResolvedValue({ ...row, serviceAddress: null });
     expect(await analyzeVerification('v1')).toEqual({ ok: true, verdict: 'UNCERTAIN', usedAi: false });
     expect(getOptimoCompletionDetails).not.toHaveBeenCalled();
@@ -94,7 +95,7 @@ describe('analyzeVerification', () => {
     expect(lastUpdate()).toMatchObject({ status: 'DONE', verdict: 'UNCERTAIN', model: null, promptVersion: null });
   });
 
-  it('tâche saisie dans OptimoRoute (sans numéro PE) : incertain, sans IA', async () => {
+  it('tâche saisie dans OptimoRoute (sans numéro PE), sans notes : incertain, sans IA', async () => {
     prismaMock.serviceVerification.findUniqueOrThrow.mockResolvedValue({ ...row, addressNumber: null, serviceAddress: null });
     expect(await analyzeVerification('v1')).toEqual({ ok: true, verdict: 'UNCERTAIN', usedAi: false });
     expect(getOptimoCompletionDetails).not.toHaveBeenCalled();
@@ -106,6 +107,48 @@ describe('analyzeVerification', () => {
     getOptimoCompletionDetails.mockResolvedValue(completion([]));
     expect(await analyzeVerification('v1')).toEqual({ ok: true, verdict: 'UNCERTAIN', usedAi: false });
     expect(askGemini).not.toHaveBeenCalled();
+  });
+
+  it('tâche saisie dans OptimoRoute avec notes : Gemini analyse d’après les notes et la nomenclature', async () => {
+    prismaMock.serviceVerification.findUniqueOrThrow.mockResolvedValue({
+      ...row,
+      addressNumber: null,
+      serviceAddress: null,
+      orderNotes: '  KIT MAXIME TREMBLAY + AJOUT VENDU (au sol)  ',
+    });
+
+    expect(await analyzeVerification('v1')).toEqual({ ok: true, verdict: 'PASS', usedAi: true });
+    const request = askGemini.mock.calls[0][0];
+    expect(request.prompt).toContain('NOTES DE LA TÂCHE (aucun formulaire du client)');
+    expect(request.prompt).toContain('KIT MAXIME TREMBLAY + AJOUT VENDU (au sol)');
+    expect(request.instructions).toContain('NOMENCLATURE DES NOTES');
+    expect(lastUpdate()).toMatchObject({ status: 'DONE', promptVersion: 'v1-notes' });
+  });
+
+  it('numéro PE absent de la base mais notes présentes : analyse d’après les notes', async () => {
+    prismaMock.serviceVerification.findUniqueOrThrow.mockResolvedValue({ ...row, serviceAddress: null, orderNotes: 'REDRESSER ANNIE' });
+    expect(await analyzeVerification('v1')).toEqual({ ok: true, verdict: 'PASS', usedAi: true });
+    expect(askGemini.mock.calls[0][0].prompt).toContain('REDRESSER ANNIE');
+  });
+
+  it('notes : le téléphone d’un rendez-vous n’est pas envoyé à Gemini', async () => {
+    prismaMock.serviceVerification.findUniqueOrThrow.mockResolvedValue({
+      ...row,
+      addressNumber: null,
+      serviceAddress: null,
+      orderNotes: 'KIT ANNIE **FENÊTRE INTÉRIEUR AVEC RDV** (514-555-0172)',
+    });
+    await analyzeVerification('v1');
+    expect(askGemini.mock.calls[0][0].prompt).not.toContain('555');
+  });
+
+  it('avec formulaire : les notes ne remplacent pas la demande du client', async () => {
+    prismaMock.serviceVerification.findUniqueOrThrow.mockResolvedValue({ ...row, orderNotes: 'KIT ANNIE' });
+    await analyzeVerification('v1');
+    const request = askGemini.mock.calls[0][0];
+    expect(request.prompt).toContain('Installation demandée');
+    expect(request.instructions).not.toContain('NOMENCLATURE DES NOTES');
+    expect(lastUpdate()).toMatchObject({ promptVersion: 'v1' });
   });
 
   it.each([

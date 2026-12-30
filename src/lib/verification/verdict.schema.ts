@@ -3,6 +3,9 @@ import * as z from 'zod';
 /** À augmenter à chaque changement des consignes : permet de comparer les verdicts d'une version à l'autre */
 export const PROMPT_VERSION = 'v1';
 
+/** Analyse d'après les notes de la tâche seulement (aucun formulaire du client) : consignes + nomenclature */
+export const NOTES_PROMPT_VERSION = 'v1-notes';
+
 /** Réponse attendue de l'IA, imposée à Gemini (responseJsonSchema) puis revalidée ici */
 export const aiVerdictSchema = z.object({
   verdict: z.enum(['PASS', 'FAIL', 'UNCERTAIN']),

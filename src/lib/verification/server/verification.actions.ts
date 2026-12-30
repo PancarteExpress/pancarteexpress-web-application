@@ -12,24 +12,28 @@ import {
   type VerificationListFilter,
 } from "./verification.service";
 import { analyzeVerification, type AnalysisResult } from "./analyzeVerification";
+import { VERIFICATION_SEARCH_MAX } from "../searchLimits";
 
 type Result<T> = ({ ok: true } & T) | { ok: false; error: string };
 
 export type VerificationPhoto = { url: string; type: string | null };
 
 const listFilterSchema = z.enum(VERIFICATION_LIST_FILTERS);
+const searchSchema = z.string().trim().max(VERIFICATION_SEARCH_MAX);
 
-/** SuperAdmin : dernières tâches terminées, à confirmer ou confirmées (relu toutes les 30 s par la vue) */
+/** SuperAdmin : tâches terminées, à confirmer ou confirmées, filtrées par numéro (relu toutes les 30 s par la vue) */
 export async function listVerificationsAction(
   filter: VerificationListFilter = "toConfirm",
+  search = "",
 ): Promise<Result<{ verifications: AdminVerification[] }>> {
   try {
     await requireSuperAdminAction();
 
-    const parsed = listFilterSchema.safeParse(filter);
-    if (!parsed.success) throw new ActionError("Données invalides.");
+    const parsedFilter = listFilterSchema.safeParse(filter);
+    const parsedSearch = searchSchema.safeParse(search);
+    if (!parsedFilter.success || !parsedSearch.success) throw new ActionError("Données invalides.");
 
-    return { ok: true, verifications: await listVerificationsForAdmin(parsed.data) };
+    return { ok: true, verifications: await listVerificationsForAdmin(parsedFilter.data, parsedSearch.data) };
   } catch (e) {
     return toError(e);
   }
