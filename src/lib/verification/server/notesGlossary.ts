@@ -34,6 +34,7 @@ Services
 - RECUP … : RETIRER ce qui suit (pancarte, AJOUT, BAC, DRAPEAU, DIRECTIONNELLES, MATÉRIEL). RECUP {NOM} [emplacements] = retirer la ou les pancartes. RECUP AJOUT PRÉCIS (détail) = retirer seulement ces affichettes. Pour un retrait, les photos doivent montrer l'endroit sans le matériel retiré.
 - REDRESSER {NOM} : redresser une pancarte penchée ou tombée. CORRECTION {NOM} [explication] : corriger ce qui est expliqué.
 - LIVRER … : livrer du matériel au client, sans l'installer. PICK UP … [liste / détails] : ramasser du matériel chez le client. Pour ces deux services, vérifie seulement ce que les photos permettent de voir (matériel déposé ou ramassé).
+- Notes saisies à la main : souvent du texte libre, en phrases ou en morceaux séparés (ex. INSTALLATION // DANS LA FENÊTRE … // NOM DU COURTIER). Chaque morceau est une consigne ou une précision. « VOIR PHOTO EMPLACEMENT » = l'équipe a joint une photo de l'emplacement (non transmise ici).
 
 Emplacements (après l'élément)
 - (au sol) ou Au sol : planté dans le sol.

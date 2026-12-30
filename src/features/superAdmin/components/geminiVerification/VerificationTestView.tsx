@@ -102,8 +102,8 @@ function VerificationCard({
         <AnalysisBadge verification={v} />
         <span className={styles.pill}>
           {v.addressNumber === null
-            ? "Formulaire introuvable : service analysée d'après les notes"
-            : "Formulaire trouvé : service analysée d'après le formulaire"}
+            ? "Formulaire introuvable : service analysé d'après les notes"
+            : "Formulaire trouvé : service analysé d'après le formulaire"}
         </span>
         {v.reviewedAt ? (
           <span className={`${styles.badge} ${styles.badgeInfo} ${styles.reviewed}`}>
